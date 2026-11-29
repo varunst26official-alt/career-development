@@ -683,31 +683,58 @@ body.focus-mode-active .arena-nav-bar .btn-capstone-shortcut {
 }
 
 body.focus-mode-active .arena-nav-bar .arena-unit-badge {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   color: #F8FAFC;
   border: 1px solid #475569;
 }
 
 body.focus-mode-active .arena-nav-bar .pill-difficulty {
-  background: rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.22);
   color: #6EE7B7;
-  border: 1px solid rgba(110, 231, 183, 0.35);
+  border: 1px solid rgba(110, 231, 183, 0.4);
+}
+
+body.focus-mode-active .arena-nav-bar .pill-difficulty.diff-foundation {
+  background: rgba(14, 165, 233, 0.22);
+  color: #7DD3FC;
+  border-color: rgba(125, 211, 252, 0.4);
+}
+
+body.focus-mode-active .arena-nav-bar .pill-difficulty.diff-intermediate,
+body.focus-mode-active .arena-nav-bar .pill-difficulty.diff-medium {
+  background: rgba(99, 102, 241, 0.25);
+  color: #A5B4FC;
+  border-color: rgba(165, 180, 252, 0.4);
+}
+
+body.focus-mode-active .arena-nav-bar .pill-difficulty.diff-hard,
+body.focus-mode-active .arena-nav-bar .pill-difficulty.diff-expert,
+body.focus-mode-active .arena-nav-bar .pill-difficulty.diff-advanced {
+  background: rgba(244, 63, 94, 0.22);
+  color: #FDA4AF;
+  border-color: rgba(253, 164, 175, 0.4);
 }
 
 body.focus-mode-active .arena-nav-bar .pill-xp {
-  background: rgba(245, 158, 11, 0.2);
+  background: rgba(245, 158, 11, 0.22);
   color: #FCD34D;
-  border: 1px solid rgba(252, 211, 77, 0.35);
+  border: 1px solid rgba(252, 211, 77, 0.4);
 }
 
 body.focus-mode-active .arena-nav-bar .btn-step-nav {
-  background: rgba(255, 255, 255, 0.08);
-  color: #CBD5E1;
+  background: rgba(255, 255, 255, 0.1);
+  color: #F8FAFC;
   border: 1px solid #475569;
 }
 
-body.focus-mode-active .arena-nav-bar .btn-step-nav:hover {
-  background: rgba(255, 255, 255, 0.15);
+body.focus-mode-active .arena-nav-bar .btn-step-nav:disabled {
+  opacity: 0.65;
+  color: #94A3B8;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.focus-mode-active .arena-nav-bar .btn-step-nav:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 /* Full-height two-pane layout in Focus Mode */
