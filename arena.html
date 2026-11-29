@@ -1108,7 +1108,7 @@
         </div>
         <div class="sidebar-nav-link" id="nav-salary-link" onclick="switchMainView('view-salary')">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          Salary Simulator
+          Market Analyzer
         </div>
         <div class="sidebar-nav-link" id="nav-interview-link" onclick="openInterviewModal('Top React 18 & Fiber Questions')">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -1677,9 +1677,175 @@ flowchart TD
         </section>
 
         <!-- =================================================================== -->
-        <!-- VIEW 6: SALARY SIMULATOR                                            -->
+        <!-- VIEW 6: MARKET ANALYZER (TECH DEMAND CARDS & SALARY CALCULATOR)     -->
         <!-- =================================================================== -->
         <section id="view-salary" class="view-container">
+          <div class="saas-card" style="margin-bottom: 20px;">
+            <div class="card-section-header">
+              <div>
+                <h3 style="margin: 0;">🏢 Market Analysis: Technologies Required by Top Companies</h3>
+                <p style="margin: 4px 0 0 0; font-size: 12.5px; color: var(--text-muted);">
+                  Core technologies analyzed from Senior Full-Stack, React Lead, and Enterprise Decoupled Mendix job postings (India ₹18–24 LPA &amp; Dubai AED 18k–25k/mo).
+                </p>
+              </div>
+              <span class="pill-topic">8 Core Tech Stacks</span>
+            </div>
+
+            <div class="market-tech-grid">
+              <!-- Card 1: React 18 & Fiber -->
+              <div class="market-tech-card">
+                <div class="market-tech-top">
+                  <span class="market-tech-icon">⚛️</span>
+                  <span class="market-demand-badge demand-hot">94% Demand</span>
+                </div>
+                <h4>React 18, Fiber &amp; Concurrent UI</h4>
+                <p>Virtual DOM reconciliation, Hooks memory model, 100k row virtualization, <code>useTransition</code>, and 60 FPS state architecture.</p>
+                <div class="market-company-label">Required by Companies:</div>
+                <div class="market-company-chips">
+                  <span class="company-chip">PayPal</span>
+                  <span class="company-chip">Freshworks</span>
+                  <span class="company-chip">Zoho</span>
+                  <span class="company-chip">Amazon</span>
+                  <span class="company-chip">Swiggy</span>
+                </div>
+                <button class="btn-tech-track" onclick="switchTrackAndOpenArena('track-react')">Practice Track 1 →</button>
+              </div>
+
+              <!-- Card 2: TypeScript & State -->
+              <div class="market-tech-card">
+                <div class="market-tech-top">
+                  <span class="market-tech-icon">📘</span>
+                  <span class="market-demand-badge demand-hot">88% Demand</span>
+                </div>
+                <h4>TypeScript &amp; Enterprise State (Zustand / Redux)</h4>
+                <p>Strict discriminated unions, persistent client stores (<code>persist</code> + <code>partialize</code>), and transient stream selectors.</p>
+                <div class="market-company-label">Required by Companies:</div>
+                <div class="market-company-chips">
+                  <span class="company-chip">JPMorgan Chase</span>
+                  <span class="company-chip">Stripe</span>
+                  <span class="company-chip">Atlassian</span>
+                  <span class="company-chip">Razorpay</span>
+                  <span class="company-chip">Careem</span>
+                </div>
+                <button class="btn-tech-track" onclick="switchTrackAndOpenArena('track-react')">Practice Track 1 →</button>
+              </div>
+
+              <!-- Card 3: Node.js Runtime & Streams -->
+              <div class="market-tech-card">
+                <div class="market-tech-top">
+                  <span class="market-tech-icon">🟢</span>
+                  <span class="market-demand-badge demand-high">76% Demand</span>
+                </div>
+                <h4>Node.js Internals, Streams &amp; Worker Threads</h4>
+                <p>Libuv event loop phases, backpressure pipelines, <code>Worker</code> thread pools, WAL durability, and graceful <code>SIGTERM</code> drain.</p>
+                <div class="market-company-label">Required by Companies:</div>
+                <div class="market-company-chips">
+                  <span class="company-chip">Netflix</span>
+                  <span class="company-chip">Uber</span>
+                  <span class="company-chip">Paytm</span>
+                  <span class="company-chip">Walmart Global Tech</span>
+                  <span class="company-chip">Noon (Dubai)</span>
+                </div>
+                <button class="btn-tech-track" onclick="switchTrackAndOpenArena('track-node')">Practice Track 2 →</button>
+              </div>
+
+              <!-- Card 4: Next.js 15 & API Gateways -->
+              <div class="market-tech-card">
+                <div class="market-tech-top">
+                  <span class="market-tech-icon">🌐</span>
+                  <span class="market-demand-badge demand-high">81% Demand</span>
+                </div>
+                <h4>Next.js 15 (RSC), REST/GraphQL &amp; API Gateways</h4>
+                <p>Server Actions, Idempotency-Key ledgers, token-bucket rate limiting, WebSockets, and OpenTelemetry tracing.</p>
+                <div class="market-company-label">Required by Companies:</div>
+                <div class="market-company-chips">
+                  <span class="company-chip">Vercel</span>
+                  <span class="company-chip">Shopify</span>
+                  <span class="company-chip">CRED</span>
+                  <span class="company-chip">Zomato</span>
+                  <span class="company-chip">Talabat</span>
+                </div>
+                <button class="btn-tech-track" onclick="switchTrackAndOpenArena('track-api')">Practice Track 3 →</button>
+              </div>
+
+              <!-- Card 5: PostgreSQL & Redis -->
+              <div class="market-tech-card">
+                <div class="market-tech-top">
+                  <span class="market-tech-icon">🗄️</span>
+                  <span class="market-demand-badge demand-high">74% Demand</span>
+                </div>
+                <h4>PostgreSQL ACID, Indexing &amp; Redis Caching</h4>
+                <p>MVCC isolation, <code>SELECT FOR UPDATE</code> double-entry ledgers, B-Tree composite indexes, and cache-stampede protection.</p>
+                <div class="market-company-label">Required by Companies:</div>
+                <div class="market-company-chips">
+                  <span class="company-chip">Goldman Sachs</span>
+                  <span class="company-chip">Barclays</span>
+                  <span class="company-chip">PhonePe</span>
+                  <span class="company-chip">Emirates NBD</span>
+                  <span class="company-chip">Zerodha</span>
+                </div>
+                <button class="btn-tech-track" onclick="switchTrackAndOpenArena('track-storage')">Practice Track 4 →</button>
+              </div>
+
+              <!-- Card 6: Zero-Trust Security & Auth -->
+              <div class="market-tech-card">
+                <div class="market-tech-top">
+                  <span class="market-tech-icon">🛡️</span>
+                  <span class="market-demand-badge demand-core">71% Demand</span>
+                </div>
+                <h4>Zero-Trust Auth (OAuth 2.0 PKCE, JWT, RBAC/ABAC)</h4>
+                <p>Refresh token rotation, JTI revocation, multi-tenant isolation, XSS/CSRF/SSRF defense, and tamper-evident audit chains.</p>
+                <div class="market-company-label">Required by Companies:</div>
+                <div class="market-company-chips">
+                  <span class="company-chip">Okta / Auth0</span>
+                  <span class="company-chip">Cloudflare</span>
+                  <span class="company-chip">Morgan Stanley</span>
+                  <span class="company-chip">First Abu Dhabi Bank</span>
+                  <span class="company-chip">Cisco</span>
+                </div>
+                <button class="btn-tech-track" onclick="switchTrackAndOpenArena('track-security')">Practice Track 5 →</button>
+              </div>
+
+              <!-- Card 7: Decoupled Mendix & OData -->
+              <div class="market-tech-card">
+                <div class="market-tech-top">
+                  <span class="market-tech-icon">🏛️</span>
+                  <span class="market-demand-badge demand-niche">High-Leverage Niche</span>
+                </div>
+                <h4>Headless Mendix, Pluggable Widgets &amp; OData v4</h4>
+                <p>Decoupling React 18 frontends from Mendix Domain Models, custom Java Actions, and enterprise workflow orchestration.</p>
+                <div class="market-company-label">Required by Companies:</div>
+                <div class="market-company-chips">
+                  <span class="company-chip">Siemens</span>
+                  <span class="company-chip">Deloitte</span>
+                  <span class="company-chip">Capgemini</span>
+                  <span class="company-chip">Cognizant</span>
+                  <span class="company-chip">Zurich Insurance</span>
+                </div>
+                <button class="btn-tech-track" onclick="switchTrackAndOpenArena('track-mendix')">Practice Track 6 →</button>
+              </div>
+
+              <!-- Card 8: Docker, CI/CD & Observability -->
+              <div class="market-tech-card">
+                <div class="market-tech-top">
+                  <span class="market-tech-icon">🐳</span>
+                  <span class="market-demand-badge demand-core">69% Demand</span>
+                </div>
+                <h4>Docker, CI/CD Pipelines &amp; Production SDLC</h4>
+                <p>Multi-stage containers, GitHub Actions quality gates, Blue-Green zero-downtime deploys, and OpenTelemetry SLO alerts.</p>
+                <div class="market-company-label">Required by Companies:</div>
+                <div class="market-company-chips">
+                  <span class="company-chip">Thoughtworks</span>
+                  <span class="company-chip">Accenture</span>
+                  <span class="company-chip">EPAM</span>
+                  <span class="company-chip">Publicis Sapient</span>
+                  <span class="company-chip">DP World</span>
+                </div>
+                <button class="btn-tech-track" onclick="switchMainView('view-capstone'); switchCapstoneTab('sdlc');">Open SDLC Playbook →</button>
+              </div>
+            </div>
+          </div>
+
           <div class="workspace-grid">
             <div class="saas-card">
               <div class="card-section-header">
@@ -2198,7 +2364,7 @@ flowchart LR
           document.getElementById('page-header-title').textContent = 'My Resume & Career Strategy';
         } else if (viewId === 'view-salary') {
           document.getElementById('nav-salary-link').classList.add('active-sub');
-          document.getElementById('page-header-title').textContent = 'Salary & Inflow Simulator';
+          document.getElementById('page-header-title').textContent = 'Market Analyzer';
         }
       }
 
