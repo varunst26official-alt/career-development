@@ -652,7 +652,395 @@
     .modal-close {
       position: absolute; top: 18px; right: 20px; background: #F1F5F9; border: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; color: var(--text-muted);
     }
+
+    /* ========================================================================= */
+    /* MULTI-TRACK LMS HEADER, SYLLABUS & TEST RUNNER STYLES                     */
+    /* ========================================================================= */
+    .workspace-top-bar { flex-wrap: wrap; gap: 12px; }
+    .workspace-top-actions { flex-wrap: wrap; gap: 10px; }
+
+    .track-select-dropdown {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      font-family: var(--font-main);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dark);
+      max-width: 265px;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .track-select-dropdown:focus { border-color: var(--primary-indigo); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .lms-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+    .lms-badge-solved { background: #EEF2FF; border-color: #C7D2FE; color: #4338CA; }
+    .lms-badge-xp { background: #FEF3C7; border-color: #FDE68A; color: #B45309; }
+
+    .arena-unit-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-dark);
+      background: #F1F5F9;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .pill-difficulty, .pill-xp {
+      border-radius: 9999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-block;
+    }
+    .pill-xp { background: #FEF3C7; color: #B45309; }
+    .diff-beginner, .diff-easy { background: #ECFDF5; color: #059669; }
+    .diff-foundation { background: #E0F2FE; color: #0284C7; }
+    .diff-intermediate, .diff-medium { background: #EEF2FF; color: #4F46E5; }
+    .diff-hard, .diff-expert, .diff-advanced { background: #FFE4E6; color: #E11D48; }
+
+    .track-banner-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .track-subtitle-text { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+    .btn-capstone-shortcut {
+      background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; border-radius: 9999px; padding: 5px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .btn-capstone-shortcut:hover { background: #E0E7FF; }
+
+    /* 3-Pane Arena with Syllabus Sidebar */
+    .arena-workspace-layout {
+      display: grid;
+      grid-template-columns: 265px 1.15fr 1.25fr;
+      gap: 14px;
+      height: calc(100vh - 225px);
+      min-height: 640px;
+    }
+    .arena-syllabus-pane,
+    .arena-pane-left,
+    .arena-pane-right {
+      min-height: 0;
+    }
+    .arena-pane-left > * {
+      flex-shrink: 0;
+    }
+    .arena-pane-left .interview-question-box {
+      margin: 0;
+    }
+    @media (max-width: 1200px) {
+      .arena-workspace-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .arena-syllabus-pane { max-height: 280px; }
+      .arena-pane-left { max-height: 520px; }
+      .arena-pane-right { min-height: 520px; }
+    }
+
+    .arena-syllabus-pane {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .syllabus-pane-header {
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #EDF2F7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .syllabus-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .syllabus-tier-header {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-indigo);
+      background: #EEF2FF;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin: 8px 0 4px;
+    }
+    .syllabus-tier-header:first-child { margin-top: 2px; }
+    .syllabus-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+    .syllabus-item:hover { background: #F8FAFC; border-color: #E2E8F0; }
+    .syllabus-item.active { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; font-weight: 700; }
+    .syllabus-item.solved .status-icon { color: #10B981; font-weight: 800; }
+    .syllabus-item .status-icon { width: 14px; text-align: center; font-size: 11px; flex-shrink: 0; color: var(--text-light); }
+    .syllabus-item.active .status-icon { color: #4F46E5; }
+    .syllabus-item .challenge-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .syllabus-item .challenge-diff { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 9999px; flex-shrink: 0; }
+
+    /* Concept & Spec formatting */
+    .task-spec-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .task-spec-body, .concept-theory-body {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+    .concept-theory-body h3, .concept-theory-body h4 { color: var(--text-dark); margin: 10px 0 4px; font-weight: 800; }
+    .concept-theory-body h3:first-child { margin-top: 0; }
+    .concept-theory-body p, .task-spec-body p { margin-bottom: 8px; }
+    .concept-theory-body ul, .concept-theory-body ol { padding-left: 18px; margin-bottom: 8px; }
+    .concept-theory-body code, .task-spec-body code {
+      background: #F1F5F9;
+      color: #0F172A;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: var(--font-code);
+      font-size: 11.5px;
+    }
+    .concept-theory-body pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 8px 0;
+      font-family: var(--font-code);
+      font-size: 11.5px;
+    }
+    .concept-theory-body pre code { background: transparent; color: inherit; padding: 0; }
+
+    /* Console Test Cards from LMSCore */
+    .test-results-summary { border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+    .summary-passed { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+    .summary-failed { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+    .test-cards-list { display: flex; flex-direction: column; gap: 8px; }
+    .test-item { border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 12px; background: #FFFFFF; }
+    .test-item-pass { border-left: 3px solid #10B981; }
+    .test-item-fail { border-left: 3px solid #EF4444; background: #FFFBFB; }
+    .test-item-header { display: flex; align-items: center; gap: 6px; }
+    .test-status-pill { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+    .pill-pass { background: #DCFCE7; color: #15803D; }
+    .pill-fail { background: #FEE2E2; color: #B91C1C; }
+    .test-item-details { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #E2E8F0; font-size: 11px; line-height: 1.5; }
+    .test-item-details code { background: #F1F5F9; padding: 1px 4px; border-radius: 4px; }
+    .console-logs-list { display: flex; flex-direction: column; gap: 4px; }
+    .console-log-row { font-family: var(--font-code); font-size: 11.5px; padding: 4px 8px; background: #F8FAFC; border-radius: 6px; border: 1px solid #F1F5F9; }
+    .console-log-row.log-err { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+    .log-prefix { color: #64748B; margin-right: 6px; font-weight: 700; }
+
+    /* ========================================================================= */
+    /* CAPSTONE & 9-STAGE ENTERPRISE SDLC PLAYBOOK VIEW                          */
+    /* ========================================================================= */
+    .capstone-hero-card {
+      background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 60%, #312E81 100%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px -8px rgba(30, 27, 75, 0.35);
+    }
+    .capstone-hero-card h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .capstone-hero-card p { font-size: 13px; color: #CBD5E1; max-width: 900px; line-height: 1.55; }
+
+    .capstone-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .capstone-tab-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-family: var(--font-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .capstone-tab-btn:hover { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+    .capstone-tab-btn.active {
+      background: #FFFFFF;
+      color: #1E1B4B;
+      border-color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .capstone-tab-panel { display: none; }
+    .capstone-tab-panel.active { display: block; animation: fadeIn 0.2s ease-in-out; }
+
+    .ascii-arch-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-family: var(--font-code);
+      font-size: 11.5px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .capstone-milestones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 760px) {
+      .capstone-milestones-grid { grid-template-columns: 1fr; }
+    }
+
+    .milestone-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .milestone-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .milestone-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .milestone-card h3 { font-size: 15.5px; font-weight: 800; color: var(--text-dark); }
+    .milestone-meta-box {
+      background: #F8FAFD;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .milestone-criteria-list {
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* 9-Stage SDLC Interactive Layout */
+    .sdlc-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .sdlc-layout { grid-template-columns: 1fr; }
+    }
+    .sdlc-stepper-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      padding: 14px;
+    }
+    .sdlc-stage-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-main);
+      transition: all 0.15s ease;
+      margin-bottom: 4px;
+    }
+    .sdlc-stage-btn:hover { background: #F8FAFC; border-color: #E2E8F0; }
+    .sdlc-stage-btn.active { background: #EEF2FF; border-color: #C7D2FE; }
+    .sdlc-stage-num {
+      width: 24px; height: 24px; border-radius: 8px; background: #F1F5F9; color: var(--text-dark); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sdlc-stage-btn.active .sdlc-stage-num { background: var(--primary-indigo); color: #FFFFFF; }
+    .sdlc-stage-btn.mastered .sdlc-stage-num { background: #10B981; color: #FFFFFF; }
+    .sdlc-stage-title { font-size: 12px; font-weight: 700; color: var(--text-dark); flex: 1; }
+    .sdlc-stage-sub { font-size: 10.5px; color: var(--text-muted); display: block; font-weight: 500; }
+
+    .sdlc-detail-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+      padding: 24px 26px;
+    }
+    .sdlc-code-block {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: var(--font-code);
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+    .sdlc-checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #F8FAFD;
+      border: 1px solid #E2E8F0;
+      font-size: 12px;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
   </style>
+  <link rel="stylesheet" href="engine/lms-styles.css">
 </head>
 
 <body>
@@ -699,7 +1087,10 @@
         <div class="nav-section-title">Learn</div>
         <div class="sidebar-nav-link" id="nav-arena-link" onclick="switchMainView('view-arena')">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          Learning Path (27)
+          Code Arena (6 Tracks)
+        </div>
+        <div class="sidebar-nav-link" id="nav-capstone-link" onclick="switchMainView('view-capstone')">
+          <span style="font-size:16px;">🏗️</span> Capstone & SDLC
         </div>
         <div class="sidebar-nav-link" id="nav-courses-link" onclick="switchMainView('view-courses')">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -733,15 +1124,18 @@
           </div>
 
           <div class="workspace-top-actions">
+            <select id="track-selector" class="track-select-dropdown" onchange="window.LMSCore.switchTrack(this.value)" aria-label="Select Curriculum Track"></select>
+            <div class="lms-badge-pill lms-badge-solved" title="Active Track Progress">
+              🎯 <span id="track-solved-display">0/50</span>
+            </div>
+            <div class="lms-badge-pill lms-badge-xp" title="Total Platform XP">
+              ⚡ <span id="user-xp-display">0 XP</span>
+            </div>
             <button class="btn-upgrade" onclick="openEscalatorModal()">
               <span>💎</span>
               <span>Upgrade</span>
             </button>
-            <div class="user-profile-badge" onclick="switchMainView('view-strategy')">
-              <div class="user-avatar">VS</div>
-              <span class="user-name">Varun S T</span>
-              <span style="font-size: 10px; color: var(--text-light);">▼</span>
-            </div>
+            <div id="user-switcher-container" class="user-nav-wrapper"></div>
           </div>
         </header>
 
@@ -911,7 +1305,7 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- VIEW 2: INTEGRATED CODE ARENA (6-TIER LEARNING PATH)                -->
+        <!-- VIEW 2: INTEGRATED CODE ARENA (MULTI-TRACK ENTERPRISE LMS)          -->
         <!-- =================================================================== -->
         <section id="view-arena" class="view-container">
           <div class="arena-container">
@@ -921,93 +1315,125 @@
                 <button class="btn-back-workspace" onclick="switchMainView('view-workspace')">
                   ← Back to Workspace
                 </button>
-                <button class="btn-step-nav" id="btn-prev-challenge" onclick="stepChallenge(-1)">
+                <button class="btn-step-nav" id="btn-prev-challenge" onclick="window.LMSCore.prevChallenge()">
                   ◀ Previous
                 </button>
-                <select id="challengeSelector" class="challenge-select-box" onchange="onChallengeSelected(this.value)">
-                  <!-- Populated dynamically -->
-                </select>
-                <button class="btn-step-nav" id="btn-next-challenge" onclick="stepChallenge(1)">
+                <span id="arena-challenge-index" class="arena-unit-badge">Unit 1 of 50</span>
+                <button class="btn-step-nav" id="btn-next-challenge" onclick="window.LMSCore.nextChallenge()">
                   Next ▶
                 </button>
-                <span id="arena-tier-pill" class="pill-tier tier-pill-1">Tier 1</span>
-                <span id="arena-topic-pill" class="pill-topic">Topic</span>
+                <span id="arena-challenge-difficulty" class="pill-difficulty diff-beginner">Beginner</span>
+                <span id="arena-challenge-xp" class="pill-xp">+100 XP</span>
               </div>
 
               <div class="arena-nav-right">
-                <button class="btn-run-sample" onclick="runSampleCode()">▶ Run Sample</button>
-                <button class="btn-submit-tests" onclick="submitAndVerifySolution()">✓ Submit &amp; Test All</button>
+                <button id="btn-focus-mode" class="btn-focus-mode" onclick="toggleFocusMode()" title="Toggle Focus Mode (Ctrl+Shift+F)">
+                  <span id="focus-mode-icon">🎯</span>
+                  <span id="focus-mode-label">Focus Mode</span>
+                </button>
+                <button class="btn-run-sample" onclick="window.LMSCore.executeCodeAndTest(false)">▶ Run Sample</button>
+                <button class="btn-submit-tests" onclick="window.LMSCore.executeCodeAndTest(true)">✓ Submit &amp; Test All</button>
               </div>
             </div>
 
-            <!-- Progressive Learning Path Progress Banner -->
+            <!-- Active Track Overview Banner -->
             <div class="arena-path-banner">
-              <div class="path-stepper-text">
-                <span id="path-current-stepper">Challenge 1 of 27</span>
+              <div class="track-banner-info">
+                <strong id="track-title-display" style="color: var(--primary-indigo); font-size: 13px;">Loading Active Track...</strong>
                 <span style="color: var(--text-light);">•</span>
-                <span id="path-tier-name-label" style="color: var(--primary-indigo);">Tier 1: JavaScript Engine & Memory Foundations</span>
+                <span id="track-subtitle-display" class="track-subtitle-text">Initializing Dataford Enterprise Curriculum...</span>
               </div>
 
-              <div class="path-progress-bar-wrapper">
-                <span id="path-completion-percent" style="font-weight: 700; color: var(--text-dark);">0%</span>
-                <div class="path-progress-track">
-                  <div class="path-progress-fill" id="path-progress-fill-bar" style="width: 0%;"></div>
-                </div>
-              </div>
+              <button class="btn-capstone-shortcut" onclick="switchMainView('view-capstone')">
+                🏗️ NexusTrade Capstone &amp; SDLC →
+              </button>
             </div>
 
-            <!-- Tier Filter Pills inside Arena -->
-            <div class="tier-filter-strip" id="arenaTierFilters">
-              <button class="tier-filter-btn active" onclick="filterArenaTier('all', this)">All (27)</button>
-              <button class="tier-filter-btn" onclick="filterArenaTier(1, this)">Tier 1 (4)</button>
-              <button class="tier-filter-btn" onclick="filterArenaTier(2, this)">Tier 2 (3)</button>
-              <button class="tier-filter-btn" onclick="filterArenaTier(3, this)">Tier 3 (4)</button>
-              <button class="tier-filter-btn" onclick="filterArenaTier(4, this)">Tier 4 (4)</button>
-              <button class="tier-filter-btn" onclick="filterArenaTier(5, this)">Tier 5 (4)</button>
-              <button class="tier-filter-btn" onclick="filterArenaTier(6, this)">Tier 6 (8)</button>
-            </div>
-
-            <!-- 2-Pane Arena Layout -->
+            <!-- 3-Pane Arena Layout: Syllabus | Problem & Theory | Code & Console -->
             <div class="arena-workspace-layout">
-              <!-- Left Pane: Problem Details & Concept Deep-Dive -->
+              <!-- Syllabus Navigation Pane -->
+              <aside class="arena-syllabus-pane">
+                <div class="syllabus-pane-header">
+                  <span>📚 Track Syllabus</span>
+                  <span style="font-size: 10.5px; color: var(--text-muted);">Units &amp; Tiers</span>
+                </div>
+                <div id="syllabus-list" class="syllabus-list">
+                  <div style="padding: 16px; color: var(--text-light); font-size: 12px;">Loading syllabus units...</div>
+                </div>
+              </aside>
+
+              <!-- Left Pane: Problem Details, Mendix Rosetta, Interview Box & Concept Deep-Dive -->
               <div class="arena-pane-left">
                 <div>
-                  <h2 id="arena-title" style="font-size: 18px; font-weight: 800; color: var(--text-dark);">Challenge Title</h2>
-                  <p id="arena-category" style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px;">Category</p>
+                  <h2 id="arena-challenge-title" style="font-size: 18px; font-weight: 800; color: var(--text-dark);">Challenge Title</h2>
                 </div>
 
-                <div class="mendix-callout">
-                  <strong>🏛️ Mendix vs. React Mental Model:</strong>
-                  <p id="arena-mendix-parallel" style="margin-top: 4px;">Parallel description...</p>
+                <!-- Mendix Rosetta Stone Callout -->
+                <div id="arena-mendix-box" class="mendix-callout">
+                  <strong id="arena-mendix-title">🏛️ Mendix vs. React Mental Model:</strong>
+                  <p id="arena-mendix-explanation" style="margin-top: 4px;">Parallel description...</p>
                 </div>
 
-                <div>
-                  <h4 style="font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px;">Problem Description</h4>
-                  <p id="arena-description" style="font-size: 12.5px; line-height: 1.6; color: var(--text-main);">Details...</p>
+                <!-- Real FAANG/GCC Interview Callout Box -->
+                <div id="arena-interview-box" class="interview-question-box" style="display: none;">
+                  <div class="interview-header">
+                    <span class="interview-tag">🎙️ Real Senior Interview Question</span>
+                    <span id="arena-interview-company" class="interview-company-badge">FAANG / GCC Target</span>
+                  </div>
+                  <div id="arena-interview-title" class="interview-question-title"></div>
+                  <div class="interview-accordion">
+                    <div class="interview-acc-header" onclick="window.LMSCore.toggleInterviewAcc('expects')">
+                      <span>What Interviewer Expects (Mental Model)</span>
+                      <span id="acc-expects-icon">+</span>
+                    </div>
+                    <div class="interview-acc-body" id="acc-expects-body">
+                      <div id="arena-interview-expects"></div>
+                    </div>
+                  </div>
+                  <div class="interview-accordion">
+                    <div class="interview-acc-header" onclick="window.LMSCore.toggleInterviewAcc('trap')">
+                      <span>Trap to Avoid (Common Candidate Blunders)</span>
+                      <span id="acc-trap-icon">+</span>
+                    </div>
+                    <div class="interview-acc-body" id="acc-trap-body">
+                      <div id="arena-interview-trap"></div>
+                    </div>
+                  </div>
+                  <div class="interview-accordion">
+                    <div class="interview-acc-header" onclick="window.LMSCore.toggleInterviewAcc('answer')">
+                      <span>Model Senior/Architect Answer</span>
+                      <span id="acc-answer-icon">+</span>
+                    </div>
+                    <div class="interview-acc-body" id="acc-answer-body">
+                      <div id="arena-interview-answer"></div>
+                    </div>
+                  </div>
                 </div>
 
-                <div>
-                  <h4 style="font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px;">Example Usage</h4>
-                  <pre id="arena-example" style="background: #F8FAFD; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; font-family: var(--font-code); font-size: 11.5px; color: #0F172A; overflow-x: auto;">Example...</pre>
+                <!-- Task Specification -->
+                <div class="task-spec-card">
+                  <h4 style="font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px;">📋 Coding Task Specification</h4>
+                  <div id="arena-task-spec" class="task-spec-body">Details...</div>
                 </div>
 
+                <!-- Concept Masterclass Deep-Dive -->
                 <div class="deep-dive-box">
                   <h4 style="font-size: 12.5px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">📚 First Principles &amp; Concept Deep-Dive</h4>
-                  <div id="arena-concept-details" style="font-size: 12px; line-height: 1.6; white-space: pre-line;">Deep dive info...</div>
+                  <div id="arena-concept-theory" class="concept-theory-body">Deep dive info...</div>
                 </div>
 
                 <!-- Progressive Hints -->
                 <div>
                   <h4 style="font-size: 12.5px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px;">💡 Progressive Hints</h4>
                   <div class="hint-accordion">
-                    <div class="hint-header" onclick="toggleHint('hint-1')">
+                    <div class="hint-header" onclick="window.LMSCore.toggleHint('hint-1')">
                       <span>Hint 1 (High-Level Strategy)</span>
                       <span id="hint-1-icon">+</span>
                     </div>
                     <div class="hint-body" id="hint-1-body">Hint 1 text...</div>
                   </div>
                   <div class="hint-accordion">
-                    <div class="hint-header" onclick="toggleHint('hint-2')">
+                    <div class="hint-header" onclick="window.LMSCore.toggleHint('hint-2')">
                       <span>Hint 2 (Implementation Clue)</span>
                       <span id="hint-2-icon">+</span>
                     </div>
@@ -1017,13 +1443,13 @@
 
                 <!-- Reference Solution Toggle -->
                 <div style="margin-top: 4px;">
-                  <button id="btn-toggle-solution" onclick="toggleReferenceSolution()" style="background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; padding: 6px 14px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; width: 100%;">
+                  <button id="btn-toggle-solution" onclick="window.LMSCore.toggleReferenceSolution()" style="background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; padding: 6px 14px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; width: 100%;">
                     👁️ Reveal Reference Solution
                   </button>
                   <div class="solution-box" id="arena-solution-box">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                       <span style="font-size: 11px; font-weight: 700; color: #059669;">Verified Master Implementation</span>
-                      <button onclick="copySolutionToEditor()" style="background: #10B981; color: #FFF; border: none; border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                      <button onclick="window.LMSCore.copySolutionToEditor()" style="background: #10B981; color: #FFF; border: none; border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer;">
                         Copy to Editor
                       </button>
                     </div>
@@ -1037,7 +1463,7 @@
                 <div class="editor-card">
                   <div class="editor-header">
                     <span>JavaScript / TypeScript Solution (Clean Starter Skeleton)</span>
-                    <button onclick="resetCurrentStarterCode()" style="background: transparent; border: none; color: var(--text-light); font-size: 11px; cursor: pointer; text-decoration: underline;">
+                    <button onclick="window.LMSCore.resetCurrentStarterCode()" style="background: transparent; border: none; color: var(--text-light); font-size: 11px; cursor: pointer; text-decoration: underline;">
                       Reset Starter Skeleton
                     </button>
                   </div>
@@ -1047,10 +1473,10 @@
                 <!-- Console Output (Dual Tabs) -->
                 <div class="console-card">
                   <div class="console-tabs">
-                    <button class="console-tab-btn active" id="tab-btn-results" onclick="switchConsoleTab('results')">
+                    <button class="console-tab-btn active" id="tab-btn-results" onclick="window.LMSCore.switchConsoleTab('results')">
                       🧪 Test Results (<span id="tests-passed-badge">0/0</span>)
                     </button>
-                    <button class="console-tab-btn" id="tab-btn-logs" onclick="switchConsoleTab('logs')">
+                    <button class="console-tab-btn" id="tab-btn-logs" onclick="window.LMSCore.switchConsoleTab('logs')">
                       🖥️ Console Output (<span id="logs-count-badge">0</span>)
                     </button>
                   </div>
@@ -1236,6 +1662,369 @@ flowchart TD
           </div>
         </section>
 
+        <!-- =================================================================== -->
+        <!-- VIEW 7: REAL-TIME CAPSTONE & 9-STAGE ENTERPRISE SDLC PLAYBOOK       -->
+        <!-- =================================================================== -->
+        <section id="view-capstone" class="view-container">
+          <!-- Hero Header & Tab Controls -->
+          <div class="capstone-hero-card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+              <span style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #6EE7B7; font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 9999px; text-transform: uppercase;">Cumulative 6-Track System</span>
+              <span style="background: rgba(99, 102, 241, 0.25); border: 1px solid rgba(165, 180, 252, 0.35); color: #C7D2FE; font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 9999px; text-transform: uppercase;">Production Fintech Blueprint</span>
+            </div>
+            <h2>🏗️ NexusTrade Enterprise: Decoupled Multi-Asset Trading System &amp; Enterprise SDLC Playbook</h2>
+            <p>
+              Every coding unit across all 6 tracks converges into <strong>NexusTrade Enterprise</strong>—a real-time institutional multi-asset trading platform with a React 18 virtualized terminal, Node.js streaming matching engine, Next.js 15 BFF gateway, ACID PostgreSQL ledger, zero-trust security shield, and headless Mendix compliance core.
+            </p>
+
+            <div class="capstone-tabs" role="tablist">
+              <button class="capstone-tab-btn active" id="cap-tab-btn-architecture" onclick="switchCapstoneTab('architecture', this)">
+                🏛️ Cumulative Architecture
+              </button>
+              <button class="capstone-tab-btn" id="cap-tab-btn-milestones" onclick="switchCapstoneTab('milestones', this)">
+                🎯 Track Capstone Milestones (1–6)
+              </button>
+              <button class="capstone-tab-btn" id="cap-tab-btn-sdlc" onclick="switchCapstoneTab('sdlc', this)">
+                🔄 9-Stage Enterprise SDLC Playbook
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 1: CUMULATIVE ARCHITECTURE -->
+          <div id="capstone-panel-architecture" class="capstone-tab-panel active">
+            <div class="saas-card" style="margin-bottom: 20px;">
+              <div class="card-section-header">
+                <h3>End-to-End 6-Track Cumulative Architecture (Mermaid System Topology)</h3>
+                <span class="pill-topic">All 6 Tracks Interconnected</span>
+              </div>
+              <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">
+                Notice how each curriculum track owns a decoupled architectural boundary connected via explicit contracts (WebSocket TLS, OpenAPI 3.0 REST, SQL/Prisma ACID, and Headless OData v4).
+              </p>
+              <div class="mermaid" id="nexustrade-mermaid-arch">
+flowchart LR
+    subgraph CLIENT["Track 1: React 18 UI"]
+        UI1["50k Virtualized Order Book"]
+        UI2["Zustand Persistent Store"]
+        UI3["useSyncExternalStore Stream"]
+    end
+
+    subgraph SEC["Track 5: Security Shield"]
+        S1["OAuth 2.0 PKCE + HttpOnly JWT"]
+        S2["RBAC and ABAC Policy Guard"]
+        S3["Nonce CSP and CSRF Shield"]
+    end
+
+    subgraph BFF["Track 3: Next.js 15 Gateway"]
+        G1["App Router RSC Streaming"]
+        G2["Idempotent Order REST API"]
+        G3["Token Bucket Rate Limiter"]
+    end
+
+    subgraph ENGINE["Track 2: Node.js Stream Engine"]
+        N1["Backpressure Market Feed"]
+        N2["Worker Threads Risk Engine"]
+        N3["AsyncLocalStorage Trace ID"]
+    end
+
+    subgraph DATA["Track 4: PostgreSQL and Redis"]
+        D1["SELECT FOR UPDATE ACID Lock"]
+        D2["Double-Entry Financial Ledger"]
+        D3["Redis Cache-Aside Cluster"]
+    end
+
+    subgraph MENDIX["Track 6: Headless Mendix Core"]
+        M1["Published OData v4 Endpoints"]
+        M2["Java Actions Batch Settlement"]
+        M3["Pluggable React 18 Compliance UI"]
+    end
+
+    CLIENT -->|"TLS 1.3 + JWT"| SEC
+    SEC --> BFF
+    BFF -->|"gRPC / WS"| ENGINE
+    BFF -->|"Prisma ACID"| DATA
+    ENGINE -->|"Batch Commit"| DATA
+    BFF <-->|"OData v4 / REST"| MENDIX
+    MENDIX <-->|"Audit Sync"| DATA
+              </div>
+            </div>
+
+            <div class="saas-card" style="margin-bottom: 20px;">
+              <div class="card-section-header">
+                <h3>Production Data Flow &amp; Latency Budget Blueprint (ASCII Systems Diagram)</h3>
+                <span class="pill-tier tier-pill-6">SLA: &lt;16ms UI Frame • &lt;20ms ACID Commit</span>
+              </div>
+              <div class="ascii-arch-box">┌─────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                          NEXUSTRADE ENTERPRISE — CUMULATIVE 6-TRACK TOPOLOGY                        │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  [1] REACT 18 TRADING TERMINAL (Track 1)                 [5] ZERO-TRUST SECURITY SHIELD (Track 5)
+  ┌──────────────────────────────────────────┐            ┌───────────────────────────────────────────┐
+  │ • 50,000-Row Virtualized Order Book      │  HTTPS/WSS │ • OAuth 2.0 PKCE + HttpOnly Refresh Token │
+  │   (&lt;40 DOM nodes, O(1) slice math)       ├───────────►│ • Short-Lived RS256/HMAC JWT Claims       │
+  │ • useTransition Non-Blocking Ticker Search│  &lt;5ms Auth│ • RBAC/ABAC Guard (Trader vs. RiskOfficer)│
+  │ • Zustand persist(partialize) + Stream   │            │ • Nonce CSP Headers &amp; OWASP Sanitization  │
+  └─────────────────────▲────────────────────┘            └─────────────────────┬─────────────────────┘
+                        │ Live Tick Fan-Out (60 FPS)                            │ Verified Request + x-trace-id
+                        │                                                       ▼
+  [2] NODE.JS STREAMING ENGINE (Track 2)                  [3] NEXT.JS 15 BFF &amp; API GATEWAY (Track 3)
+  ┌─────────────────────┴────────────────────┐            ┌───────────────────────────────────────────┐
+  │ • Libuv Event Loop Lag Monitor (&lt;10ms)   │◄───────────┤ • React Server Components (Streaming SSR) │
+  │ • Backpressure Transform Streams         │  Internal  │ • Zod-Validated Server Actions            │
+  │   (highWaterMark + drain backpressure)   │  Event Bus │ • Idempotency-Key Order Deduplication     │
+  │ • Worker Threads (VWAP / VaR Risk Math)  │            │ • Token Bucket Rate Limiter (Redis-backed)│
+  └─────────────────────┬────────────────────┘            └─────────────────────┬─────────────────────┘
+                        │ Matched Fills                                         │ ACID Transaction
+                        ▼                                                       ▼
+  [4] POSTGRESQL ACID LEDGER &amp; REDIS (Track 4)            [6] HEADLESS MENDIX COMPLIANCE CORE (Track 6)
+  ┌──────────────────────────────────────────┐            ┌───────────────────────────────────────────┐
+  │ • SELECT ... FOR UPDATE Row Locks        │◄──────────►│ • Headless OData v4 ($select,$filter,$top)│
+  │ • Immutable Double-Entry Journal Table   │  OData/SQL │ • Java Actions for EOD Batch Reconciliation│
+  │ • B-Tree Composite Indexes (acct, ts)    │            │ • Decomposed Sub-Microflow Approval Engine│
+  │ • Redis Cache-Aside + Stampede Mutex     │            │ • React 18 Pluggable Compliance Widgets   │
+  └──────────────────────────────────────────┘            └───────────────────────────────────────────┘</div>
+            </div>
+
+            <div class="saas-card">
+              <div class="card-section-header">
+                <h3>6-Track Convergence Matrix</h3>
+                <span class="pill-topic">Boundary Contracts</span>
+              </div>
+              <table class="dataford-table">
+                <thead>
+                  <tr>
+                    <th>Track</th>
+                    <th>NexusTrade Subsystem</th>
+                    <th>Primary Protocol / Contract</th>
+                    <th>Critical Engineering Invariant</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Track 1: React UI</strong></td>
+                    <td>Institutional Trading Terminal</td>
+                    <td>Zustand + <code>useSyncExternalStore</code> + WSS</td>
+                    <td>60 FPS frame budget (&lt;16.6ms); &lt;40 active DOM nodes for 50k rows</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Track 2: Node.js Runtime</strong></td>
+                    <td>Order Matching &amp; Tick Streamer</td>
+                    <td>Node Streams + Worker Threads + <code>AsyncLocalStorage</code></td>
+                    <td>Zero event-loop blocking; bounded memory via <code>highWaterMark</code> backpressure</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Track 3: API &amp; Next.js 15</strong></td>
+                    <td>BFF Edge Gateway &amp; Execution API</td>
+                    <td>OpenAPI 3.0 REST + RSC + Server Actions</td>
+                    <td>Idempotent order submission; graceful rate limiting (HTTP 429 + Retry-After)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Track 4: Data &amp; Caching</strong></td>
+                    <td>PostgreSQL Double-Entry Ledger + Redis</td>
+                    <td>Prisma ACID Transactions + RESP</td>
+                    <td>Zero double-spend under concurrency (<code>FOR UPDATE</code>); debits === credits</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Track 5: Enterprise Security</strong></td>
+                    <td>Zero-Trust AuthN/AuthZ Shield</td>
+                    <td>OAuth 2.0 PKCE + HttpOnly JWT + RBAC</td>
+                    <td>Zero XSS token exfiltration; fail-closed default deny permissions</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Track 6: Headless Mendix</strong></td>
+                    <td>Regulatory Audit &amp; Settlement Core</td>
+                    <td>Published OData v4 + Java Actions + Pluggable Widgets</td>
+                    <td>Decoupled UI/Core; clean OData projection without over-fetching</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 2: TRACK CAPSTONE MILESTONES -->
+          <div id="capstone-panel-milestones" class="capstone-tab-panel">
+            <div class="capstone-milestones-grid">
+              <!-- Capstone 1 -->
+              <div class="milestone-card">
+                <div class="milestone-card-header">
+                  <div>
+                    <span class="milestone-badge tier-pill-1">Track 1 • Capstone 1</span>
+                    <h3>React Terminal: NexusTrade Real-Time Trading UI</h3>
+                  </div>
+                  <button class="btn-course-action" onclick="switchTrackAndOpenArena('track-react')">Open Track 1 →</button>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-muted);">
+                  Build a sub-millisecond institutional order book and execution terminal capable of rendering 50,000 live orders at a locked 60 FPS.
+                </p>
+                <div class="milestone-meta-box">
+                  <strong>Core Architecture:</strong> 100k Virtualized List Windowing (<code>startIndex</code>, <code>endIndex</code>, <code>translateY</code>), Zustand <code>persist</code> + <code>partialize</code>, <code>useSyncExternalStore</code> transient tick feeds, and <code>useTransition</code> non-blocking ticker filtering.
+                </div>
+                <div>
+                  <strong style="font-size: 12px; color: var(--text-dark);">Acceptance Criteria:</strong>
+                  <ul class="milestone-criteria-list">
+                    <li>Renders 50,000 Bid/Ask levels while keeping DOM node count strictly &lt; 40.</li>
+                    <li>Search filtering never drops input keystrokes during simulated 1,000 ticks/sec spikes.</li>
+                    <li>Persists user ledger balances cleanly while excluding volatile live ticker streams.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Capstone 2 -->
+              <div class="milestone-card">
+                <div class="milestone-card-header">
+                  <div>
+                    <span class="milestone-badge tier-pill-2">Track 2 • Capstone 2</span>
+                    <h3>Node.js Streaming Engine: Order Matcher &amp; Feed</h3>
+                  </div>
+                  <button class="btn-course-action" onclick="switchTrackAndOpenArena('track-node')">Open Track 2 →</button>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-muted);">
+                  Engineer a high-throughput Node.js runtime service ingesting market feeds with strict backpressure control and off-thread analytics.
+                </p>
+                <div class="milestone-meta-box">
+                  <strong>Core Architecture:</strong> Custom <code>Transform</code> &amp; <code>Writable</code> streams honoring <code>highWaterMark</code>/<code>drain</code>, <code>worker_threads</code> pool for VaR/VWAP computation, <code>AsyncLocalStorage</code> request tracing, and graceful <code>SIGTERM</code> connection draining.
+                </div>
+                <div>
+                  <strong style="font-size: 12px; color: var(--text-dark);">Acceptance Criteria:</strong>
+                  <ul class="milestone-criteria-list">
+                    <li>Sustains 50k market tick events/sec with heap RSS bounded below 256 MB.</li>
+                    <li>Event loop p99 delay stays under 10ms while Worker Threads compute portfolio risk.</li>
+                    <li>In-flight matching orders flush completely before process exit on <code>SIGTERM</code>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Capstone 3 -->
+              <div class="milestone-card">
+                <div class="milestone-card-header">
+                  <div>
+                    <span class="milestone-badge tier-pill-3">Track 3 • Capstone 3</span>
+                    <h3>Next.js 15 Gateway: RSC &amp; Idempotent Order API</h3>
+                  </div>
+                  <button class="btn-course-action" onclick="switchTrackAndOpenArena('track-api')">Open Track 3 →</button>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-muted);">
+                  Deliver a unified Backend-for-Frontend (BFF) and API Gateway combining Streaming RSC, Server Actions, and resilient HTTP contracts.
+                </p>
+                <div class="milestone-meta-box">
+                  <strong>Core Architecture:</strong> Next.js 15 App Router RSC + <code>Suspense</code>, Zod schema validation on Server Actions, <code>Idempotency-Key</code> order deduplication, Token Bucket rate limiter, and OpenAPI 3.0 typed client SDK.
+                </div>
+                <div>
+                  <strong style="font-size: 12px; color: var(--text-dark);">Acceptance Criteria:</strong>
+                  <ul class="milestone-criteria-list">
+                    <li>Duplicate network retries with identical <code>Idempotency-Key</code> execute only once.</li>
+                    <li>Returns structured RFC 7807 Problem Details on Zod validation or downstream timeouts.</li>
+                    <li>Burst traffic beyond bucket capacity receives HTTP 429 with accurate <code>Retry-After</code>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Capstone 4 -->
+              <div class="milestone-card">
+                <div class="milestone-card-header">
+                  <div>
+                    <span class="milestone-badge tier-pill-4">Track 4 • Capstone 4</span>
+                    <h3>PostgreSQL ACID Ledger &amp; Redis Cache Layer</h3>
+                  </div>
+                  <button class="btn-course-action" onclick="switchTrackAndOpenArena('track-storage')">Open Track 4 →</button>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-muted);">
+                  Guarantee zero-discrepancy financial settlement under high concurrency using row-level ACID locking and multi-tier Redis caching.
+                </p>
+                <div class="milestone-meta-box">
+                  <strong>Core Architecture:</strong> Immutable double-entry ledger (<code>accounts</code>, <code>journal_entries</code>), <code>SELECT ... FOR UPDATE</code> pessimistic locks preventing concurrent double-spend, composite B-Tree indexes, and Redis Cache-Aside with singleflight stampede locks.
+                </div>
+                <div>
+                  <strong style="font-size: 12px; color: var(--text-dark);">Acceptance Criteria:</strong>
+                  <ul class="milestone-criteria-list">
+                    <li>100 concurrent withdrawal requests never cause negative balance or lost updates.</li>
+                    <li><code>EXPLAIN ANALYZE</code> confirms Index Scan (&lt;2ms) on 1M-row historical order queries.</li>
+                    <li>Redis cache stampede test triggers exactly 1 origin DB query during cold-key burst.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Capstone 5 -->
+              <div class="milestone-card">
+                <div class="milestone-card-header">
+                  <div>
+                    <span class="milestone-badge tier-pill-5">Track 5 • Capstone 5</span>
+                    <h3>Enterprise Security Shield: Zero-Trust Auth &amp; RBAC</h3>
+                  </div>
+                  <button class="btn-course-action" onclick="switchTrackAndOpenArena('track-security')">Open Track 5 →</button>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-muted);">
+                  Harden every edge and API boundary against OWASP Top 10 threats with cryptographic token rotation and policy-driven authorization.
+                </p>
+                <div class="milestone-meta-box">
+                  <strong>Core Architecture:</strong> OAuth 2.0 Authorization Code + PKCE, short-lived JWT + HttpOnly <code>SameSite=Strict</code> Refresh Token Rotation with reuse revocation, RBAC/ABAC matrix engine, and strict Nonce Content-Security-Policy (CSP).
+                </div>
+                <div>
+                  <strong style="font-size: 12px; color: var(--text-dark);">Acceptance Criteria:</strong>
+                  <ul class="milestone-criteria-list">
+                    <li>Replaying a rotated refresh token immediately invalidates the entire token family.</li>
+                    <li>Unauthenticated or insufficient-role mutations fail closed with HTTP 401/403.</li>
+                    <li>XSS payload injection blocked at both Zod input boundary and CSP script-src policy.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Capstone 6 -->
+              <div class="milestone-card">
+                <div class="milestone-card-header">
+                  <div>
+                    <span class="milestone-badge tier-pill-6">Track 6 • Capstone 6</span>
+                    <h3>Headless Mendix Core &amp; Pluggable React Widgets</h3>
+                  </div>
+                  <button class="btn-course-action" onclick="switchTrackAndOpenArena('track-mendix')">Open Track 6 →</button>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-muted);">
+                  Bridge Mendix Enterprise governance with modern pro-code React by running Mendix headlessly and building native Pluggable Widgets.
+                </p>
+                <div class="milestone-meta-box">
+                  <strong>Core Architecture:</strong> Published Mendix OData v4 endpoints with query pushdown (<code>$select</code>, <code>$filter</code>, <code>$orderby</code>, <code>$top</code>), custom Java Actions for batch settlement, decomposed microflows, and React 18 <code>EditableValue&lt;T&gt;</code> widget adapters.
+                </div>
+                <div>
+                  <strong style="font-size: 12px; color: var(--text-dark);">Acceptance Criteria:</strong>
+                  <ul class="milestone-criteria-list">
+                    <li>React compliance dashboard queries Mendix OData v4 without over-fetching attributes.</li>
+                    <li>Pluggable Widget gracefully handles <code>loading</code>, <code>unavailable</code>, and <code>readOnly</code> states.</li>
+                    <li>Monolithic 40-activity microflows refactored into testable, atomic sub-microflows.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: 9-STAGE ENTERPRISE SDLC PLAYBOOK -->
+          <div id="capstone-panel-sdlc" class="capstone-tab-panel">
+            <div class="saas-card" style="margin-bottom: 16px; padding: 16px 22px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div>
+                  <h3 style="font-size: 15.5px; font-weight: 800; color: var(--text-dark);">🔄 Interactive 9-Stage Enterprise SDLC Playbook</h3>
+                  <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                    Designed for developers transitioning from low-code visual studios into full-stack product &amp; GCC engineering lifecycles. Click any stage to inspect templates, Mendix parallels, and readiness checks.
+                  </p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span id="sdlc-progress-label" class="lms-badge-pill lms-badge-solved">0 / 9 Stages Mastered</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sdlc-layout">
+              <!-- Stage Stepper Sidebar -->
+              <div class="sdlc-stepper-card" id="sdlc-stepper-list">
+                <!-- Dynamically rendered by renderSDLCStepper() -->
+              </div>
+
+              <!-- Stage Detail Playbook Card -->
+              <div class="sdlc-detail-card" id="sdlc-detail-panel">
+                <!-- Dynamically rendered by renderSDLCDetail() -->
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -1247,6 +2036,11 @@ flowchart TD
       <div id="modal-content"></div>
     </div>
   </div>
+
+  <!-- Dataford Academy Core LMS & RBAC Engines -->
+  <script src="engine/storage-manager.js"></script>
+  <script src="engine/admin-console.js"></script>
+  <script src="engine/lms-core.js"></script>
 
   <!-- Client Application Script -->
   <script>
@@ -1298,6 +2092,22 @@ flowchart TD
       updateStatsAndCheckmarks();
     }
 
+    // Safely render Mermaid diagrams inside newly revealed containers
+    async function renderMermaidInView(containerEl) {
+      if (!containerEl || typeof mermaid === 'undefined') return;
+      const nodes = Array.from(containerEl.querySelectorAll('.mermaid')).filter(el => !el.getAttribute('data-processed'));
+      if (nodes.length === 0) return;
+      try {
+        if (typeof mermaid.run === 'function') {
+          await mermaid.run({ nodes });
+        } else if (typeof mermaid.init === 'function') {
+          mermaid.init(undefined, nodes);
+        }
+      } catch (err) {
+        console.warn('Mermaid render warning:', err);
+      }
+    }
+
     // View Switching
     function switchMainView(viewId) {
       document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
@@ -1314,7 +2124,11 @@ flowchart TD
         document.querySelectorAll('.sidebar-nav-link').forEach(l => l.classList.remove('active-sub'));
         if (viewId === 'view-arena') {
           document.getElementById('nav-arena-link').classList.add('active-sub');
-          document.getElementById('page-header-title').textContent = '6-Tier Learning Path';
+          document.getElementById('page-header-title').textContent = 'Enterprise Code Arena';
+        } else if (viewId === 'view-capstone') {
+          const capLink = document.getElementById('nav-capstone-link');
+          if (capLink) capLink.classList.add('active-sub');
+          document.getElementById('page-header-title').textContent = 'NexusTrade Capstone & Enterprise SDLC';
         } else if (viewId === 'view-courses') {
           document.getElementById('nav-courses-link').classList.add('active-sub');
           document.getElementById('page-header-title').textContent = '6-Tier Progressive Curriculum';
@@ -1328,6 +2142,466 @@ flowchart TD
           document.getElementById('nav-salary-link').classList.add('active-sub');
           document.getElementById('page-header-title').textContent = 'Salary & Inflow Simulator';
         }
+      }
+
+      if (target) {
+        requestAnimationFrame(() => renderMermaidInView(target));
+      }
+    }
+
+    // Capstone Tab Switcher
+    function switchCapstoneTab(tabName, btnEl) {
+      document.querySelectorAll('.capstone-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        const fallbackBtn = document.getElementById('cap-tab-btn-' + tabName);
+        if (fallbackBtn) fallbackBtn.classList.add('active');
+      }
+
+      document.querySelectorAll('.capstone-tab-panel').forEach(p => p.classList.remove('active'));
+      const panel = document.getElementById('capstone-panel-' + tabName);
+      if (panel) {
+        panel.classList.add('active');
+        requestAnimationFrame(() => renderMermaidInView(panel));
+      }
+    }
+
+    function switchTrackAndOpenArena(trackId) {
+      const sel = document.getElementById('track-selector');
+      if (sel) sel.value = trackId;
+      if (window.LMSCore && typeof window.LMSCore.switchTrack === 'function') {
+        window.LMSCore.switchTrack(trackId);
+      }
+      switchMainView('view-arena');
+    }
+
+    // =========================================================================
+    // 9-STAGE ENTERPRISE SDLC PLAYBOOK ENGINE
+    // =========================================================================
+    const SDLC_STAGES = [
+      {
+        num: 1,
+        title: 'Stage 1: PRD & Architecture RFC',
+        shortTitle: 'PRD & Architecture RFC',
+        owner: 'Product Manager + Tech Lead',
+        tools: ['Confluence / Notion', 'RFC Markdown', 'ADR (Architecture Decision Records)'],
+        whyItMatters: 'Before writing a single line of code in a GCC or FAANG team, Senior Engineers author a Request for Comments (RFC) to quantify scale targets (RPS, p99 latency, data retention), evaluate build-vs-buy trade-offs, and get sign-off across Security, SRE, and Product.',
+        mendixBridge: 'In Mendix, you typically receive Jira user stories and immediately start dragging entities in Studio Pro. In pro-code enterprise engineering, rushing to code without an RFC causes costly schema rewrites mid-sprint.',
+        artifactTitle: 'RFC-004: NexusTrade Order Execution Latency Budget',
+        artifactCode: [
+          '# RFC-004: NexusTrade Order Ingestion & Settlement',
+          'Status: APPROVED | Owner: Varun S T | SLA: p99 < 25ms',
+          '',
+          '## 1. Non-Functional Requirements (NFRs)',
+          '- Throughput: 15,000 orders/sec burst, 50,000 market ticks/sec',
+          '- Consistency: Zero double-spend (Serializable / SELECT FOR UPDATE)',
+          '- Availability: 99.95% multi-AZ failover',
+          '',
+          '## 2. Options Evaluated (ADR)',
+          '- Option A (Monolith Mendix Microflow UI): Rejected due to 60 FPS UI constraint.',
+          '- Option B (Decoupled React + Node Streams + Headless Mendix OData): CHOSEN.'
+        ].join('\n'),
+        checklist: [
+          'Define explicit p95/p99 latency budgets and peak RPS expectations.',
+          'Document rejected architectural alternatives and why they were ruled out.',
+          'Identify security, GDPR/PII, and compliance sign-off stakeholders early.',
+          'Agree on failure modes (graceful degradation vs. fail-closed).'
+        ]
+      },
+      {
+        num: 2,
+        title: 'Stage 2: System Design & HLD (C4 Model)',
+        shortTitle: 'System Design & HLD (C4)',
+        owner: 'Principal / Staff Architect',
+        tools: ['C4 Model (Context, Container, Component)', 'Mermaid / Excalidraw', 'Sequence Diagrams'],
+        whyItMatters: 'High-Level Design (HLD) maps how containers communicate (HTTP vs. WebSockets vs. Kafka/Redis Streams), where state lives, and how single points of failure are eliminated before implementation splits across squads.',
+        mendixBridge: 'Mendix Studio Pro hides container boundaries inside a single runtime JVM. C4 Diagrams force you to explicitly separate CDN/React Browser, Next.js BFF, Node Worker Pools, PostgreSQL/Redis, and Headless Mendix.',
+        artifactTitle: 'C4 Level-2 Container Contract Matrix (NexusTrade)',
+        artifactCode: [
+          'C4 Container Boundaries:',
+          '1. [Web Browser] React 18 SPA  --WSS/HTTPS--> [BFF] Next.js 15 Gateway',
+          '2. [BFF] Next.js 15 Gateway    --gRPC/TCP---> [Match] Node.js Stream Engine',
+          '3. [Match] Node.js Engine      --SQL/ACID---> [DB] PostgreSQL Primary + Read Replica',
+          '4. [BFF] Next.js 15 Gateway    --OData v4---> [Compliance] Headless Mendix Core',
+          '5. [Cache] Redis Cluster       <--RESP------> [BFF & Match Engine]'
+        ].join('\n'),
+        checklist: [
+          'Draw C4 Context (actors & external systems) and Container (deployable units) diagrams.',
+          'Label every arrow with protocol, auth mechanism, and sync vs. async semantics.',
+          'Identify read-heavy paths for Redis caching vs. write-heavy ACID lock paths.',
+          'Define circuit-breaker timeouts when downstream Mendix OData is degraded.'
+        ]
+      },
+      {
+        num: 3,
+        title: 'Stage 3: Low-Level Design (LLD & OpenAPI 3.0 Contracts)',
+        shortTitle: 'LLD & OpenAPI 3.0',
+        owner: 'Full-Stack Module Lead',
+        tools: ['OpenAPI 3.0 (Swagger)', 'TypeScript + Zod', 'Prisma Schema'],
+        whyItMatters: 'Contract-First development unlocks parallel frontend and backend velocity: once the OpenAPI 3.0 spec and TypeScript interfaces are frozen, Frontend builds with MSW mocks while Backend implements the exact contract.',
+        mendixBridge: 'Similar to publishing a Mendix REST Service with an auto-generated Swagger JSON and Export Mapping, except in pro-code we write the OpenAPI spec first and generate strict TypeScript types and Zod validators from it.',
+        artifactTitle: 'OpenAPI 3.0 + Zod Order Placement Contract',
+        artifactCode: [
+          'openapi: 3.0.3',
+          'paths:',
+          '  /api/v1/orders:',
+          '    post:',
+          '      summary: Submit idempotent limit/market order',
+          '      parameters:',
+          '        - name: Idempotency-Key',
+          '          in: header',
+          '          required: true',
+          '          schema: { type: string, format: uuid }',
+          '      requestBody:',
+          '        required: true',
+          '        content:',
+          '          application/json:',
+          '            schema:',
+          '              type: object',
+          '              required: [symbol, side, quantity, priceCents]',
+          '              properties:',
+          '                symbol: { type: string, example: "NIFTY50" }',
+          '                side: { type: string, enum: [BUY, SELL] }',
+          '                quantity: { type: integer, minimum: 1 }',
+          '                priceCents: { type: integer, minimum: 1 }'
+        ].join('\n'),
+        checklist: [
+          'Model money in integer minor units (paise/cents), never IEEE-754 floats.',
+          'Require Idempotency-Key headers on all non-idempotent POST/payment mutations.',
+          'Share generated TypeScript types between React client and Next.js/Node server.',
+          'Specify standardized RFC 7807 error response shapes (400, 401, 403, 409, 429).'
+        ]
+      },
+      {
+        num: 4,
+        title: 'Stage 4: Git Trunk-Based & Conventional Commits',
+        shortTitle: 'Trunk-Based Git & Commits',
+        owner: 'All Feature Engineers',
+        tools: ['Git Trunk-Based Dev', 'Conventional Commits', 'Commitlint / Semantic Release'],
+        whyItMatters: 'Long-lived feature branches cause massive merge hell. Enterprise teams merge small, atomic PRs (<300 LOC) daily into `main` behind Feature Flags, using Conventional Commits to automate changelogs and semantic versioning.',
+        mendixBridge: 'Mendix Team Server commits whole MPR model snapshots and uses visual conflict resolution. Pro-code Git gives line-level rebase, interactive bisecting, and automated release note generation.',
+        artifactTitle: 'Conventional Commit Standard & Trunk Workflow',
+        artifactCode: [
+          '# Branch from main (lifetime < 24 hours)',
+          'git checkout -b feat/orderbook-virtualization',
+          '',
+          '# Valid Conventional Commit formats:',
+          'feat(terminal): add 50k virtualized orderbook windowing',
+          'fix(ledger): acquire row-level lock before debit update',
+          'perf(stream): honor writable drain event for backpressure',
+          'refactor(mendix): extract OData v4 query builder helper',
+          'feat(api)!: enforce mandatory Idempotency-Key header   # BREAKING CHANGE',
+          '',
+          '# Rebase cleanly onto latest trunk before PR:',
+          'git fetch origin && git rebase origin/main'
+        ].join('\n'),
+        checklist: [
+          'Keep feature branches short-lived (< 1–2 days) and PRs under 300–400 changed lines.',
+          'Wrap incomplete multi-sprint features behind server/env Feature Flags.',
+          'Enforce feat/fix/perf/refactor/test/chore prefixes via commitlint.',
+          'Never force-push shared main/release branches.'
+        ]
+      },
+      {
+        num: 5,
+        title: 'Stage 5: Quality Gates & Senior Code Review Checklist',
+        shortTitle: 'Quality Gates & Code Review',
+        owner: 'Senior Engineer / Tech Lead',
+        tools: ['TypeScript strict: true', 'ESLint + Prettier', 'Husky + lint-staged', 'SonarQube'],
+        whyItMatters: 'Automated pre-commit and PR gates catch null pointer dereferences, stale closures, unindexed queries, and N+1 loops before human reviewers spend time on style nits—freeing PR reviews to focus on correctness, concurrency, and security.',
+        mendixBridge: 'Mendix Studio Pro shows design-time Consistency Errors in the Errors pane. In pro-code, `tsc --noEmit` + strict ESLint + Husky hooks form your automated Consistency Error checker.',
+        artifactTitle: 'Senior Engineer PR Review Checklist (GCC Bar-Raiser)',
+        artifactCode: [
+          '1. CORRECTNESS & CONCURRENCY:',
+          '   [x] No stale closures in React hooks / missing useEffect cleanup',
+          '   [x] DB money mutations wrapped in ACID transaction + row locks',
+          '2. PERFORMANCE & MEMORY:',
+          '   [x] No N+1 queries; large lists virtualized or paginated',
+          '   [x] Event listeners, intervals, and AbortControllers disposed on unmount',
+          '3. SECURITY & BOUNDARIES:',
+          '   [x] Input validated with Zod on server; RBAC enforced before DB hit',
+          '   [x] Zero secrets, API keys, or PII logged to stdout'
+        ].join('\n'),
+        checklist: [
+          'Enable `"strict": true` and `"noUncheckedIndexedAccess": true` in tsconfig.json.',
+          'Run Husky pre-commit hook executing `lint-staged` and typechecking.',
+          'Verify every async side effect handles network errors and cancellation.',
+          'Leave constructive "Why + Suggested Fix" comments during peer PR reviews.'
+        ]
+      },
+      {
+        num: 6,
+        title: 'Stage 6: Testing Pyramid (Vitest, Supertest, MSW, Playwright)',
+        shortTitle: 'Testing Pyramid (4 Tools)',
+        owner: 'Full-Stack QA & Feature Devs',
+        tools: ['Vitest', 'React Testing Library', 'MSW (Mock Service Worker)', 'Supertest', 'Playwright'],
+        whyItMatters: 'Relying only on manual click-testing breaks production on every refactor. The Enterprise Testing Pyramid balances 70% fast unit/pure-logic tests (Vitest), 20% HTTP/network integration tests (Supertest + MSW), and 10% real-browser E2E flows (Playwright).',
+        mendixBridge: 'Instead of manually clicking through 15 Mendix pages after every microflow edit, MSW intercepts real `fetch` calls deterministically and Playwright verifies end-to-end user journeys in headless Chromium in seconds.',
+        artifactTitle: 'Vitest + MSW + Playwright Pyramid Example',
+        artifactCode: [
+          '// 1. UNIT (Vitest): Pure domain math in <2ms',
+          'expect(computeVirtualWindow(500, 50, 300, 10000)).toMatchObject({ startIndex: 8 });',
+          '',
+          '// 2. INTEGRATION (MSW + RTL): Network-level deterministic mock',
+          'server.use(http.post("/api/v1/orders", () => HttpResponse.json({ id: "ord_1" }, { status: 201 })));',
+          '',
+          '// 3. API (Supertest): Real Express/Next route + Testcontainers Postgres',
+          'await request(app).post("/api/v1/orders").set("Idempotency-Key", uuid).expect(201);',
+          '',
+          '// 4. E2E (Playwright): Critical checkout/trade path + WCAG axe audit',
+          'await page.getByRole("button", { name: "Place Limit Order" }).click();',
+          'await expect(page.getByText("Order Filled")).toBeVisible();'
+        ].join('\n'),
+        checklist: [
+          'Test pure reducers, ledger math, and security guards with Vitest unit tests.',
+          'Use MSW instead of mocking global `fetch` so headers and status codes are exercised.',
+          'Run Supertest API integration suites against ephemeral Postgres containers.',
+          'Keep Playwright E2E suite focused on critical revenue/auth paths (<5 min CI runtime).'
+        ]
+      },
+      {
+        num: 7,
+        title: 'Stage 7: Multi-Stage Dockerfile & GitHub Actions CI/CD',
+        shortTitle: 'Docker & GitHub Actions CI/CD',
+        owner: 'DevOps / Platform & Senior Devs',
+        tools: ['Docker Multi-Stage', 'GitHub Actions', 'Trivy Vulnerability Scan', 'GHCR / ECR'],
+        whyItMatters: 'Shipping `node_modules` devDependencies and TypeScript compilers to production bloats images to 1.2 GB and expands attack surface. Multi-stage Dockerfiles produce lean, non-root ~120 MB runtime images built deterministically in CI/CD.',
+        mendixBridge: 'Mendix Cloud builds MDA deployment packages behind the scenes. Mastering multi-stage Dockerfiles and GitHub Actions YAML lets you deploy Next.js, Node engines, and React edge apps to AWS ECS, Kubernetes, or Azure Container Apps.',
+        artifactTitle: 'Production Multi-Stage Dockerfile & CI Pipeline',
+        artifactCode: [
+          '# Dockerfile (Multi-Stage, Non-Root, Alpine)',
+          'FROM node:20-alpine AS builder',
+          'WORKDIR /app',
+          'COPY package*.json ./',
+          'RUN npm ci',
+          'COPY . .',
+          'RUN npm run build && npm prune --omit=dev',
+          '',
+          'FROM node:20-alpine AS runner',
+          'WORKDIR /app',
+          'ENV NODE_ENV=production',
+          'RUN addgroup -S appgroup && adduser -S appuser -G appgroup',
+          'COPY --from=builder --chown=appuser:appgroup /app/dist ./dist',
+          'COPY --from=builder --chown=appuser:appgroup /app/node_modules ./node_modules',
+          'USER appuser',
+          'EXPOSE 3000',
+          'CMD ["node", "dist/server.js"]'
+        ].join('\n'),
+        checklist: [
+          'Separate build stage (compilers/devDeps) from minimal runtime stage.',
+          'Always run container process as a non-root `USER` (`appuser`), never root.',
+          'Pin base image digests/versions and scan with Trivy/Snyk in GitHub Actions.',
+          'Require CI green gates (typecheck + lint + test + build) before merge.'
+        ]
+      },
+      {
+        num: 8,
+        title: 'Stage 8: Production Observability (Pino JSON Logs, Sentry, APM)',
+        shortTitle: 'Observability (Pino, Sentry, APM)',
+        owner: 'SRE & Backend/Full-Stack Leads',
+        tools: ['Pino Structured JSON Logger', 'Sentry', 'OpenTelemetry / Datadog APM', 'Prometheus'],
+        whyItMatters: 'Unstructured `console.log("Error happened")` is unsearchable across 20 containers under load. Enterprise observability correlates structured JSON logs (`traceId`), client/server stack traces (Sentry), and Golden Signals latency/error-rate/saturation (APM).',
+        mendixBridge: 'Mendix Cloud provides a basic Log Node viewer. In distributed pro-code systems, `AsyncLocalStorage` + Pino injects `traceId` automatically into every log line across Next.js, Node workers, and Mendix OData calls.',
+        artifactTitle: 'Pino Structured JSON Logger with PII Redaction',
+        artifactCode: [
+          'import pino from "pino";',
+          'export const logger = pino({',
+          '  level: process.env.LOG_LEVEL || "info",',
+          '  redact: ["req.headers.authorization", "req.headers.cookie", "*.password", "*.token"],',
+          '  formatters: { level: (label) => ({ level: label }) }',
+          '});',
+          '',
+          '// Structured JSON emitted to stdout (ingested by Datadog/ELK):',
+          '// {"level":"info","traceId":"trc_9f8a12","userId":"usr_42","orderId":"ord_881","latencyMs":14.2,"msg":"Order committed"}'
+        ].join('\n'),
+        checklist: [
+          'Propagate `x-trace-id` / W3C `traceparent` across React -> BFF -> Node -> Mendix.',
+          'Configure Pino `redact` paths so JWTs, cookies, and passwords never hit log storage.',
+          'Upload minified React/Next source maps to Sentry during CI build (never expose publicly).',
+          'Alert on p99 latency spikes and 5xx error-budget burn rates, not noisy single warnings.'
+        ]
+      },
+      {
+        num: 9,
+        title: 'Stage 9: Zero-Downtime Releases (Expand & Contract DB Migrations)',
+        shortTitle: 'Zero-Downtime DB Migrations',
+        owner: 'Database Architect & Release Lead',
+        tools: ['Expand & Contract Pattern', 'Prisma Migrate', 'Blue/Green & Canary Rollouts'],
+        whyItMatters: 'During rolling Kubernetes deployments, v1 and v2 app containers run simultaneously against the same database. Running destructive `ALTER TABLE RENAME COLUMN` or `DROP COLUMN` crashes v1 pods mid-flight! Expand & Contract ensures 100% backward compatibility.',
+        mendixBridge: 'Mendix automatically syncs entity model changes on app restart (requiring maintenance downtime if breaking). Pro-code zero-downtime systems decouple schema evolution into 4 safe deployment phases.',
+        artifactTitle: '4-Phase Expand & Contract Migration (Rename price -> unit_price_cents)',
+        artifactCode: [
+          '-- PHASE 1 (EXPAND): Add new nullable column alongside old column (Safe for v1 & v2)',
+          'ALTER TABLE orders ADD COLUMN unit_price_cents BIGINT;',
+          '',
+          '-- PHASE 2 (DUAL-WRITE & BACKFILL): Deploy v2 writing BOTH columns; backfill old rows in batches',
+          'UPDATE orders SET unit_price_cents = price * 100 WHERE unit_price_cents IS NULL LIMIT 5000;',
+          '',
+          '-- PHASE 3 (SWITCH READS): Verify 0 nulls, add NOT NULL constraint via NOT VALID + VALIDATE',
+          'ALTER TABLE orders ADD CONSTRAINT chk_price_not_null CHECK (unit_price_cents IS NOT NULL) NOT VALID;',
+          'ALTER TABLE orders VALIDATE CONSTRAINT chk_price_not_null;',
+          '',
+          '-- PHASE 4 (CONTRACT): Once all v1 pods are drained, drop legacy column in next release',
+          'ALTER TABLE orders DROP COLUMN price;'
+        ].join('\n'),
+        checklist: [
+          'Never rename or drop live columns/tables in the same release that changes app code.',
+          'Use `CREATE INDEX CONCURRENTLY` in PostgreSQL to avoid blocking writes during deploys.',
+          'Backfill historical rows in throttled batches (e.g., 5,000 rows/tx) to avoid lock contention.',
+          'Verify Canary rollout health metrics (error rate, DB lock wait) before 100% traffic shift.'
+        ]
+      }
+    ];
+
+    let activeSDLCStageNum = 1;
+
+    function getMasteredSDLCStages() {
+      try {
+        const raw = localStorage.getItem('dataford_sdlc_mastered');
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function getSDLCChecksState() {
+      try {
+        const raw = localStorage.getItem('dataford_sdlc_checks');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function renderSDLCStepper() {
+      const listEl = document.getElementById('sdlc-stepper-list');
+      if (!listEl) return;
+      const mastered = getMasteredSDLCStages();
+
+      const progressBadge = document.getElementById('sdlc-progress-label');
+      if (progressBadge) {
+        progressBadge.textContent = `${mastered.length} / ${SDLC_STAGES.length} Stages Mastered`;
+      }
+
+      listEl.innerHTML = SDLC_STAGES.map(stage => {
+        const isActive = stage.num === activeSDLCStageNum;
+        const isMastered = mastered.includes(stage.num);
+        return `
+          <button class="sdlc-stage-btn ${isActive ? 'active' : ''} ${isMastered ? 'mastered' : ''}" onclick="selectSDLCStage(${stage.num})">
+            <span class="sdlc-stage-num">${isMastered ? '✓' : stage.num}</span>
+            <span class="sdlc-stage-title">
+              ${stage.shortTitle}
+              <span class="sdlc-stage-sub">${stage.owner}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSDLCStage(stageNum) {
+      activeSDLCStageNum = stageNum;
+      renderSDLCStepper();
+      renderSDLCDetail();
+    }
+
+    function renderSDLCDetail() {
+      const panel = document.getElementById('sdlc-detail-panel');
+      if (!panel) return;
+      const stage = SDLC_STAGES.find(s => s.num === activeSDLCStageNum) || SDLC_STAGES[0];
+      const mastered = getMasteredSDLCStages();
+      const isMastered = mastered.includes(stage.num);
+      const checks = getSDLCChecksState();
+      const stageChecks = checks[stage.num] || [];
+
+      panel.innerHTML = `
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+          <div>
+            <span class="pill-topic" style="margin-bottom: 6px;">Owner: ${stage.owner}</span>
+            <h3 style="font-size: 18px; font-weight: 800; color: var(--text-dark);">${stage.title}</h3>
+          </div>
+          <button onclick="toggleSDLCStageMastered(${stage.num})" style="background: ${isMastered ? '#10B981' : '#EEF2FF'}; color: ${isMastered ? '#FFFFFF' : '#4338CA'}; border: 1px solid ${isMastered ? '#059669' : '#C7D2FE'}; border-radius: 9999px; padding: 6px 14px; font-size: 11.5px; font-weight: 800; cursor: pointer;">
+            ${isMastered ? '✓ Stage Mastered' : '○ Mark Stage Mastered'}
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;">
+          ${stage.tools.map(t => `<span class="pill-tier tier-pill-3">${t}</span>`).join('')}
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <h4 style="font-size: 13px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">Why Enterprises Enforce This Stage</h4>
+          <p style="font-size: 12.5px; color: var(--text-main); line-height: 1.6;">${stage.whyItMatters}</p>
+        </div>
+
+        <div class="mendix-callout" style="margin-bottom: 14px;">
+          <strong>🏛️ Mendix Studio Pro vs. Pro-Code Enterprise Equivalent:</strong>
+          <p style="margin-top: 4px;">${stage.mendixBridge}</p>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="font-size: 13px; font-weight: 800; color: var(--text-dark);">📄 ${stage.artifactTitle}</h4>
+            <button onclick="copySDLCArtifact(${stage.num})" style="background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 700; color: var(--text-dark); cursor: pointer;">
+              📋 Copy Template
+            </button>
+          </div>
+          <pre class="sdlc-code-block" id="sdlc-artifact-code-${stage.num}"></pre>
+        </div>
+
+        <div style="margin-bottom: 18px;">
+          <h4 style="font-size: 13px; font-weight: 800; color: var(--text-dark); margin-bottom: 8px;">✅ Stage Readiness Checklist</h4>
+          ${stage.checklist.map((item, idx) => {
+            const checked = stageChecks.includes(idx);
+            return `
+              <label class="sdlc-checklist-item">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSDLCCheckItem(${stage.num}, ${idx})" style="margin-top: 3px; accent-color: #4F46E5;">
+                <span style="${checked ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${item}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #EDF2F7;">
+          <button class="btn-step-nav" ${stage.num <= 1 ? 'disabled' : ''} onclick="selectSDLCStage(${stage.num - 1})">
+            ◀ Previous Stage
+          </button>
+          <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">Stage ${stage.num} of ${SDLC_STAGES.length}</span>
+          <button class="btn-step-nav" ${stage.num >= SDLC_STAGES.length ? 'disabled' : ''} onclick="selectSDLCStage(${stage.num + 1})">
+            Next Stage ▶
+          </button>
+        </div>
+      `;
+
+      const codeEl = document.getElementById(`sdlc-artifact-code-${stage.num}`);
+      if (codeEl) codeEl.textContent = stage.artifactCode;
+    }
+
+    function toggleSDLCStageMastered(stageNum) {
+      let mastered = getMasteredSDLCStages();
+      if (mastered.includes(stageNum)) {
+        mastered = mastered.filter(n => n !== stageNum);
+      } else {
+        mastered.push(stageNum);
+      }
+      localStorage.setItem('dataford_sdlc_mastered', JSON.stringify(mastered));
+      renderSDLCStepper();
+      renderSDLCDetail();
+    }
+
+    function toggleSDLCCheckItem(stageNum, itemIdx) {
+      const checks = getSDLCChecksState();
+      const list = checks[stageNum] || [];
+      if (list.includes(itemIdx)) {
+        checks[stageNum] = list.filter(i => i !== itemIdx);
+      } else {
+        checks[stageNum] = [...list, itemIdx];
+      }
+      localStorage.setItem('dataford_sdlc_checks', JSON.stringify(checks));
+      renderSDLCDetail();
+    }
+
+    function copySDLCArtifact(stageNum) {
+      const stage = SDLC_STAGES.find(s => s.num === stageNum);
+      if (!stage) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(stage.artifactCode).catch(() => {});
       }
     }
 
@@ -1423,290 +2697,62 @@ flowchart TD
       const countEl = document.getElementById('stats-questions-count');
       if (countEl) countEl.textContent = `${solved.length} / ${CHALLENGES.length}`;
 
-      // Update Path banner
-      const curIndex = CHALLENGES.findIndex(c => c.id === currentChallengeId);
-      const stepper = document.getElementById('path-current-stepper');
-      if (stepper) stepper.textContent = `Challenge ${curIndex + 1} of ${CHALLENGES.length}`;
-
-      const pct = Math.round((solved.length / CHALLENGES.length) * 100);
-      const pctLabel = document.getElementById('path-completion-percent');
-      if (pctLabel) pctLabel.textContent = `${pct}%`;
-      const fillBar = document.getElementById('path-progress-fill-bar');
-      if (fillBar) fillBar.style.width = `${pct}%`;
-
       renderWorkspaceTable();
       renderTierProgress();
     }
 
-    // Launch Arena
+    // Launch Arena helpers delegating to LMSCore
     function launchArenaChallenge(id) {
       switchMainView('view-arena');
-      const selector = document.getElementById('challengeSelector');
-      if (selector) selector.value = id;
-      onChallengeSelected(id);
+      if (window.LMSCore && window.LMSCore.getActiveTrack()) {
+        const track = window.LMSCore.getActiveTrack();
+        const foundIdx = (track.challenges || []).findIndex(c => c.id === id);
+        window.LMSCore.loadChallenge(foundIdx >= 0 ? foundIdx : 0);
+      }
     }
 
     function launchArenaTier(tierNum) {
-      filterArenaTier(tierNum);
-      const firstInTier = CHALLENGES.find(c => c.tier === tierNum);
-      if (firstInTier) launchArenaChallenge(firstInTier.id);
-    }
-
-    function filterArenaTier(tier, btnEl) {
-      currentArenaTierFilter = tier;
-      document.querySelectorAll('#arenaTierFilters .tier-filter-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-
-      const selector = document.getElementById('challengeSelector');
-      let list = CHALLENGES;
-      if (tier !== 'all') {
-        list = CHALLENGES.filter(c => c.tier === parseInt(tier, 10));
-      }
-
-      selector.innerHTML = list.map(c => `
-        <option value="${c.id}">[Tier ${c.tier}] ${c.title} (${c.difficulty})</option>
-      `).join('');
-
-      // If current not in list, pick first
-      if (!list.some(c => c.id === currentChallengeId)) {
-        if (list.length > 0) onChallengeSelected(list[0].id);
-      } else {
-        selector.value = currentChallengeId;
+      switchMainView('view-arena');
+      if (window.LMSCore && window.LMSCore.getActiveTrack()) {
+        const track = window.LMSCore.getActiveTrack();
+        const challenges = track.challenges || [];
+        const approxIdx = Math.min(Math.max((tierNum - 1) * 8, 0), Math.max(challenges.length - 1, 0));
+        window.LMSCore.loadChallenge(approxIdx);
       }
     }
 
     function stepChallenge(direction) {
-      const idx = CHALLENGES.findIndex(c => c.id === currentChallengeId);
-      const nextIdx = idx + direction;
-      if (nextIdx >= 0 && nextIdx < CHALLENGES.length) {
-        launchArenaChallenge(CHALLENGES[nextIdx].id);
-      }
-    }
-
-    function onChallengeSelected(id) {
-      currentChallengeId = id;
-      const ch = CHALLENGES.find(c => c.id === id);
-      if (!ch) return;
-
-      const idx = CHALLENGES.findIndex(c => c.id === id);
-      document.getElementById('btn-prev-challenge').disabled = (idx === 0);
-      document.getElementById('btn-next-challenge').disabled = (idx === CHALLENGES.length - 1);
-
-      document.getElementById('path-current-stepper').textContent = `Challenge ${idx + 1} of ${CHALLENGES.length}`;
-      document.getElementById('path-tier-name-label').textContent = ch.tierName;
-
-      document.getElementById('arena-title').textContent = ch.title;
-      document.getElementById('arena-category').textContent = `${ch.tierName} • ${ch.category} • ${ch.xp} XP`;
-      document.getElementById('arena-description').textContent = ch.description;
-      document.getElementById('arena-example').textContent = ch.example;
-      document.getElementById('arena-mendix-parallel').textContent = ch.mendixParallel;
-      document.getElementById('arena-concept-details').textContent = ch.conceptDetails;
-
-      // Hints
-      document.getElementById('hint-1-body').textContent = ch.hints[0] || 'Review functional purity and immutability principles.';
-      document.getElementById('hint-2-body').textContent = ch.hints[1] || 'Check edge cases and return types.';
-      document.getElementById('hint-1-body').classList.remove('open');
-      document.getElementById('hint-2-body').classList.remove('open');
-      document.getElementById('hint-1-icon').textContent = '+';
-      document.getElementById('hint-2-icon').textContent = '+';
-
-      // Solution box reset
-      document.getElementById('arena-solution-box').classList.remove('open');
-      document.getElementById('btn-toggle-solution').textContent = '👁️ Reveal Reference Solution';
-      document.getElementById('arena-solution-code').textContent = ch.solution;
-
-      const tierPill = document.getElementById('arena-tier-pill');
-      tierPill.textContent = `Tier ${ch.tier}: ${ch.tierBadge}`;
-      tierPill.className = 'pill-tier tier-pill-' + ch.tier;
-
-      document.getElementById('arena-topic-pill').textContent = ch.category;
-
-      const editor = document.getElementById('codeEditor');
-      editor.value = userCodes[id] !== undefined ? userCodes[id] : ch.starterCode;
-
-      // Reset console
-      document.getElementById('console-results').innerHTML = '<p style="color: var(--text-light);">Ready to test implementation.</p>';
-      document.getElementById('console-logs').innerHTML = '<p style="color: var(--text-light);">No console.log captured.</p>';
-      document.getElementById('tests-passed-badge').textContent = `0/${ch.tests.length}`;
-      document.getElementById('logs-count-badge').textContent = '0';
-
-      const selector = document.getElementById('challengeSelector');
-      if (selector && selector.value !== id) selector.value = id;
-
-      updateStatsAndCheckmarks();
+      if (!window.LMSCore) return;
+      if (direction < 0) window.LMSCore.prevChallenge();
+      else window.LMSCore.nextChallenge();
     }
 
     function toggleHint(hintId) {
-      const body = document.getElementById(hintId + '-body');
-      const icon = document.getElementById(hintId + '-icon');
-      const isOpen = body.classList.toggle('open');
-      icon.textContent = isOpen ? '−' : '+';
+      if (window.LMSCore) window.LMSCore.toggleHint(hintId);
     }
 
     function toggleReferenceSolution() {
-      const box = document.getElementById('arena-solution-box');
-      const btn = document.getElementById('btn-toggle-solution');
-      const isOpen = box.classList.toggle('open');
-      btn.textContent = isOpen ? '🙈 Hide Reference Solution' : '👁️ Reveal Reference Solution';
+      if (window.LMSCore) window.LMSCore.toggleReferenceSolution();
     }
 
     function copySolutionToEditor() {
-      const ch = CHALLENGES.find(c => c.id === currentChallengeId);
-      if (ch && confirm('Replace your current code with the verified reference solution?')) {
-        document.getElementById('codeEditor').value = ch.solution;
-        userCodes[currentChallengeId] = ch.solution;
-        saveState();
-      }
+      if (window.LMSCore) window.LMSCore.copySolutionToEditor();
     }
 
     function resetCurrentStarterCode() {
-      const ch = CHALLENGES.find(c => c.id === currentChallengeId);
-      if (ch && confirm('Reset code to original starter skeleton?')) {
-        document.getElementById('codeEditor').value = ch.starterCode;
-        delete userCodes[currentChallengeId];
-        saveState();
-      }
+      if (window.LMSCore) window.LMSCore.resetCurrentStarterCode();
     }
 
-    // Code Execution Engine & Dual Console
     function switchConsoleTab(tab) {
-      document.getElementById('tab-btn-results').classList.toggle('active', tab === 'results');
-      document.getElementById('tab-btn-logs').classList.toggle('active', tab === 'logs');
-      document.getElementById('console-results').style.display = tab === 'results' ? 'block' : 'none';
-      document.getElementById('console-logs').style.display = tab === 'logs' ? 'block' : 'none';
-    }
-
-    function executeWithCapturedLogs(codeFn) {
-      capturedLogs = [];
-      const originalLog = console.log;
-      const originalError = console.error;
-      const originalWarn = console.warn;
-
-      console.log = (...args) => {
-        capturedLogs.push({ type: 'log', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') });
-        originalLog.apply(console, args);
-      };
-      console.error = (...args) => {
-        capturedLogs.push({ type: 'error', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') });
-        originalError.apply(console, args);
-      };
-      console.warn = (...args) => {
-        capturedLogs.push({ type: 'warn', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') });
-        originalWarn.apply(console, args);
-      };
-
-      try {
-        const result = codeFn();
-        return { result, error: null };
-      } catch (err) {
-        return { result: null, error: err };
-      } finally {
-        console.log = originalLog;
-        console.error = originalError;
-        console.warn = originalWarn;
-      }
-    }
-
-    function renderCapturedLogs() {
-      const logsContainer = document.getElementById('console-logs');
-      const badge = document.getElementById('logs-count-badge');
-      badge.textContent = capturedLogs.length;
-
-      if (capturedLogs.length === 0) {
-        logsContainer.innerHTML = '<p style="color: var(--text-light);">No console.log statements executed.</p>';
-        return;
-      }
-
-      logsContainer.innerHTML = capturedLogs.map(l => {
-        const color = l.type === 'error' ? '#EF4444' : l.type === 'warn' ? '#F59E0B' : '#0F172A';
-        return `<div style="color: ${color}; margin-bottom: 4px; border-bottom: 1px solid #F1F5F9; padding-bottom: 2px;">${l.text}</div>`;
-      }).join('');
+      if (window.LMSCore) window.LMSCore.switchConsoleTab(tab);
     }
 
     function runSampleCode() {
-      const ch = CHALLENGES.find(c => c.id === currentChallengeId);
-      if (!ch) return;
-      const userCode = document.getElementById('codeEditor').value;
-      userCodes[currentChallengeId] = userCode;
-      saveState();
-
-      executeWithCapturedLogs(() => {
-        const fullScript = userCode + '\n\n' + ch.sampleRun;
-        return new Function(fullScript)();
-      });
-
-      renderCapturedLogs();
-      switchConsoleTab('logs');
+      if (window.LMSCore) window.LMSCore.executeCodeAndTest(false);
     }
 
     function submitAndVerifySolution() {
-      const ch = CHALLENGES.find(c => c.id === currentChallengeId);
-      if (!ch) return;
-      const userCode = document.getElementById('codeEditor').value;
-      userCodes[currentChallengeId] = userCode;
-      saveState();
-
-      const resultsDiv = document.getElementById('console-results');
-      resultsDiv.innerHTML = '<p>Evaluating test suites...</p>';
-
-      let passedCount = 0;
-      const testReport = [];
-
-      executeWithCapturedLogs(() => {
-        let compiledFn;
-        try {
-          compiledFn = eval('(' + userCode + ')');
-        } catch (compileErr) {
-          resultsDiv.innerHTML = `<div style="color: #EF4444; font-weight: 700;">Syntax / Compilation Error: ${compileErr.message}</div>`;
-          return;
-        }
-
-        for (let i = 0; i < ch.tests.length; i++) {
-          const test = ch.tests[i];
-          try {
-            const runner = new Function('fn', test.testFnStr);
-            const passed = runner(compiledFn);
-            if (passed) {
-              passedCount++;
-              testReport.push(`<div style="color: #10B981; margin-bottom: 6px;">✓ ${test.name}</div>`);
-            } else {
-              testReport.push(`<div style="color: #EF4444; margin-bottom: 6px;">✗ ${test.name} (Assertion Failed)</div>`);
-            }
-          } catch (testErr) {
-            testReport.push(`<div style="color: #EF4444; margin-bottom: 6px;">✗ ${test.name} (Error: ${testErr.message})</div>`);
-          }
-        }
-      });
-
-      renderCapturedLogs();
-      switchConsoleTab('results');
-      document.getElementById('tests-passed-badge').textContent = `${passedCount}/${ch.tests.length}`;
-
-      if (passedCount === ch.tests.length) {
-        const idx = CHALLENGES.findIndex(c => c.id === currentChallengeId);
-        const hasNext = idx < CHALLENGES.length - 1;
-
-        resultsDiv.innerHTML = `
-          <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
-            <strong style="color: #065F46;">🎉 All ${ch.tests.length} Test Suites Passed!</strong>
-            <p style="color: #047857; font-size: 11.5px; margin-top: 2px;">Earned +${ch.xp} XP. Solution verified and saved.</p>
-            ${hasNext ? '<button onclick="stepChallenge(1)" style="margin-top: 8px; background: #10B981; color: #FFF; border: none; border-radius: 6px; padding: 5px 14px; font-size: 11.5px; font-weight: 700; cursor: pointer;">Next Challenge ▶</button>' : ''}
-          </div>
-          ${testReport.join('')}
-        `;
-        markChallengeSolved(ch.id);
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
-        }
-      } else {
-        resultsDiv.innerHTML = `
-          <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
-            <strong style="color: #991B1B;">${ch.tests.length - passedCount} Tests Failing</strong>
-            <p style="color: #B91C1C; font-size: 11.5px; margin-top: 2px;">Inspect the test assertions below and review concept deep-dive hints.</p>
-          </div>
-          ${testReport.join('')}
-        `;
-      }
+      if (window.LMSCore) window.LMSCore.executeCodeAndTest(true);
     }
 
     // Modal Helpers
@@ -1783,38 +2829,25 @@ flowchart TD
     // Initialize Page
     document.addEventListener('DOMContentLoaded', () => {
       loadSavedState();
-      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+      if (typeof mermaid !== 'undefined') {
+        mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
+      }
 
-      // Build Challenge Selector with 27 items
-      const selector = document.getElementById('challengeSelector');
-      selector.innerHTML = CHALLENGES.map(c => `
-        <option value="${c.id}">[Tier ${c.tier}] ${c.title} (${c.difficulty})</option>
-      `).join('');
+      // Initialize Multi-Track LMS Core (active user, track selector, syllabus & user switcher pill)
+      if (window.LMSCore && typeof window.LMSCore.init === 'function') {
+        window.LMSCore.init();
+      }
 
+      // Render Workspace & SDLC Playbook
       renderWorkspaceTable();
       renderTierProgress();
       updateStatsAndCheckmarks();
-      onChallengeSelected(CHALLENGES[0].id);
-
-      // Tab key in editor
-      const editor = document.getElementById('codeEditor');
-      editor.addEventListener('keydown', (e) => {
-        if (e.key === 'Tab') {
-          e.preventDefault();
-          const start = editor.selectionStart;
-          const end = editor.selectionEnd;
-          editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
-          editor.selectionStart = editor.selectionEnd = start + 2;
-        }
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-          e.preventDefault();
-          submitAndVerifySolution();
-        }
-      });
+      renderSDLCStepper();
+      renderSDLCDetail();
 
       // Chart.js initialization
       const skillsCtx = document.getElementById('skillsChart');
-      if (skillsCtx) {
+      if (skillsCtx && typeof Chart !== 'undefined') {
         new Chart(skillsCtx, {
           type: 'bar',
           data: {
@@ -1836,7 +2869,7 @@ flowchart TD
       }
 
       const salaryCtx = document.getElementById('salaryTrackChart');
-      if (salaryCtx) {
+      if (salaryCtx && typeof Chart !== 'undefined') {
         new Chart(salaryCtx, {
           type: 'bar',
           data: {
@@ -1858,12 +2891,55 @@ flowchart TD
       }
 
       // Check URL routing
-      if (true || window.location.pathname.endsWith('arena.html') || window.location.hash.includes('arena')) {
+      const hash = window.location.hash || '';
+      if (hash.includes('capstone')) {
+        switchMainView('view-capstone');
+      } else if (hash.includes('workspace')) {
+        switchMainView('view-workspace');
+      } else if (true || window.location.pathname.endsWith('arena.html') || hash.includes('arena')) {
         switchMainView('view-arena');
       } else {
         switchMainView('view-workspace');
       }
     });
+
+    // =========================================================================
+    // FOCUS MODE (Distraction-Free Fullscreen Learning & Coding)
+    // =========================================================================
+    function toggleFocusMode(forceState) {
+      const isCurrentlyActive = document.body.classList.contains('focus-mode-active');
+      const nextState = typeof forceState === 'boolean' ? forceState : !isCurrentlyActive;
+
+      document.body.classList.toggle('focus-mode-active', nextState);
+
+      const btn = document.getElementById('btn-focus-mode');
+      const icon = document.getElementById('focus-mode-icon');
+      const label = document.getElementById('focus-mode-label');
+
+      if (btn && icon && label) {
+        btn.classList.toggle('focus-active', nextState);
+        icon.textContent = nextState ? '✕' : '🎯';
+        label.textContent = nextState ? 'Exit Focus' : 'Focus Mode';
+      }
+    }
+
+    // Keyboard shortcuts: Escape exits Focus Mode; Ctrl+Shift+F toggles it when in Code Arena
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('focus-mode-active')) {
+        toggleFocusMode(false);
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f') {
+        const arenaView = document.getElementById('view-arena');
+        if (arenaView && arenaView.classList.contains('active')) {
+          e.preventDefault();
+          toggleFocusMode();
+        }
+      }
+    });
   </script>
+
+  <!-- Floating Focus Mode Exit Hint -->
+  <div class="focus-mode-exit-hint">
+    Focus Mode Active • Press <strong>Esc</strong> or click <strong>Exit Focus</strong> to return
+  </div>
 </body>
 </html>
