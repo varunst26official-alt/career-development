@@ -850,3 +850,45 @@ body.focus-mode-active #view-arena {
     height: 50vh;
   }
 }
+
+/* Solution Popup Button & Modal */
+.btn-solution-popup {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  color: #FFFFFF;
+  border: none;
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-solution-popup:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+}
+
+.solution-modal-code-box {
+  background: #0F172A;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px;
+  max-height: 55vh;
+  overflow: auto;
+}
+
+.solution-modal-code-box pre {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #E2E8F0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

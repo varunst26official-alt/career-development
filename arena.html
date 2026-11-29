@@ -1331,6 +1331,9 @@
                   <span id="focus-mode-icon">🎯</span>
                   <span id="focus-mode-label">Focus Mode</span>
                 </button>
+                <button id="btn-view-solution" class="btn-solution-popup" onclick="window.LMSCore.openSolutionModal()" title="View Verified Reference Solution">
+                  💡 Solution
+                </button>
                 <button class="btn-run-sample" onclick="window.LMSCore.executeCodeAndTest(false)">▶ Run Sample</button>
                 <button class="btn-submit-tests" onclick="window.LMSCore.executeCodeAndTest(true)">✓ Submit &amp; Test All</button>
               </div>
@@ -2923,10 +2926,17 @@ flowchart LR
       }
     }
 
-    // Keyboard shortcuts: Escape exits Focus Mode; Ctrl+Shift+F toggles it when in Code Arena
+    // Keyboard shortcuts: Escape closes Solution Modal first, then exits Focus Mode; Ctrl+Shift+F toggles Focus Mode
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.body.classList.contains('focus-mode-active')) {
-        toggleFocusMode(false);
+      if (e.key === 'Escape') {
+        const solModal = document.getElementById('lms-solution-modal');
+        if (solModal && solModal.style.display === 'flex') {
+          window.LMSCore.closeSolutionModal();
+          return;
+        }
+        if (document.body.classList.contains('focus-mode-active')) {
+          toggleFocusMode(false);
+        }
       } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f') {
         const arenaView = document.getElementById('view-arena');
         if (arenaView && arenaView.classList.contains('active')) {
@@ -2936,6 +2946,28 @@ flowchart LR
       }
     });
   </script>
+
+  <!-- Verified Reference Solution Modal Popup -->
+  <div id="lms-solution-modal" class="lms-modal-backdrop" onclick="if (event.target === this) window.LMSCore.closeSolutionModal()">
+    <div class="lms-modal-content lms-modal-lg">
+      <div class="lms-modal-header">
+        <div>
+          <h3 id="solution-modal-title" style="margin: 0; font-size: 16px; color: #0F172A;">Verified Reference Solution</h3>
+          <div id="solution-modal-meta" style="font-size: 11.5px; color: #64748B; margin-top: 2px;">TASK • Verified Implementation</div>
+        </div>
+        <button class="lms-modal-close" onclick="window.LMSCore.closeSolutionModal()" aria-label="Close solution modal">&times;</button>
+      </div>
+      <div class="lms-modal-body">
+        <div class="solution-modal-code-box">
+          <pre id="solution-modal-code"></pre>
+        </div>
+      </div>
+      <div class="lms-modal-footer">
+        <button class="btn-secondary" onclick="window.LMSCore.closeSolutionModal()">Close</button>
+        <button class="btn-primary" onclick="window.LMSCore.copySolutionToEditor(); window.LMSCore.closeSolutionModal();">📋 Copy to Editor &amp; Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Floating Focus Mode Exit Hint -->
   <div class="focus-mode-exit-hint">

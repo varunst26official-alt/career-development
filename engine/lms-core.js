@@ -310,6 +310,37 @@
       const editor = document.getElementById('codeEditor');
       if (editor) {
         editor.value = ch.referenceSolution;
+        const user = window.LMSStorage && window.LMSStorage.getCurrentUser();
+        if (user) {
+          window.LMSStorage.saveUserCode(user.id, ch.id, ch.referenceSolution);
+        }
+      }
+    }
+
+    openSolutionModal() {
+      const ch = this.getActiveChallenge();
+      if (!ch) return;
+      const modal = document.getElementById('lms-solution-modal');
+      const titleEl = document.getElementById('solution-modal-title');
+      const metaEl = document.getElementById('solution-modal-meta');
+      const codeEl = document.getElementById('solution-modal-code');
+
+      if (titleEl) titleEl.textContent = ch.title || 'Verified Reference Solution';
+      if (metaEl) {
+        metaEl.textContent = `${ch.id ? ch.id.toUpperCase() : 'TASK'} • ${ch.difficulty || 'Standard'} • Function: ${ch.functionName || 'solution'}()`;
+      }
+      if (codeEl) {
+        codeEl.textContent = ch.referenceSolution || '// Verified solution available upon request';
+      }
+      if (modal) {
+        modal.style.display = 'flex';
+      }
+    }
+
+    closeSolutionModal() {
+      const modal = document.getElementById('lms-solution-modal');
+      if (modal) {
+        modal.style.display = 'none';
       }
     }
 
