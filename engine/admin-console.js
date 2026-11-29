@@ -1,5 +1,5 @@
 /**
- * Dataford Academy - Admin Management Console & User Switcher UI
+ * Techmatrix Academy - Admin Management Console & User Switcher UI
  * Provides the interactive UI for Super Admin control, student inspection, and user account creation.
  */
 (function(window) {
@@ -446,18 +446,18 @@
     exportSingleUserData(userId) {
       const dump = window.LMSStorage.exportUserData(userId);
       if (!dump) return;
-      this.triggerDownload(`dataford-user-${userId}-backup.json`, dump);
+      this.triggerDownload(`techmatrix-user-${userId}-backup.json`, dump);
     }
 
     exportEntirePlatformData() {
       const users = window.LMSStorage.getAllUsers();
       const allData = {
-        platform: 'Dataford Full-Stack Academy',
+        platform: 'Techmatrix Full-Stack Academy',
         exportedAt: new Date().toISOString(),
         analytics: window.LMSStorage.getPlatformAnalytics(),
         usersData: users.map(u => JSON.parse(window.LMSStorage.exportUserData(u.id)))
       };
-      this.triggerDownload(`dataford-full-academy-backup-${new Date().toISOString().split('T')[0]}.json`, JSON.stringify(allData, null, 2));
+      this.triggerDownload(`techmatrix-full-academy-backup-${new Date().toISOString().split('T')[0]}.json`, JSON.stringify(allData, null, 2));
     }
 
     triggerDownload(filename, text) {

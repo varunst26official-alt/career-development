@@ -7,6 +7,13 @@
 
   // Global registry of tech tracks
   window.TRACKS_REGISTRY = {
+    'track-foundations': {
+      id: 'track-foundations',
+      name: 'Track 0: Low-Code to Pro-Code Foundations',
+      icon: '🧭',
+      file: 'data/track-foundations.js',
+      description: 'Modern JS/TS, HTML/CSS/DOM, HTTP, Git/npm & Core SQL from a Mendix mental model'
+    },
     'track-react': {
       id: 'track-react',
       name: 'React Frontend & UI Architecture',

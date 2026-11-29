@@ -15,7 +15,7 @@
     id: 'user_admin_varun',
     name: 'Varun S T',
     role: 'ADMIN',
-    email: 'varun.st@dataford.io',
+    email: 'varun.st@techmatrix.io',
     avatar: '👑',
     title: 'Lead Decoupled Architect & Super Admin',
     createdAt: new Date().toISOString()
@@ -25,7 +25,7 @@
     id: 'user_student_alex',
     name: 'Alex Kumar',
     role: 'STUDENT',
-    email: 'alex.kumar@dataford.io',
+    email: 'alex.kumar@techmatrix.io',
     avatar: '🚀',
     title: 'Full-Stack Engineering Apprentice',
     createdAt: new Date().toISOString()
