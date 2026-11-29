@@ -70,7 +70,7 @@
               <span style="font-size: 20px;">👥</span>
               <div>
                 <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #1E293B;">Switch Account / Manage Profiles</h3>
-                <p style="margin: 0; font-size: 12px; color: #64748B;">Isolated progress, XP, and code drafts for each learner</p>
+                <p style="margin: 0; font-size: 12px; color: #64748B;">Isolated progress, Goal ETA, and code drafts for each learner</p>
               </div>
             </div>
             <button class="lms-modal-close" onclick="document.getElementById('lms-user-switch-modal').style.display='none'">&times;</button>
@@ -97,7 +97,8 @@
         <div class="user-roster-list">
           ${users.map(u => {
             const isCurrent = u.id === current.id;
-            const progress = window.LMSStorage.getPlatformAnalytics().userStats.find(s => s.user.id === u.id) || { totalSolved: 0, totalXp: 0 };
+            const progress = window.LMSStorage.getPlatformAnalytics().userStats.find(s => s.user.id === u.id) || { totalSolved: 0 };
+            const eta = window.LMSStorage.getUserGoalETA ? window.LMSStorage.getUserGoalETA(u.id, 350) : { etaDateStr: '—' };
             return `
               <div class="user-roster-item ${isCurrent ? 'active-user-item' : ''}">
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -110,7 +111,7 @@
                     </div>
                     <div style="font-size: 11.5px; color: #64748B;">${u.email} • ${u.title || 'Engineer'}</div>
                     <div style="font-size: 11px; color: #8B5CF6; font-weight: 600; margin-top: 3px;">
-                      🎯 ${progress.totalSolved} Tasks Solved • ⚡ ${progress.totalXp} XP Earned
+                      🎯 ${progress.totalSolved}/350 Tasks Solved • 📅 ETA: ${eta.etaDateStr}
                     </div>
                   </div>
                 </div>
@@ -277,9 +278,9 @@
             <span class="metric-sub">Across All Tracks</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Total Platform XP Awarded</span>
-            <span class="metric-value">${analytics.userStats.reduce((sum, u) => sum + u.totalXp, 0).toLocaleString()}</span>
-            <span class="metric-sub">Gamification Points</span>
+            <span class="metric-label">Avg Completion Rate</span>
+            <span class="metric-value">${analytics.totalUsers ? Math.round((analytics.userStats.reduce((sum, u) => sum + u.totalSolved, 0) / (analytics.totalUsers * 350)) * 100) : 0}%</span>
+            <span class="metric-sub">Across 350 academy units</span>
           </div>
         </div>
 
@@ -296,7 +297,7 @@
                 <th>Learner</th>
                 <th>Role</th>
                 <th>Solved Tasks</th>
-                <th>XP</th>
+                <th>Goal ETA</th>
                 <th>Submissions</th>
                 <th>Actions</th>
               </tr>
@@ -320,7 +321,7 @@
                       <span class="user-role-badge ${u.role === 'ADMIN' ? 'role-admin' : 'role-student'}">${u.role}</span>
                     </td>
                     <td><strong style="color: #4F46E5;">${stat.totalSolved}</strong></td>
-                    <td><span style="color: #8B5CF6; font-weight: 600;">${stat.totalXp} XP</span></td>
+                    <td><span style="color: #059669; font-weight: 600;">📅 ${(window.LMSStorage.getUserGoalETA ? window.LMSStorage.getUserGoalETA(u.id, 350).etaDateStr : '—')}</span></td>
                     <td>
                       <button class="btn-inspect-code" onclick="window.LMSAdmin.inspectUserSubmissions('${u.id}')" title="Inspect user submissions">
                         🔍 View Logs (${stat.submissionsCount})
@@ -423,7 +424,7 @@
     }
 
     confirmResetUserProgress(userId, userName) {
-      if (confirm(`Are you sure you want to reset all solved tasks and XP for ${userName}? This cannot be undone.`)) {
+      if (confirm(`Are you sure you want to reset all solved tasks and progress for ${userName}? This cannot be undone.`)) {
         window.LMSStorage.resetUserProgress(userId);
         this.refreshAdminModalContent();
         alert(`Progress for ${userName} has been reset.`);

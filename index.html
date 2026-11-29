@@ -133,6 +133,7 @@
     /* Sidebar */
     .app-sidebar {
       width: 240px;
+      flex-shrink: 0;
       background: var(--sidebar-bg);
       border-right: 1px solid #EDF2F7;
       padding: 24px 16px;
@@ -220,8 +221,10 @@
     /* App Main */
     .app-main {
       flex: 1;
+      min-width: 0;
       background: var(--bg-workspace);
       overflow-y: auto;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
     }
@@ -1128,16 +1131,36 @@
             <div class="lms-badge-pill lms-badge-solved" title="Active Track Progress">
               🎯 <span id="track-solved-display">0/50</span>
             </div>
-            <div class="lms-badge-pill lms-badge-xp" title="Total Platform XP">
-              ⚡ <span id="user-xp-display">0 XP</span>
-            </div>
-            <button class="btn-upgrade" onclick="openEscalatorModal()">
-              <span>💎</span>
-              <span>Upgrade</span>
-            </button>
             <div id="user-switcher-container" class="user-nav-wrapper"></div>
           </div>
         </header>
+
+        <!-- Big Goal ETA & Track Milestones Progress Banner -->
+        <div id="user-eta-badge" class="goal-eta-banner" title="Estimated Goal Completion Date based on your profile pace">
+          <div class="goal-eta-header">
+            <div class="goal-eta-title-group">
+              <span class="goal-eta-title">🏁 Full-Stack &amp; Decoupled Architect Goal</span>
+              <span id="user-eta-goal-label" class="goal-eta-count">0 / 350 Units (0%)</span>
+              <div class="goal-eta-pace-control" title="Adjust your daily unit pace to recalculate Goal ETA">
+                <span>⚡ Pace:</span>
+                <button id="btn-pace-dec" class="btn-pace-step" onclick="window.LMSCore.adjustUserPace(-1)" aria-label="Decrease daily pace">−</button>
+                <strong id="user-eta-pace-value">3</strong>
+                <span>units/day</span>
+                <button id="btn-pace-inc" class="btn-pace-step" onclick="window.LMSCore.adjustUserPace(1)" aria-label="Increase daily pace">+</button>
+              </div>
+            </div>
+            <div id="user-eta-display" class="goal-eta-date-pill">📅 Goal ETA: Calculating...</div>
+          </div>
+
+          <div class="goal-eta-bar-wrapper">
+            <div class="goal-eta-track">
+              <div id="user-eta-fill" class="goal-eta-fill" style="width: 0%;"></div>
+            </div>
+            <div id="goal-eta-milestones" class="goal-eta-milestones">
+              <!-- Populated dynamically with 7 Track Milestones -->
+            </div>
+          </div>
+        </div>
 
         <!-- =================================================================== -->
         <!-- VIEW 1: MASTER WORKSPACE DASHBOARD                                  -->
@@ -1329,7 +1352,6 @@
                   Next ▶
                 </button>
                 <span id="arena-challenge-difficulty" class="pill-difficulty diff-beginner">Beginner</span>
-                <span id="arena-challenge-xp" class="pill-xp">+100 XP</span>
               </div>
 
               <div class="arena-nav-right">

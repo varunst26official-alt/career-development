@@ -271,6 +271,64 @@
       return analytics;
     }
 
+    getUserTargetPace(userId) {
+      const raw = localStorage.getItem(`lms_user_${userId}_target_pace`);
+      const parsed = raw ? parseFloat(raw) : NaN;
+      return Number.isFinite(parsed) && parsed >= 1 ? parsed : null;
+    }
+
+    setUserTargetPace(userId, pace) {
+      const clamped = Math.max(1, Math.min(25, Math.round(pace)));
+      localStorage.setItem(`lms_user_${userId}_target_pace`, String(clamped));
+      return clamped;
+    }
+
+    getUserGoalETA(userId, totalGoalUnits = 350) {
+      const user = this.getAllUsers().find(u => u.id === userId) || null;
+      const analytics = this.getPlatformAnalytics();
+      const stat = analytics.userStats.find(s => s.user.id === userId);
+      const totalSolved = stat ? stat.totalSolved : 0;
+      const remaining = Math.max(0, totalGoalUnits - totalSolved);
+      const percent = totalGoalUnits > 0 ? Math.min(100, Math.round((totalSolved / totalGoalUnits) * 100)) : 0;
+      const customPace = this.getUserTargetPace(userId);
+
+      if (remaining === 0) {
+        return {
+          completed: true,
+          isBaseline: false,
+          totalSolved,
+          totalGoalUnits,
+          remaining: 0,
+          percent: 100,
+          pacePerDay: customPace || totalSolved,
+          daysLeft: 0,
+          etaDateStr: 'Goal Completed!',
+          tooltip: `All ${totalGoalUnits} units completed!`
+        };
+      }
+
+      const createdMs = user && user.createdAt ? new Date(user.createdAt).getTime() : Date.now();
+      const daysActive = Math.max(1, Math.ceil((Date.now() - createdMs) / 86400000));
+      const isBaseline = totalSolved === 0 && !customPace;
+      const pacePerDay = customPace || (totalSolved === 0 ? 3 : Math.max(1, Math.round(totalSolved / daysActive)));
+      const daysLeft = Math.ceil(remaining / pacePerDay);
+      const etaDate = new Date(Date.now() + daysLeft * 86400000);
+      const etaDateStr = etaDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+      return {
+        completed: false,
+        isBaseline,
+        totalSolved,
+        totalGoalUnits,
+        remaining,
+        percent,
+        pacePerDay,
+        daysLeft,
+        etaDateStr,
+        tooltip: `At ${pacePerDay} units/day (${totalSolved}/${totalGoalUnits} solved, ~${daysLeft} days left)`
+      };
+    }
+
     // --- Data Export & Import ---
 
     exportUserData(userId) {

@@ -460,7 +460,6 @@
       document.getElementById('arena-challenge-title').innerText = ch.title;
       document.getElementById('arena-challenge-difficulty').innerText = ch.difficulty || 'Intermediate';
       document.getElementById('arena-challenge-difficulty').className = `pill-difficulty diff-${(ch.difficulty || 'easy').toLowerCase()}`;
-      document.getElementById('arena-challenge-xp').innerText = `+${ch.xp || 100} XP`;
 
       // Render 1: Concept Masterclass (Theory & Deep Dive)
       const theoryEl = document.getElementById('arena-concept-theory');
@@ -788,7 +787,7 @@
             ${allPassed ? '🎉 All Test Cases Passed Successfully!' : `⚠️ ${results.length - passedCount} of ${results.length} Test Cases Failed`}
           </div>
           <div style="font-size: 11.5px; opacity: 0.9; margin-top: 2px;">
-            ${allPassed ? 'Unit Mastered · XP Awarded · Ready for next unit.' : 'Review assertion failures below and refine your logic.'}
+            ${allPassed ? 'Unit Mastered · Progress Saved · Ready for next unit.' : 'Review assertion failures below and refine your logic.'}
           </div>
         </div>
         <div class="test-cards-list">
@@ -878,13 +877,68 @@
       const solvedEl = document.getElementById('track-solved-display');
       if (solvedEl) solvedEl.innerText = `${solvedCount}/${totalChallenges}`;
 
-      const totalXpEl = document.getElementById('user-xp-display');
-      if (totalXpEl) {
-        // Calculate total XP across all tracks
-        const analytics = window.LMSStorage.getPlatformAnalytics();
-        const stat = analytics.userStats.find(s => s.user.id === currentUser.id);
-        totalXpEl.innerText = `${(stat?.totalXp || 0).toLocaleString()} XP`;
+      const etaEl = document.getElementById('user-eta-display');
+      const etaGoalEl = document.getElementById('user-eta-goal-label');
+      const etaPaceValEl = document.getElementById('user-eta-pace-value');
+      const etaFillEl = document.getElementById('user-eta-fill');
+      const etaBadge = document.getElementById('user-eta-badge');
+      const milestonesEl = document.getElementById('goal-eta-milestones');
+
+      if (etaEl && typeof window.LMSStorage.getUserGoalETA === 'function') {
+        const trackEntries = Object.values(window.TRACKS_REGISTRY || {});
+        const totalGoalUnits = trackEntries.length * 50 || 350;
+        const eta = window.LMSStorage.getUserGoalETA(currentUser.id, totalGoalUnits);
+
+        if (etaGoalEl) {
+          etaGoalEl.innerText = `${eta.totalSolved} / ${eta.totalGoalUnits} Units (${eta.percent}%)`;
+        }
+        if (etaPaceValEl) {
+          etaPaceValEl.innerText = `${eta.pacePerDay}`;
+        }
+        etaEl.innerText = eta.completed
+          ? '🎉 All 7 Milestones Completed!'
+          : `📅 Goal ETA: ${eta.etaDateStr} (~${eta.daysLeft}d left)`;
+        if (etaFillEl) {
+          etaFillEl.style.width = `${eta.percent}%`;
+        }
+        if (etaBadge) etaBadge.title = eta.tooltip;
+
+        if (milestonesEl) {
+          const shortLabels = {
+            'track-foundations': 'T0: Foundations',
+            'track-react': 'T1: React UI',
+            'track-node': 'T2: Node.js',
+            'track-api': 'T3: API & Next',
+            'track-storage': 'T4: Storage',
+            'track-security': 'T5: Security',
+            'track-mendix': 'T6: Mendix Core'
+          };
+          milestonesEl.innerHTML = trackEntries.map((t, idx) => {
+            const p = window.LMSStorage.getUserProgress(currentUser.id, t.id);
+            const doneCount = (p && Array.isArray(p.solvedIds)) ? p.solvedIds.length : 0;
+            const isDone = doneCount >= 50;
+            const isActive = t.id === this.activeTrackId;
+            const cls = isDone ? 'milestone-done' : (isActive ? 'milestone-active' : '');
+            const label = shortLabels[t.id] || t.name;
+            return `
+              <div class="eta-milestone-item ${cls}" onclick="window.LMSCore.switchTrack('${t.id}')" title="${t.name}: ${doneCount}/50 units completed">
+                <span class="eta-milestone-dot">${isDone ? '✓' : idx}</span>
+                <span class="eta-milestone-label">${label} (${doneCount}/50)</span>
+              </div>
+            `;
+          }).join('');
+        }
       }
+    }
+
+    adjustUserPace(delta) {
+      const currentUser = window.LMSStorage.getCurrentUser();
+      if (!currentUser || typeof window.LMSStorage.getUserGoalETA !== 'function') return;
+      const totalGoalUnits = Object.keys(window.TRACKS_REGISTRY || {}).length * 50 || 350;
+      const currentEta = window.LMSStorage.getUserGoalETA(currentUser.id, totalGoalUnits);
+      const nextPace = (currentEta.pacePerDay || 3) + delta;
+      window.LMSStorage.setUserTargetPace(currentUser.id, nextPace);
+      this.updateTrackProgressBadges();
     }
 
     triggerConfetti() {
