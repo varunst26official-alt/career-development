@@ -58,6 +58,7 @@
     constructor() {
       this.activeTrackId = localStorage.getItem('lms_active_track_id') || 'track-react';
       this.activeChallengeIndex = 0;
+      this.activeSlideIndex = 0;
       this.consoleLogs = [];
       this.lastTestResults = [];
     }
@@ -176,7 +177,7 @@
         const isActive = index === this.activeChallengeIndex;
 
         html += `
-          <div class="syllabus-item ${isActive ? 'active' : ''} ${isSolved ? 'solved' : ''}" onclick="window.LMSCore.loadChallenge(${index}, true)">
+          <div class="syllabus-item ${isActive ? 'active' : ''} ${isSolved ? 'solved' : ''}" onclick="window.LMSCore.openUnitSlides(${index})">
             <span class="status-icon">${isSolved ? '✓' : (isActive ? '▶' : '○')}</span>
             <span class="challenge-title">${index + 1}. ${ch.title}</span>
             <span class="challenge-diff diff-${(ch.difficulty || 'easy').toLowerCase()}">${ch.difficulty || 'Easy'}</span>
@@ -187,9 +188,235 @@
       listEl.innerHTML = html;
     }
 
+    openUnitSlides(index) {
+      this.loadChallenge(index, false);
+      this.activeSlideIndex = 0;
+      this.enterSlidesMode();
+      this.renderActiveSlide();
+    }
+
+    enterSlidesMode() {
+      if (typeof window.toggleFocusMode === 'function' && document.body.classList.contains('focus-mode-active')) {
+        window.toggleFocusMode(false);
+      }
+      const container = document.querySelector('#view-arena .arena-container');
+      if (container) {
+        container.classList.remove('arena-mode-coding');
+        container.classList.add('arena-mode-slides');
+      }
+    }
+
+    exitSlidesMode() {
+      const container = document.querySelector('#view-arena .arena-container');
+      if (container) {
+        container.classList.remove('arena-mode-slides');
+        container.classList.remove('arena-mode-coding');
+      }
+    }
+
+    startHandsOnPractice() {
+      this.enterCodingMode();
+    }
+
+    reviewSlides() {
+      this.activeSlideIndex = 0;
+      this.enterSlidesMode();
+      this.renderActiveSlide();
+    }
+
+    goToSlide(slideIndex) {
+      this.activeSlideIndex = Math.max(0, Math.min(2, slideIndex));
+      this.renderActiveSlide();
+    }
+
+    prevSlide() {
+      if (this.activeSlideIndex > 0) {
+        this.activeSlideIndex--;
+        this.renderActiveSlide();
+      }
+    }
+
+    nextSlide() {
+      if (this.activeSlideIndex < 2) {
+        this.activeSlideIndex++;
+        this.renderActiveSlide();
+      } else {
+        this.startHandsOnPractice();
+      }
+    }
+
+    renderActiveSlide() {
+      const ch = this.getActiveChallenge();
+      const track = this.getActiveTrack();
+      if (!ch || !track) return;
+
+      const badge = document.getElementById('slide-unit-badge');
+      const title = document.getElementById('slide-unit-title');
+      const viewport = document.getElementById('slide-viewport');
+      const counter = document.getElementById('slide-counter-label');
+      const prevBtn = document.getElementById('btn-prev-slide');
+      const nextBtn = document.getElementById('btn-next-slide');
+
+      if (badge) badge.textContent = `Unit ${this.activeChallengeIndex + 1} of ${track.challenges.length}`;
+      if (title) title.textContent = ch.title;
+      if (counter) counter.textContent = `Slide ${this.activeSlideIndex + 1} of 3`;
+
+      document.querySelectorAll('#slide-stepper .slide-step-btn[data-slide]').forEach(btn => {
+        const idx = parseInt(btn.getAttribute('data-slide'), 10);
+        btn.classList.toggle('active', idx === this.activeSlideIndex);
+      });
+
+      if (prevBtn) prevBtn.disabled = this.activeSlideIndex === 0;
+      if (nextBtn) {
+        nextBtn.textContent = this.activeSlideIndex === 2 ? '🚀 Start Hands-On Practice →' : 'Next Slide ▶';
+      }
+
+      if (!viewport) return;
+
+      if (this.activeSlideIndex === 0) {
+        viewport.innerHTML = this.buildConceptSlideHtml(ch, track);
+      } else if (this.activeSlideIndex === 1) {
+        viewport.innerHTML = this.buildRealtimeSlideHtml(ch, track);
+      } else {
+        viewport.innerHTML = this.buildInterviewSlideHtml(ch);
+      }
+      viewport.scrollTop = 0;
+    }
+
+    buildConceptSlideHtml(ch, track) {
+      const conceptHtml = ch.beginnerGuide || ch.conceptExplanation || '<p>Concept overview loading...</p>';
+      const mendix = ch.mendixComparison || {};
+      const rosetta = ch.mendixRosetta || {};
+
+      const mendixSide = mendix.inMendix || rosetta.explanation || 'In Mendix Studio Pro, this behavior is abstracted inside built-in platform widgets, Microflows, or the Domain Model.';
+      const fullStackSide = mendix.inFullStack || `In ${track.title || 'Full-Stack'}, you implement this explicitly in code with full control over memory, execution order, and edge cases.`;
+      const mentalBridge = mendix.mentalBridge || rosetta.title || 'Translate your Mendix visual/declarative intuition directly into explicit full-stack code.';
+
+      return `
+        <div class="slide-card">
+          <span class="slide-section-badge">📘 Slide 1 · Beginner Concept Mastery &amp; Mendix Bridge</span>
+          <div class="slide-prose">${conceptHtml}</div>
+
+          <div class="mendix-comparison-section">
+            <div class="mendix-comparison-header">
+              <h4>🏛️ How This Works in Mendix vs. Full-Stack</h4>
+              <span class="mendix-bridge-tag">Mendix Developer Bridge</span>
+            </div>
+            <div class="mendix-comparison-grid">
+              <div class="mendix-col-card col-mendix">
+                <div class="mendix-col-title">🔷 How It's Done in Mendix</div>
+                <div class="mendix-col-body">${mendixSide}</div>
+              </div>
+              <div class="mendix-col-card col-fullstack">
+                <div class="mendix-col-title">⚡ How It's Done in Full-Stack</div>
+                <div class="mendix-col-body">${fullStackSide}</div>
+              </div>
+            </div>
+            <div class="mendix-takeaway-bar">
+              <strong>💡 Mental Model Bridge:</strong> ${mentalBridge}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    buildRealtimeSlideHtml(ch, track) {
+      const rt = ch.realtimeExample || {};
+      const scenarioTitle = rt.title || `Real-Time Production Application: ${ch.title}`;
+      const scenarioDesc = rt.scenario || `In production enterprise platforms (such as NexusTrade, Stripe, or high-traffic SaaS portals), engineers use <code>${ch.functionName || 'this pattern'}()</code> to guarantee correctness, predictable latency, and safe edge-case handling under real user load.`;
+      const codeSnippet = rt.code || ch.referenceSolution || ch.starterCode || '// Production snippet';
+      const walkthrough = rt.walkthrough || `Notice how the implementation separates validation, core transformation, and deterministic return state so it can be unit-tested and reused across services in <strong>${track.title || 'this stack'}</strong>.`;
+
+      return `
+        <div class="slide-card">
+          <span class="slide-section-badge">🏭 Slide 2 · Real-Time Enterprise Application &amp; Code</span>
+          <div class="realtime-app-banner">
+            <h4>${scenarioTitle}</h4>
+            <p>${scenarioDesc}</p>
+          </div>
+          <div class="realtime-code-panel">
+            <div class="realtime-code-header">
+              <span>📄 Production Code Example (${ch.functionName || 'implementation'}.js)</span>
+              <span>Real-Time Pattern</span>
+            </div>
+            <pre><code>${this.escapeHtml(codeSnippet)}</code></pre>
+          </div>
+          <div class="slide-prose">
+            <h4>🔍 Code Walkthrough</h4>
+            <p>${walkthrough}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    buildInterviewSlideHtml(ch) {
+      const questions = Array.isArray(ch.interviewQuestions) && ch.interviewQuestions.length > 0
+        ? ch.interviewQuestions
+        : (ch.interviewQuestion ? [ch.interviewQuestion] : []);
+
+      if (questions.length === 0) {
+        return `
+          <div class="slide-card">
+            <span class="slide-section-badge">🎙️ Slide 3 · Top Interview Questions</span>
+            <p class="slide-prose">No interview questions recorded for this unit yet. Click <strong>Start Hands-On Practice →</strong> to begin coding!</p>
+          </div>
+        `;
+      }
+
+      const cardsHtml = questions.map((iq, idx) => `
+        <div class="interview-question-box" style="margin: 0;">
+          <div class="interview-header">
+            <span class="interview-tag">🎙️ Question ${idx + 1} of ${questions.length}</span>
+            <span class="interview-company-badge">${iq.targetFirms || 'FAANG / GCC Senior'}</span>
+          </div>
+          <div class="interview-question-title">${iq.question || ''}</div>
+          <div class="interview-accordion">
+            <div class="interview-acc-header" onclick="window.LMSCore.toggleSlideAcc('slide-iq-exp-${idx}')">
+              <span>What Interviewer Expects (Mental Model)</span>
+              <span id="slide-iq-exp-${idx}-icon">−</span>
+            </div>
+            <div class="interview-acc-body active" id="slide-iq-exp-${idx}-body">${iq.whatInterviewerExpects || ''}</div>
+          </div>
+          <div class="interview-accordion">
+            <div class="interview-acc-header" onclick="window.LMSCore.toggleSlideAcc('slide-iq-trap-${idx}')">
+              <span>Trap to Avoid (Common Candidate Blunders)</span>
+              <span id="slide-iq-trap-${idx}-icon">+</span>
+            </div>
+            <div class="interview-acc-body" id="slide-iq-trap-${idx}-body">${iq.trapToAvoid || ''}</div>
+          </div>
+          <div class="interview-accordion">
+            <div class="interview-acc-header" onclick="window.LMSCore.toggleSlideAcc('slide-iq-ans-${idx}')">
+              <span>Model Senior/Architect Answer</span>
+              <span id="slide-iq-ans-${idx}-icon">+</span>
+            </div>
+            <div class="interview-acc-body" id="slide-iq-ans-${idx}-body">${iq.modelAnswer || ''}</div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="slide-card">
+          <span class="slide-section-badge">🎙️ Slide 3 · Important Interview Questions (${questions.length})</span>
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    toggleSlideAcc(prefix) {
+      const body = document.getElementById(`${prefix}-body`);
+      const icon = document.getElementById(`${prefix}-icon`);
+      if (!body || !icon) return;
+      const isOpen = body.classList.contains('active');
+      body.classList.toggle('active', !isOpen);
+      icon.textContent = isOpen ? '+' : '−';
+    }
+
     enterCodingMode() {
       const container = document.querySelector('#view-arena .arena-container');
-      if (container) container.classList.add('arena-mode-coding');
+      if (container) {
+        container.classList.remove('arena-mode-slides');
+        container.classList.add('arena-mode-coding');
+      }
     }
 
     exitCodingMode() {
@@ -197,7 +424,10 @@
         window.toggleFocusMode(false);
       }
       const container = document.querySelector('#view-arena .arena-container');
-      if (container) container.classList.remove('arena-mode-coding');
+      if (container) {
+        container.classList.remove('arena-mode-coding');
+        container.classList.remove('arena-mode-slides');
+      }
     }
 
     loadChallenge(index, openWorkspace = true) {
