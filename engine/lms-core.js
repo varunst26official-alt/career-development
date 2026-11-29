@@ -73,7 +73,7 @@
         window.LMSAdmin.renderUserSwitcherPill('user-switcher-container');
       }
       this.updateTrackProgressBadges();
-      this.loadChallenge(this.activeChallengeIndex);
+      this.loadChallenge(this.activeChallengeIndex, false);
       this.renderSyllabus();
     }
 
@@ -96,6 +96,7 @@
       this.activeTrackId = trackId;
       localStorage.setItem('lms_active_track_id', trackId);
       this.activeChallengeIndex = 0;
+      this.exitCodingMode();
       this.loadTrack(trackId);
     }
 
@@ -129,7 +130,7 @@
 
       this.renderSyllabus();
       this.updateTrackProgressBadges();
-      this.loadChallenge(0);
+      this.loadChallenge(0, false);
       if (window.LMSAdmin) {
         window.LMSAdmin.renderUserSwitcherPill('user-switcher-container');
       }
@@ -175,7 +176,7 @@
         const isActive = index === this.activeChallengeIndex;
 
         html += `
-          <div class="syllabus-item ${isActive ? 'active' : ''} ${isSolved ? 'solved' : ''}" onclick="window.LMSCore.loadChallenge(${index})">
+          <div class="syllabus-item ${isActive ? 'active' : ''} ${isSolved ? 'solved' : ''}" onclick="window.LMSCore.loadChallenge(${index}, true)">
             <span class="status-icon">${isSolved ? '✓' : (isActive ? '▶' : '○')}</span>
             <span class="challenge-title">${index + 1}. ${ch.title}</span>
             <span class="challenge-diff diff-${(ch.difficulty || 'easy').toLowerCase()}">${ch.difficulty || 'Easy'}</span>
@@ -186,9 +187,26 @@
       listEl.innerHTML = html;
     }
 
-    loadChallenge(index) {
+    enterCodingMode() {
+      const container = document.querySelector('#view-arena .arena-container');
+      if (container) container.classList.add('arena-mode-coding');
+    }
+
+    exitCodingMode() {
+      if (typeof window.toggleFocusMode === 'function' && document.body.classList.contains('focus-mode-active')) {
+        window.toggleFocusMode(false);
+      }
+      const container = document.querySelector('#view-arena .arena-container');
+      if (container) container.classList.remove('arena-mode-coding');
+    }
+
+    loadChallenge(index, openWorkspace = true) {
       const track = this.getActiveTrack();
       if (!track || !track.challenges || !track.challenges[index]) return;
+
+      if (openWorkspace) {
+        this.enterCodingMode();
+      }
 
       this.activeChallengeIndex = index;
       const ch = track.challenges[index];

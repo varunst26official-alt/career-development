@@ -892,3 +892,83 @@ body.focus-mode-active #view-arena {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* =================================================================== */
+/* SYLLABUS-FIRST CODE ARENA FLOW                                      */
+/* Default: Show only Track Syllabus. Once unit clicked -> Coding Mode */
+/* =================================================================== */
+
+/* Default Syllabus-Only Mode (when .arena-mode-coding is NOT active) */
+.arena-container:not(.arena-mode-coding) .arena-nav-bar {
+  display: none !important;
+}
+
+.arena-container:not(.arena-mode-coding) .arena-workspace-layout {
+  grid-template-columns: 1fr !important;
+  height: auto !important;
+  min-height: 520px;
+}
+
+.arena-container:not(.arena-mode-coding) .arena-pane-left,
+.arena-container:not(.arena-mode-coding) .arena-pane-right {
+  display: none !important;
+}
+
+.arena-container:not(.arena-mode-coding) .arena-syllabus-pane {
+  display: flex !important;
+  width: 100%;
+  max-height: calc(100vh - 230px);
+}
+
+.arena-container:not(.arena-mode-coding) .syllabus-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 8px;
+  padding: 14px;
+  align-content: start;
+}
+
+.arena-container:not(.arena-mode-coding) .syllabus-tier-header {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+}
+
+.arena-container:not(.arena-mode-coding) .syllabus-tier-header:first-child {
+  margin-top: 0;
+}
+
+/* Active Coding Mode (after clicking a unit in Track Syllabus) */
+.arena-container.arena-mode-coding .arena-syllabus-pane {
+  display: none !important;
+}
+
+.arena-container.arena-mode-coding .arena-workspace-layout {
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .arena-container.arena-mode-coding .arena-workspace-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btn-back-syllabus {
+  background: #EEF2FF;
+  color: #4F46E5;
+  border: 1px solid #C7D2FE;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-back-syllabus:hover {
+  background: #E0E7FF;
+}
+
+body.focus-mode-active .arena-nav-bar .btn-back-syllabus {
+  display: none !important;
+}
