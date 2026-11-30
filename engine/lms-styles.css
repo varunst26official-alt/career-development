@@ -983,10 +983,23 @@ body.focus-mode-active .arena-nav-bar .btn-back-syllabus {
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .btn-review-slides:hover {
   background: #DCFCE7;
+}
+
+body.focus-mode-active .arena-nav-bar .btn-review-slides,
+body.dark-mode .arena-nav-bar .btn-review-slides {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6EE7B7 !important;
+  border-color: rgba(110, 231, 183, 0.4) !important;
+}
+
+body.focus-mode-active .arena-nav-bar .btn-review-slides:hover,
+body.dark-mode .arena-nav-bar .btn-review-slides:hover {
+  background: rgba(16, 185, 129, 0.32) !important;
 }
 
 /* =================================================================== */
