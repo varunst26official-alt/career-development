@@ -969,8 +969,7 @@ body.focus-mode-active #view-arena {
   background: #E0E7FF;
 }
 
-body.focus-mode-active .arena-nav-bar .btn-back-syllabus,
-body.focus-mode-active .arena-nav-bar .btn-review-slides {
+body.focus-mode-active .arena-nav-bar .btn-back-syllabus {
   display: none !important;
 }
 
