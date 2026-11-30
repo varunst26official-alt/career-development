@@ -1131,6 +1131,9 @@
             <div class="lms-badge-pill lms-badge-solved" title="Active Track Progress">
               🎯 <span id="track-solved-display">0/50</span>
             </div>
+            <button id="btn-theme-toggle" class="btn-theme-toggle" onclick="toggleTheme()" title="Toggle Dark / Light Mode">
+              🌙 Dark
+            </button>
             <div id="user-switcher-container" class="user-nav-wrapper"></div>
           </div>
         </header>
@@ -1390,9 +1393,15 @@
                   <span id="slide-unit-badge" class="arena-unit-badge">Unit 1 of 50</span>
                   <h2 id="slide-unit-title" class="slide-unit-heading">Unit Title</h2>
                 </div>
-                <button class="btn-skip-practice" onclick="window.LMSCore.startHandsOnPractice()">
-                  ⚡ Skip to Hands-On Code →
-                </button>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <button id="btn-focus-mode-slides" class="btn-focus-mode" onclick="toggleFocusMode()" title="Toggle Focus Mode (Ctrl+Shift+F)">
+                    <span class="focus-mode-icon">🎯</span>
+                    <span class="focus-mode-label">Focus Mode</span>
+                  </button>
+                  <button class="btn-skip-practice" onclick="window.LMSCore.startHandsOnPractice()">
+                    ⚡ Skip to Hands-On Code →
+                  </button>
+                </div>
               </div>
 
               <div class="slide-stepper" id="slide-stepper">
@@ -3159,6 +3168,26 @@ flowchart LR
     });
 
     // =========================================================================
+    // DARK MODE TOGGLE (Persisted in localStorage)
+    // =========================================================================
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.body.classList.toggle('dark-mode', isDark);
+      const btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      }
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+      localStorage.setItem('tm_theme', next);
+      applyTheme(next);
+    }
+
+    applyTheme(localStorage.getItem('tm_theme') || 'light');
+
+    // =========================================================================
     // FOCUS MODE (Distraction-Free Fullscreen Learning & Coding)
     // =========================================================================
     function toggleFocusMode(forceState) {
@@ -3167,15 +3196,14 @@ flowchart LR
 
       document.body.classList.toggle('focus-mode-active', nextState);
 
-      const btn = document.getElementById('btn-focus-mode');
-      const icon = document.getElementById('focus-mode-icon');
-      const label = document.getElementById('focus-mode-label');
-
-      if (btn && icon && label) {
+      [document.getElementById('btn-focus-mode'), document.getElementById('btn-focus-mode-slides')].forEach(btn => {
+        if (!btn) return;
         btn.classList.toggle('focus-active', nextState);
-        icon.textContent = nextState ? '✕' : '🎯';
-        label.textContent = nextState ? 'Exit Focus' : 'Focus Mode';
-      }
+        const icon = btn.querySelector('.focus-mode-icon') || btn.querySelector('#focus-mode-icon');
+        const label = btn.querySelector('.focus-mode-label') || btn.querySelector('#focus-mode-label');
+        if (icon) icon.textContent = nextState ? '✕' : '🎯';
+        if (label) label.textContent = nextState ? 'Exit Focus' : 'Focus Mode';
+      });
     }
 
     // Keyboard shortcuts: Escape closes Solution Modal first, then exits Focus Mode; Ctrl+Shift+F toggles Focus Mode

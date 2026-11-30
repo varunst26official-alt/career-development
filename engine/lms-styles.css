@@ -1665,3 +1665,259 @@ body.focus-mode-active .goal-eta-banner {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* =================================================================== */
+/* SLIDE DECK IN FOCUS MODE                                            */
+/* =================================================================== */
+
+body.focus-mode-active .arena-slides-stage {
+  min-height: calc(100vh - 16px);
+  border-radius: 0;
+  border: none;
+  padding: 20px 36px;
+}
+
+body.focus-mode-active .slide-viewport {
+  max-height: calc(100vh - 205px);
+}
+
+/* =================================================================== */
+/* DARK MODE THEME TOGGLE & GLOBAL DARK PALETTE                        */
+/* =================================================================== */
+
+.btn-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #F1F5F9;
+  color: #1E293B;
+  border: 1px solid #CBD5E1;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-theme-toggle:hover {
+  background: #E2E8F0;
+}
+
+body.dark-mode {
+  background: #020617 !important;
+  color: #E2E8F0 !important;
+}
+
+body.dark-mode .browser-frame {
+  background: #0B1120 !important;
+  border-color: #1E293B !important;
+}
+
+body.dark-mode .browser-header {
+  background: #0F172A !important;
+  border-bottom-color: #1E293B !important;
+}
+
+body.dark-mode .browser-address-bar {
+  background: #1E293B !important;
+  color: #94A3B8 !important;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .app-sidebar {
+  background: #0F172A !important;
+  border-right-color: #1E293B !important;
+}
+
+body.dark-mode .sidebar-brand span {
+  color: #F8FAFC !important;
+}
+
+body.dark-mode .sidebar-nav-link {
+  color: #CBD5E1 !important;
+}
+
+body.dark-mode .sidebar-nav-link:hover {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+}
+
+body.dark-mode .sidebar-nav-link.active-sub,
+body.dark-mode .nav-item-active {
+  background: rgba(99, 102, 241, 0.2) !important;
+  color: #A5B4FC !important;
+}
+
+body.dark-mode .app-main {
+  background: #0B1120 !important;
+}
+
+body.dark-mode .workspace-top-bar h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4 {
+  color: #F8FAFC !important;
+}
+
+body.dark-mode .btn-theme-toggle {
+  background: #1E293B;
+  color: #FDE68A;
+  border-color: #334155;
+}
+
+body.dark-mode .btn-theme-toggle:hover {
+  background: #334155;
+}
+
+body.dark-mode .track-select-dropdown,
+body.dark-mode .form-input {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .saas-card,
+body.dark-mode .goal-eta-banner,
+body.dark-mode .arena-path-banner,
+body.dark-mode .arena-nav-bar,
+body.dark-mode .arena-syllabus-pane,
+body.dark-mode .arena-slides-stage,
+body.dark-mode .arena-pane-left,
+body.dark-mode .editor-card,
+body.dark-mode .console-card,
+body.dark-mode .lms-modal-content,
+body.dark-mode .metric-card,
+body.dark-mode .milestone-card,
+body.dark-mode .market-tech-card {
+  background: #111827 !important;
+  border-color: #1F2937 !important;
+  color: #E2E8F0 !important;
+}
+
+body.dark-mode .goal-eta-title,
+body.dark-mode .slide-unit-heading,
+body.dark-mode .market-tech-card h4,
+body.dark-mode .user-name {
+  color: #F8FAFC !important;
+}
+
+body.dark-mode .goal-eta-track {
+  background: #1E293B !important;
+}
+
+body.dark-mode .eta-milestone-item,
+body.dark-mode .goal-eta-pace-control,
+body.dark-mode .user-pill,
+body.dark-mode .company-chip,
+body.dark-mode .syllabus-item,
+body.dark-mode .slide-stepper,
+body.dark-mode .mendix-col-card,
+body.dark-mode .mendix-takeaway-bar,
+body.dark-mode .task-spec-card,
+body.dark-mode .deep-dive-box,
+body.dark-mode .hint-accordion,
+body.dark-mode .user-roster-item {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  color: #E2E8F0 !important;
+}
+
+body.dark-mode .eta-milestone-item.milestone-done {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.4) !important;
+  color: #6EE7B7 !important;
+}
+
+body.dark-mode .eta-milestone-item.milestone-active,
+body.dark-mode .syllabus-item.active {
+  background: rgba(99, 102, 241, 0.22) !important;
+  border-color: rgba(129, 140, 248, 0.5) !important;
+  color: #C7D2FE !important;
+}
+
+body.dark-mode .syllabus-tier-header,
+body.dark-mode .syllabus-pane-header,
+body.dark-mode .editor-header,
+body.dark-mode .console-tabs,
+body.dark-mode .lms-modal-header,
+body.dark-mode .lms-modal-footer,
+body.dark-mode .admin-table th {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
+  color: #CBD5E1 !important;
+}
+
+body.dark-mode .admin-table td,
+body.dark-mode .dataford-table td,
+body.dark-mode .dataford-table th {
+  border-color: #1E293B !important;
+  color: #E2E8F0 !important;
+}
+
+body.dark-mode .slide-step-btn {
+  color: #94A3B8 !important;
+}
+
+body.dark-mode .slide-step-btn.active {
+  background: #0F172A !important;
+  color: #A5B4FC !important;
+  border-color: #4F46E5 !important;
+}
+
+body.dark-mode .slide-prose,
+body.dark-mode .mendix-col-body,
+body.dark-mode .market-tech-card p,
+body.dark-mode .track-subtitle-text,
+body.dark-mode .task-spec-body,
+body.dark-mode .concept-theory-body {
+  color: #CBD5E1 !important;
+}
+
+body.dark-mode .mendix-comparison-section {
+  background: #0F172A !important;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .mendix-col-title {
+  color: #F8FAFC !important;
+}
+
+body.dark-mode .slide-prose code {
+  background: #1E293B !important;
+  color: #93C5FD !important;
+}
+
+body.dark-mode .slide-prose pre code {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+body.dark-mode .realtime-app-banner {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+body.dark-mode .realtime-app-banner h4,
+body.dark-mode .realtime-app-banner p {
+  color: #A7F3D0 !important;
+}
+
+body.dark-mode .code-editor-textarea {
+  background: #090D16 !important;
+  color: #E2E8F0 !important;
+}
+
+body.dark-mode .console-content {
+  background: #0B1120 !important;
+  color: #CBD5E1 !important;
+}
+
+body.dark-mode .btn-pace-step,
+body.dark-mode .btn-step-nav,
+body.dark-mode .btn-secondary {
+  background: #1E293B !important;
+  color: #E2E8F0 !important;
+  border-color: #334155 !important;
+}

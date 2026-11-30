@@ -203,9 +203,6 @@
     }
 
     enterSlidesMode() {
-      if (typeof window.toggleFocusMode === 'function' && document.body.classList.contains('focus-mode-active')) {
-        window.toggleFocusMode(false);
-      }
       const container = document.querySelector('#view-arena .arena-container');
       if (container) {
         container.classList.remove('arena-mode-coding');
@@ -214,6 +211,9 @@
     }
 
     exitSlidesMode() {
+      if (typeof window.toggleFocusMode === 'function' && document.body.classList.contains('focus-mode-active')) {
+        window.toggleFocusMode(false);
+      }
       const container = document.querySelector('#view-arena .arena-container');
       if (container) {
         container.classList.remove('arena-mode-slides');
