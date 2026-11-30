@@ -127,115 +127,44 @@
         "trapToAvoid": "Saying let and const are not hoisted, or claiming const makes objects deeply immutable.",
         "modelAnswer": "var is function-scoped, hoisted and initialized to undefined, and allows redeclaration. let and const are block-scoped, hoisted into the Temporal Dead Zone (throwing ReferenceError if accessed before their declaration line), and forbid same-scope redeclaration. const additionally forbids reassigning the binding, though object/array properties inside it can still be mutated unless frozen."
       },
-      "problemStatement": "<p>Implement <code>evaluateScopedBindings(instructions)</code> to simulate JavaScript variable scoping rules for <code>var</code>, <code>let</code>, and <code>const</code>.</p>\n      <p>You receive an array of instruction objects, each in one of these shapes:</p>\n      <ul>\n        <li><code>{ op: 'enterBlock' }</code>: opens a new nested block scope.</li>\n        <li><code>{ op: 'exitBlock' }</code>: closes the innermost block scope (never closes the root function scope).</li>\n        <li><code>{ op: 'declare', kind: 'var'|'let'|'const', name: string, value: any }</code>:\n          <ul>\n            <li>For <code>'let'</code> or <code>'const'</code>: declares in the current innermost block. If <code>name</code> is already declared in that <em>same</em> block, record error <code>\"SyntaxError: Identifier '\" + name + \"' has already been declared\"</code>.</li>\n            <li>For <code>'var'</code>: declares/overwrites in the root function scope (ignoring blocks!). If a <code>let</code> or <code>const</code> with the same name exists in the root scope, record the same <code>SyntaxError</code>.</li>\n          </ul>\n        </li>\n        <li><code>{ op: 'assign', name: string, value: any }</code>: walks from innermost block outward to find the nearest binding for <code>name</code>. If none found, record <code>\"ReferenceError: \" + name + \" is not defined\"</code>. If the binding is <code>'const'</code>, record <code>\"TypeError: Assignment to constant variable '\" + name + \"'\"</code>. Otherwise update its value.</li>\n      </ul>\n      <p>Return <code>{ rootBindings, errors }</code> where <code>rootBindings</code> is a plain object mapping each root-scope variable name to its final value, and <code>errors</code> is an array of error strings in execution order.</p>",
-      "functionName": "evaluateScopedBindings",
-      "starterCode": "/**\n * Simulates var (function scope) vs let/const (block scope) declarations and assignments.\n * @param {Array<Object>} instructions\n * @returns {{ rootBindings: Object, errors: string[] }}\n */\nfunction evaluateScopedBindings(instructions) {\n  // Implement here\n}",
-      "referenceSolution": "function evaluateScopedBindings(instructions) {\n  const scopes = [{}];\n  const errors = [];\n\n  for (let i = 0; i < instructions.length; i++) {\n    const inst = instructions[i];\n    if (inst.op === 'enterBlock') {\n      scopes.push({});\n    } else if (inst.op === 'exitBlock') {\n      if (scopes.length > 1) {\n        scopes.pop();\n      }\n    } else if (inst.op === 'declare') {\n      if (inst.kind === 'var') {\n        const root = scopes[0];\n        if (Object.prototype.hasOwnProperty.call(root, inst.name) && root[inst.name].kind !== 'var') {\n          errors.push(\"SyntaxError: Identifier '\" + inst.name + \"' has already been declared\");\n        } else {\n          root[inst.name] = { kind: 'var', value: inst.value };\n        }\n      } else {\n        const current = scopes[scopes.length - 1];\n        if (Object.prototype.hasOwnProperty.call(current, inst.name)) {\n          errors.push(\"SyntaxError: Identifier '\" + inst.name + \"' has already been declared\");\n        } else {\n          current[inst.name] = { kind: inst.kind, value: inst.value };\n        }\n      }\n    } else if (inst.op === 'assign') {\n      let found = null;\n      for (let s = scopes.length - 1; s >= 0; s--) {\n        if (Object.prototype.hasOwnProperty.call(scopes[s], inst.name)) {\n          found = scopes[s][inst.name];\n          break;\n        }\n      }\n      if (!found) {\n        errors.push('ReferenceError: ' + inst.name + ' is not defined');\n      } else if (found.kind === 'const') {\n        errors.push(\"TypeError: Assignment to constant variable '\" + inst.name + \"'\");\n      } else {\n        found.value = inst.value;\n      }\n    }\n  }\n\n  const rootBindings = {};\n  const rootKeys = Object.keys(scopes[0]);\n  for (let k = 0; k < rootKeys.length; k++) {\n    const key = rootKeys[k];\n    rootBindings[key] = scopes[0][key].value;\n  }\n\n  return { rootBindings, errors };\n}",
+      "problemStatement": "<p>Write <code>calculateOrderTotal(prices, applyTax)</code> using <code>const</code> and <code>let</code>.</p>\n      <ul>\n        <li>Declare <code>const TAX_RATE = 0.1</code> (10% tax) because the tax rate never changes.</li>\n        <li>Declare <code>let total = 0</code> as a running total, then loop through <code>prices</code> and add each price to <code>total</code>.</li>\n        <li>If <code>applyTax</code> is <code>true</code>, compute a block-scoped <code>const tax = total * TAX_RATE</code> inside the <code>if</code> block and add it to <code>total</code>.</li>\n        <li>Return the final <code>total</code> rounded to 2 decimal places using <code>Number(total.toFixed(2))</code>.</li>\n      </ul>",
+      "functionName": "calculateOrderTotal",
+      "starterCode": "/**\n * Calculates an order total using const for fixed values and let for the running sum.\n * @param {number[]} prices\n * @param {boolean} applyTax\n * @returns {number}\n */\nfunction calculateOrderTotal(prices, applyTax) {\n  // Implement here\n}",
+      "referenceSolution": "function calculateOrderTotal(prices, applyTax) {\n  // Use const because TAX_RATE should never be reassigned\n  const TAX_RATE = 0.1;\n  // Use let because total changes as we add each item price\n  let total = 0;\n\n  // Add each price from the array to the running total\n  for (const price of prices) {\n    total += price;\n  }\n\n  // Only add tax inside this block when applyTax is true\n  if (applyTax) {\n    const tax = total * TAX_RATE;\n    total = total + tax;\n  }\n\n  // Round to 2 decimal places to avoid floating-point drift\n  return Number(total.toFixed(2));\n}",
       "hints": [
-        "Represent the scope chain as a stack of objects (scopes[0] is the root function scope; enterBlock pushes {}, exitBlock pops).",
-        "var always writes into scopes[0], whereas let/const write into scopes[scopes.length - 1] and assignments search from top of stack down to 0."
+        "Use `const TAX_RATE = 0.1;` at the top and `let total = 0;` for the running sum.",
+        "Loop with `for (const price of prices)` and add `total * TAX_RATE` only when `applyTax` is true."
       ],
       "tests": [
         {
-          "description": "let shadows outer variable inside block while var leaks to root scope",
+          "description": "Sums prices and adds 10% tax when applyTax is true",
           "input": [
             [
-              {
-                "op": "declare",
-                "kind": "let",
-                "name": "fee",
-                "value": 10
-              },
-              {
-                "op": "enterBlock"
-              },
-              {
-                "op": "declare",
-                "kind": "let",
-                "name": "fee",
-                "value": 5
-              },
-              {
-                "op": "declare",
-                "kind": "var",
-                "name": "leaked",
-                "value": true
-              },
-              {
-                "op": "exitBlock"
-              }
-            ]
+              100,
+              50
+            ],
+            true
           ],
-          "expected": {
-            "rootBindings": {
-              "fee": 10,
-              "leaked": true
-            },
-            "errors": []
-          }
+          "expected": 165
         },
         {
-          "description": "Catches const reassignment TypeError and same-block redeclaration SyntaxError",
+          "description": "Returns untaxed sum when applyTax is false",
           "input": [
             [
-              {
-                "op": "declare",
-                "kind": "const",
-                "name": "CURRENCY",
-                "value": "USD"
-              },
-              {
-                "op": "assign",
-                "name": "CURRENCY",
-                "value": "EUR"
-              },
-              {
-                "op": "declare",
-                "kind": "let",
-                "name": "CURRENCY",
-                "value": "INR"
-              }
-            ]
+              25.5,
+              14.5
+            ],
+            false
           ],
-          "expected": {
-            "rootBindings": {
-              "CURRENCY": "USD"
-            },
-            "errors": [
-              "TypeError: Assignment to constant variable 'CURRENCY'",
-              "SyntaxError: Identifier 'CURRENCY' has already been declared"
-            ]
-          }
+          "expected": 40
         },
         {
-          "description": "Reports ReferenceError when assigning an undeclared variable",
+          "description": "Returns 0 for an empty prices array",
           "input": [
-            [
-              {
-                "op": "enterBlock"
-              },
-              {
-                "op": "declare",
-                "kind": "let",
-                "name": "temp",
-                "value": 42
-              },
-              {
-                "op": "exitBlock"
-              },
-              {
-                "op": "assign",
-                "name": "temp",
-                "value": 99
-              }
-            ]
+            [],
+            true
           ],
-          "expected": {
-            "rootBindings": {},
-            "errors": [
-              "ReferenceError: temp is not defined"
-            ]
-          }
+          "expected": 0
         }
       ]
     },
@@ -285,67 +214,50 @@
         "trapToAvoid": "Saying + always adds numbers before converting to strings.",
         "modelAnswer": "In \"Total: \" + 10 + 5, JavaScript evaluates left-to-right: \"Total: \" + 10 becomes the string \"Total: 10\", and adding 5 produces \"Total: 105\". Inside a template literal `${10 + 5}`, the expression inside the braces evaluates mathematically to 15 first before interpolating into the surrounding string."
       },
-      "problemStatement": "<p>Write <code>formatOrderConfirmation(order)</code> for NexusTrade's order confirmation screen.</p>\n      <p>Given <code>order = { traderName, side, quantity, symbol, price, currency }</code>:</p>\n      <ul>\n        <li>Compute numeric <code>total</code> rounded to 2 decimal places (<code>Number((quantity * price).toFixed(2))</code>).</li>\n        <li>Format <code>formattedTotal</code> as <code>\"&lt;CURRENCY&gt; &lt;total with 2 decimals&gt;\"</code> (e.g. <code>\"USD 1500.50\"</code>).</li>\n        <li>Format <code>message</code> as: <code>\"&lt;traderName&gt;: &lt;SIDE&gt; &lt;quantity&gt; &lt;symbol&gt; @ &lt;price with 2 decimals&gt; = &lt;formattedTotal&gt;\"</code> (uppercase <code>side</code> and <code>currency</code>).</li>\n        <li>Return <code>{ total, formattedTotal, message }</code>.</li>\n      </ul>",
-      "functionName": "formatOrderConfirmation",
-      "starterCode": "/**\n * Formats an order confirmation payload using template literals.\n * @param {{traderName: string, side: string, quantity: number, symbol: string, price: number, currency?: string}} order\n * @returns {{ total: number, formattedTotal: string, message: string }}\n */\nfunction formatOrderConfirmation(order) {\n  // Implement here\n}",
-      "referenceSolution": "function formatOrderConfirmation(order) {\n  const currency = (order.currency || 'USD').toUpperCase();\n  const side = String(order.side).toUpperCase();\n  const rawTotal = order.quantity * order.price;\n  const total = Number(rawTotal.toFixed(2));\n  const formattedTotal = currency + ' ' + rawTotal.toFixed(2);\n  const message = order.traderName + ': ' + side + ' ' + order.quantity + ' ' + order.symbol + ' @ ' + order.price.toFixed(2) + ' = ' + formattedTotal;\n  return { total, formattedTotal, message };\n}",
+      "problemStatement": "<p>Write <code>formatOrderSummary(order)</code> using a JavaScript <strong>template literal</strong> (<code>`...`</code> with <code>${...}</code>).</p>\n      <p>Given <code>order = { customerName, symbol, shares, total }</code>, return the exact formatted string:</p>\n      <p><code>\"&lt;customerName&gt; bought &lt;shares&gt; shares of &lt;SYMBOL&gt; for $&lt;total with 2 decimals&gt;\"</code></p>\n      <p>Uppercase <code>symbol</code> and format <code>total</code> with <code>.toFixed(2)</code>.</p>",
+      "functionName": "formatOrderSummary",
+      "starterCode": "/**\n * Formats an order summary string using template literal interpolation.\n * @param {{customerName: string, symbol: string, shares: number, total: number}} order\n * @returns {string}\n */\nfunction formatOrderSummary(order) {\n  // Implement here\n}",
+      "referenceSolution": "function formatOrderSummary(order) {\n  // Normalize ticker symbol to uppercase for consistent display\n  const ticker = order.symbol.toUpperCase();\n  // Format dollar total with exactly 2 decimal places\n  const amount = order.total.toFixed(2);\n\n  // Build the final sentence cleanly using template literal interpolation\n  return `${order.customerName} bought ${order.shares} shares of ${ticker} for $${amount}`;\n}",
       "hints": [
-        "Keep numeric total as a Number (using Number(rawTotal.toFixed(2))), while formattedTotal and message use .toFixed(2) strings.",
-        "Default currency to \"USD\" if omitted, and normalize both side and currency with .toUpperCase()."
+        "Use backticks (`...`) instead of quotes and wrap variables inside `${...}`.",
+        "Call `order.symbol.toUpperCase()` and `order.total.toFixed(2)` before or inside the template literal."
       ],
       "tests": [
         {
-          "description": "Formats a standard BUY order with USD currency",
+          "description": "Formats standard order summary with uppercase ticker and 2 decimals",
           "input": [
             {
-              "traderName": "Asha",
-              "side": "buy",
-              "quantity": 10,
-              "symbol": "AAPL",
-              "price": 185.5,
-              "currency": "usd"
+              "customerName": "Asha",
+              "symbol": "aapl",
+              "shares": 5,
+              "total": 925
             }
           ],
-          "expected": {
-            "total": 1855,
-            "formattedTotal": "USD 1855.00",
-            "message": "Asha: BUY 10 AAPL @ 185.50 = USD 1855.00"
-          }
+          "expected": "Asha bought 5 shares of AAPL for $925.00"
         },
         {
-          "description": "Handles floating-point decimal precision cleanly",
+          "description": "Preserves decimal cents accurately",
           "input": [
             {
-              "traderName": "Vikram",
-              "side": "SELL",
-              "quantity": 3,
+              "customerName": "Liam",
               "symbol": "MSFT",
-              "price": 0.1,
-              "currency": "EUR"
+              "shares": 2,
+              "total": 840.5
             }
           ],
-          "expected": {
-            "total": 0.3,
-            "formattedTotal": "EUR 0.30",
-            "message": "Vikram: SELL 3 MSFT @ 0.10 = EUR 0.30"
-          }
+          "expected": "Liam bought 2 shares of MSFT for $840.50"
         },
         {
-          "description": "Defaults missing currency to USD",
+          "description": "Handles single share order cleanly",
           "input": [
             {
-              "traderName": "Maya",
-              "side": "BUY",
-              "quantity": 2,
-              "symbol": "NVDA",
-              "price": 120
+              "customerName": "Maya",
+              "symbol": "nvda",
+              "shares": 1,
+              "total": 120.75
             }
           ],
-          "expected": {
-            "total": 240,
-            "formattedTotal": "USD 240.00",
-            "message": "Maya: BUY 2 NVDA @ 120.00 = USD 240.00"
-          }
+          "expected": "Maya bought 1 shares of NVDA for $120.75"
         }
       ]
     },
@@ -395,100 +307,57 @@
         "trapToAvoid": "Thinking arrow functions always bind `this` to the nearest curly braces.",
         "modelAnswer": "Object literals do not create a lexical function scope. An arrow function defined as `{ name: \"Desk\", greet: () => this.name }` captures `this` from the enclosing scope (module/undefined or window), not the object itself. Use regular method syntax `greet() { ... }` on objects, and use arrow functions for nested callbacks inside those methods."
       },
-      "problemStatement": "<p>Implement <code>resolveThisBindings(contextName, outerThis, handlers)</code> to model how JavaScript resolves <code>this</code> for regular vs. arrow functions.</p>\n      <p>Each entry in <code>handlers</code> has <code>{ name: string, kind: 'regular'|'arrow', mode: 'method'|'detached'|'nestedInMethod' }</code>:</p>\n      <ul>\n        <li><code>kind: 'regular'</code>:\n          <ul>\n            <li>If <code>mode === 'method'</code> (called as <code>obj.fn()</code>): resolves to <code>contextName</code>.</li>\n            <li>If <code>mode === 'detached'</code> or <code>mode === 'nestedInMethod'</code> (called standalone in strict mode): resolves to <code>'undefined'</code>.</li>\n          </ul>\n        </li>\n        <li><code>kind: 'arrow'</code>:\n          <ul>\n            <li>If <code>mode === 'nestedInMethod'</code> (defined inside an object method): inherits the enclosing method's <code>this</code>, which is <code>contextName</code>.</li>\n            <li>If <code>mode === 'method'</code> or <code>mode === 'detached'</code> (defined directly on the object literal / outer scope): inherits <code>outerThis</code>.</li>\n          </ul>\n        </li>\n      </ul>\n      <p>Return an array of <code>{ name, resolvedThis }</code> objects in the same order.</p>",
-      "functionName": "resolveThisBindings",
-      "starterCode": "/**\n * Predicts resolved `this` value for regular vs arrow functions across call modes.\n * @param {string} contextName\n * @param {string} outerThis\n * @param {Array<{name: string, kind: 'regular'|'arrow', mode: 'method'|'detached'|'nestedInMethod'}>} handlers\n * @returns {Array<{name: string, resolvedThis: string}>}\n */\nfunction resolveThisBindings(contextName, outerThis, handlers) {\n  // Implement here\n}",
-      "referenceSolution": "function resolveThisBindings(contextName, outerThis, handlers) {\n  return handlers.map(function(h) {\n    let resolvedThis;\n    if (h.kind === 'regular') {\n      resolvedThis = h.mode === 'method' ? contextName : 'undefined';\n    } else {\n      resolvedThis = h.mode === 'nestedInMethod' ? contextName : outerThis;\n    }\n    return { name: h.name, resolvedThis };\n  });\n}",
+      "problemStatement": "<p>Write <code>applyDiscount(prices, discountPercent)</code> using an <strong>arrow function</strong>.</p>\n      <ul>\n        <li>Create an arrow function <code>const calcDiscount = (price) =&gt; ...</code> that reduces a price by <code>discountPercent</code>% and rounds to 2 decimals.</li>\n        <li>Use <code>prices.map(calcDiscount)</code> to return the new array of discounted prices.</li>\n      </ul>",
+      "functionName": "applyDiscount",
+      "starterCode": "/**\n * Applies a percentage discount to every price in the array using an arrow function.\n * @param {number[]} prices\n * @param {number} discountPercent\n * @returns {number[]}\n */\nfunction applyDiscount(prices, discountPercent) {\n  // Implement here\n}",
+      "referenceSolution": "function applyDiscount(prices, discountPercent) {\n  // Calculate the remaining fraction (e.g., 20% off means pay 80% = 0.8)\n  const multiplier = 1 - discountPercent / 100;\n\n  // Arrow function transforms a single price and rounds to 2 decimal places\n  const calcDiscount = (price) => Number((price * multiplier).toFixed(2));\n\n  // Apply the arrow function to every price in the array\n  return prices.map(calcDiscount);\n}",
       "hints": [
-        "Regular functions depend purely on call site: only a direct method call (obj.fn()) binds this to contextName; detached and nested calls become \"undefined\" in strict mode.",
-        "Arrow functions depend on where they were written: inside a method (nestedInMethod) they inherit contextName; directly on the object literal (method or detached) they inherit outerThis."
+        "A percentage discount multiplier is `1 - discountPercent / 100`.",
+        "Pass your arrow function `(price) => Number((price * multiplier).toFixed(2))` into `prices.map(...)`."
       ],
       "tests": [
         {
-          "description": "Resolves regular method vs detached callback vs nested arrow inside method",
+          "description": "Applies a 20% discount to an array of prices",
           "input": [
-            "OrderDesk",
-            "moduleScope",
             [
-              {
-                "name": "submit",
-                "kind": "regular",
-                "mode": "method"
-              },
-              {
-                "name": "detachedSubmit",
-                "kind": "regular",
-                "mode": "detached"
-              },
-              {
-                "name": "mapTick",
-                "kind": "arrow",
-                "mode": "nestedInMethod"
-              }
-            ]
+              100,
+              50,
+              25
+            ],
+            20
           ],
           "expected": [
-            {
-              "name": "submit",
-              "resolvedThis": "OrderDesk"
-            },
-            {
-              "name": "detachedSubmit",
-              "resolvedThis": "undefined"
-            },
-            {
-              "name": "mapTick",
-              "resolvedThis": "OrderDesk"
-            }
+            80,
+            40,
+            20
           ]
         },
         {
-          "description": "Shows why top-level arrow method on an object literal misses contextName",
+          "description": "Handles 0% discount without changing prices",
           "input": [
-            "Portfolio",
-            "window",
             [
-              {
-                "name": "arrowMethod",
-                "kind": "arrow",
-                "mode": "method"
-              },
-              {
-                "name": "nestedRegular",
-                "kind": "regular",
-                "mode": "nestedInMethod"
-              }
-            ]
+              19.99,
+              10
+            ],
+            0
           ],
           "expected": [
-            {
-              "name": "arrowMethod",
-              "resolvedThis": "window"
-            },
-            {
-              "name": "nestedRegular",
-              "resolvedThis": "undefined"
-            }
+            19.99,
+            10
           ]
         },
         {
-          "description": "Handles detached arrow function retaining outer lexical scope",
+          "description": "Rounds fractional discounted cents cleanly",
           "input": [
-            "TradeBot",
-            "globalThis",
             [
-              {
-                "name": "detachedArrow",
-                "kind": "arrow",
-                "mode": "detached"
-              }
-            ]
+              33.33,
+              15
+            ],
+            10
           ],
           "expected": [
-            {
-              "name": "detachedArrow",
-              "resolvedThis": "globalThis"
-            }
+            30,
+            13.5
           ]
         }
       ]
@@ -539,79 +408,52 @@
         "trapToAvoid": "Saying null triggers default assignment.",
         "modelAnswer": "No. ES6 destructuring defaults only kick in when the property is strictly undefined (or missing). If a JSON API explicitly sends { discountPct: null }, destructuring assigns null, not the default. To guard against null too, normalize with ?? (nullish coalescing) afterward."
       },
-      "problemStatement": "<p>Write <code>extractTradeTicket(payload)</code> to unpack and normalize a potentially sparse trade API payload using destructuring and defaults.</p>\n      <p>Input <code>payload</code> may omit <code>order</code>, <code>account</code>, or <code>tags</code> (or pass <code>null</code> for <code>payload</code>):</p>\n      <ul>\n        <li>From <code>order</code> (default <code>{}</code>): <code>id</code> -> <code>orderId</code> (default <code>'NEW'</code>), <code>symbol</code> (default <code>'CASH'</code>), <code>qty</code> (default <code>1</code>), <code>price</code> (default <code>0</code>).</li>\n        <li>From <code>account</code> (default <code>{}</code>): <code>tier</code> (default <code>'STANDARD'</code>), <code>discountPct</code> (default <code>0</code>).</li>\n        <li>From <code>tags</code> (default <code>[]</code>): first element -> <code>primaryTag</code> (default <code>'general'</code>).</li>\n        <li>Compute <code>netTotal = Number((qty * price * (1 - discountPct / 100)).toFixed(2))</code>.</li>\n      </ul>\n      <p>Return <code>{ orderId, symbol, qty, unitPrice: price, tier, netTotal, primaryTag }</code>.</p>",
-      "functionName": "extractTradeTicket",
-      "starterCode": "/**\n * Extracts and normalizes a sparse trade payload using destructuring + defaults.\n * @param {Object|null|undefined} payload\n * @returns {{orderId: string, symbol: string, qty: number, unitPrice: number, tier: string, netTotal: number, primaryTag: string}}\n */\nfunction extractTradeTicket(payload) {\n  // Implement here\n}",
-      "referenceSolution": "function extractTradeTicket(payload) {\n  const safePayload = payload || {};\n  const {\n    order,\n    account,\n    tags\n  } = safePayload;\n\n  const {\n    id: orderId = 'NEW',\n    symbol = 'CASH',\n    qty = 1,\n    price = 0\n  } = order || {};\n\n  const {\n    tier = 'STANDARD',\n    discountPct = 0\n  } = account || {};\n\n  const [primaryTag = 'general'] = Array.isArray(tags) ? tags : [];\n\n  const safeQty = qty == null ? 1 : qty;\n  const safePrice = price == null ? 0 : price;\n  const safeDiscount = discountPct == null ? 0 : discountPct;\n  const netTotal = Number((safeQty * safePrice * (1 - safeDiscount / 100)).toFixed(2));\n\n  return {\n    orderId: orderId == null ? 'NEW' : orderId,\n    symbol: symbol == null ? 'CASH' : symbol,\n    qty: safeQty,\n    unitPrice: safePrice,\n    tier: tier == null ? 'STANDARD' : tier,\n    netTotal,\n    primaryTag: primaryTag == null ? 'general' : primaryTag\n  };\n}",
+      "problemStatement": "<p>Write <code>extractUserProfile(user)</code> using <strong>object destructuring with default values</strong>.</p>\n      <ul>\n        <li>Extract <code>name</code>, <code>role</code> (default <code>'STUDENT'</code>), and <code>city</code> (default <code>'Remote'</code>) from <code>user</code>.</li>\n        <li>If <code>name</code> is missing, default it to <code>'Guest'</code>.</li>\n        <li>Return <code>{ name, role, city }</code>.</li>\n      </ul>",
+      "functionName": "extractUserProfile",
+      "starterCode": "/**\n * Extracts name, role, and city from a user object with sensible defaults.\n * @param {{name?: string, role?: string, city?: string}} user\n * @returns {{ name: string, role: string, city: string }}\n */\nfunction extractUserProfile(user) {\n  // Implement here\n}",
+      "referenceSolution": "function extractUserProfile(user) {\n  // Guard against null/undefined user, then destructure with default values\n  const {\n    name = 'Guest',\n    role = 'STUDENT',\n    city = 'Remote'\n  } = user || {};\n\n  // Return a clean object using ES6 shorthand property names\n  return { name, role, city };\n}",
       "hints": [
-        "Normalize null/undefined sub-objects with `order || {}` and `account || {}` before destructuring their keys.",
-        "Remember to rename `id: orderId` and `price` to `unitPrice` in the returned object."
+        "Use `const { name = 'Guest', role = 'STUDENT', city = 'Remote' } = user || {};`.",
+        "Return `{ name, role, city }` directly using shorthand properties."
       ],
       "tests": [
         {
-          "description": "Unpacks a full nested payload with discount calculation",
+          "description": "Uses default role and city when omitted from user object",
           "input": [
             {
-              "order": {
-                "id": "ORD-901",
-                "symbol": "AAPL",
-                "qty": 4,
-                "price": 200
-              },
-              "account": {
-                "tier": "PRO",
-                "discountPct": 10
-              },
-              "tags": [
-                "momentum",
-                "tech"
-              ]
+              "name": "Asha"
             }
           ],
           "expected": {
-            "orderId": "ORD-901",
-            "symbol": "AAPL",
-            "qty": 4,
-            "unitPrice": 200,
-            "tier": "PRO",
-            "netTotal": 720,
-            "primaryTag": "momentum"
+            "name": "Asha",
+            "role": "STUDENT",
+            "city": "Remote"
           }
         },
         {
-          "description": "Applies all defaults when payload is empty object",
+          "description": "Preserves provided role and city values",
+          "input": [
+            {
+              "name": "Liam",
+              "role": "ADMIN",
+              "city": "Austin"
+            }
+          ],
+          "expected": {
+            "name": "Liam",
+            "role": "ADMIN",
+            "city": "Austin"
+          }
+        },
+        {
+          "description": "Applies all defaults when an empty object is passed",
           "input": [
             {}
           ],
           "expected": {
-            "orderId": "NEW",
-            "symbol": "CASH",
-            "qty": 1,
-            "unitPrice": 0,
-            "tier": "STANDARD",
-            "netTotal": 0,
-            "primaryTag": "general"
-          }
-        },
-        {
-          "description": "Handles null payload and partial order fields safely",
-          "input": [
-            {
-              "order": {
-                "symbol": "TSLA",
-                "price": 250
-              },
-              "tags": []
-            }
-          ],
-          "expected": {
-            "orderId": "NEW",
-            "symbol": "TSLA",
-            "qty": 1,
-            "unitPrice": 250,
-            "tier": "STANDARD",
-            "netTotal": 250,
-            "primaryTag": "general"
+            "name": "Guest",
+            "role": "STUDENT",
+            "city": "Remote"
           }
         }
       ]
@@ -662,124 +504,58 @@
         "trapToAvoid": "Claiming spread performs a deep clone of all nested levels.",
         "modelAnswer": "Object spread performs a shallow copy: top-level primitive properties are copied by value, but nested objects/arrays still share the original memory reference. To update a nested object immutably without mutating the original, spread each modified nested level (structural sharing) or use `structuredClone(obj)` when a full deep copy is needed."
       },
-      "problemStatement": "<p>Implement <code>mergePortfolioPatch(basePortfolio, patch, ...extraSymbols)</code> to immutably update a trader's portfolio config.</p>\n      <ul>\n        <li><code>basePortfolio</code> has <code>{ owner, cash, limits: { maxOrderUsd, maxDailyTrades }, watchlist: string[] }</code>.</li>\n        <li><code>patch</code> may contain top-level overrides (like <code>cash</code>) and/or a partial <code>limits</code> object.</li>\n        <li>Merge top-level fields and nested <code>limits</code> <strong>without mutating</strong> <code>basePortfolio</code> or <code>basePortfolio.limits</code>.</li>\n        <li>Append any <code>extraSymbols</code> (from rest parameters) to <code>watchlist</code>, skipping duplicates already in <code>watchlist</code> while preserving original order.</li>\n        <li>Return <code>{ updatedPortfolio, addedSymbolsCount }</code>.</li>\n      </ul>",
-      "functionName": "mergePortfolioPatch",
-      "starterCode": "/**\n * Immutably merges portfolio patch and appends unique rest symbols to watchlist.\n * @param {Object} basePortfolio\n * @param {Object} patch\n * @param {...string} extraSymbols\n * @returns {{ updatedPortfolio: Object, addedSymbolsCount: number }}\n */\nfunction mergePortfolioPatch(basePortfolio, patch = {}, ...extraSymbols) {\n  // Implement here\n}",
-      "referenceSolution": "function mergePortfolioPatch(basePortfolio, patch = {}, ...extraSymbols) {\n  const safePatch = patch || {};\n  const existingWatchlist = Array.isArray(basePortfolio.watchlist) ? basePortfolio.watchlist : [];\n  const nextWatchlist = [...existingWatchlist];\n  let addedSymbolsCount = 0;\n\n  for (let i = 0; i < extraSymbols.length; i++) {\n    const sym = extraSymbols[i];\n    if (!nextWatchlist.includes(sym)) {\n      nextWatchlist.push(sym);\n      addedSymbolsCount += 1;\n    }\n  }\n\n  const updatedPortfolio = {\n    ...basePortfolio,\n    ...safePatch,\n    limits: {\n      ...(basePortfolio.limits || {}),\n      ...(safePatch.limits || {})\n    },\n    watchlist: nextWatchlist\n  };\n\n  return { updatedPortfolio, addedSymbolsCount };\n}",
+      "problemStatement": "<p>Write <code>mergeConfig(defaultConfig, userConfig)</code> using the <strong>spread operator (<code>...</code>)</strong>.</p>\n      <ul>\n        <li>Combine <code>defaultConfig</code> and <code>userConfig</code> into a brand-new object where <code>userConfig</code> properties override <code>defaultConfig</code>.</li>\n        <li>Do <strong>not</strong> mutate either input object.</li>\n      </ul>",
+      "functionName": "mergeConfig",
+      "starterCode": "/**\n * Immutably merges defaultConfig and userConfig into a new object.\n * @param {Object} defaultConfig\n * @param {Object} userConfig\n * @returns {Object}\n */\nfunction mergeConfig(defaultConfig, userConfig) {\n  // Implement here\n}",
+      "referenceSolution": "function mergeConfig(defaultConfig, userConfig) {\n  // Spread defaultConfig first, then spread userConfig so user keys override defaults\n  // Neither input object is mutated because {} creates a brand-new object\n  return {\n    ...(defaultConfig || {}),\n    ...(userConfig || {})\n  };\n}",
       "hints": [
-        "Spread basePortfolio and safePatch first, then explicitly overwrite limits with { ...basePortfolio.limits, ...safePatch.limits }.",
-        "Clone watchlist with [...basePortfolio.watchlist] before pushing unique items from extraSymbols."
+        "Create a new object `{ ...defaultConfig, ...userConfig }` so later keys overwrite earlier keys.",
+        "Fallback with `(userConfig || {})` in case an argument is missing or null."
       ],
       "tests": [
         {
-          "description": "Merges nested limits immutably and deduplicates rest symbols",
+          "description": "Overrides default values with userConfig without mutating defaults",
           "input": [
             {
-              "owner": "Ravi",
-              "cash": 5000,
-              "limits": {
-                "maxOrderUsd": 1000,
-                "maxDailyTrades": 5
-              },
-              "watchlist": [
-                "AAPL",
-                "MSFT"
-              ]
+              "theme": "light",
+              "retries": 3
             },
             {
-              "cash": 7500,
-              "limits": {
-                "maxOrderUsd": 2500
-              }
-            },
-            "MSFT",
-            "NVDA",
-            "TSLA"
+              "theme": "dark"
+            }
           ],
           "expected": {
-            "updatedPortfolio": {
-              "owner": "Ravi",
-              "cash": 7500,
-              "limits": {
-                "maxOrderUsd": 2500,
-                "maxDailyTrades": 5
-              },
-              "watchlist": [
-                "AAPL",
-                "MSFT",
-                "NVDA",
-                "TSLA"
-              ]
-            },
-            "addedSymbolsCount": 2
+            "theme": "dark",
+            "retries": 3
           }
         },
         {
-          "description": "Works cleanly when patch is empty and no extra symbols are passed",
+          "description": "Adds new keys from userConfig alongside defaults",
           "input": [
             {
-              "owner": "Elena",
-              "cash": 1200,
-              "limits": {
-                "maxOrderUsd": 500,
-                "maxDailyTrades": 3
-              },
-              "watchlist": [
-                "BTC"
-              ]
+              "currency": "USD"
+            },
+            {
+              "locale": "en-US"
+            }
+          ],
+          "expected": {
+            "currency": "USD",
+            "locale": "en-US"
+          }
+        },
+        {
+          "description": "Returns a copy of defaultConfig when userConfig is empty",
+          "input": [
+            {
+              "pageSize": 20,
+              "sort": "asc"
             },
             {}
           ],
           "expected": {
-            "updatedPortfolio": {
-              "owner": "Elena",
-              "cash": 1200,
-              "limits": {
-                "maxOrderUsd": 500,
-                "maxDailyTrades": 3
-              },
-              "watchlist": [
-                "BTC"
-              ]
-            },
-            "addedSymbolsCount": 0
-          }
-        },
-        {
-          "description": "Deduplicates repeated symbols within extraSymbols itself",
-          "input": [
-            {
-              "owner": "Sam",
-              "cash": 100,
-              "limits": {
-                "maxOrderUsd": 100,
-                "maxDailyTrades": 1
-              },
-              "watchlist": []
-            },
-            {
-              "limits": {
-                "maxDailyTrades": 10
-              }
-            },
-            "GOOG",
-            "GOOG",
-            "META"
-          ],
-          "expected": {
-            "updatedPortfolio": {
-              "owner": "Sam",
-              "cash": 100,
-              "limits": {
-                "maxOrderUsd": 100,
-                "maxDailyTrades": 10
-              },
-              "watchlist": [
-                "GOOG",
-                "META"
-              ]
-            },
-            "addedSymbolsCount": 2
+            "pageSize": 20,
+            "sort": "asc"
           }
         }
       ]
@@ -830,75 +606,66 @@
         "trapToAvoid": "Saying .map() is faster or that both return a new array.",
         "modelAnswer": "forEach() always returns undefined and is meant purely for side effects (logging, DOM writes). map() allocates and returns a new array of the same length containing each callback’s return value, making it ideal for pure data transformations and React list rendering."
       },
-      "problemStatement": "<p>Implement <code>normalizeMarketQuotes(rawTicks)</code> using <code>.map()</code> to transform raw exchange ticks into clean UI quote objects.</p>\n      <p>Each input tick has <code>{ ticker: string, bidCents: number, askCents: number }</code>:</p>\n      <ul>\n        <li><code>symbol</code>: uppercase trimmed <code>ticker</code>.</li>\n        <li><code>bidPrice</code>: <code>bidCents / 100</code> rounded to 2 decimals.</li>\n        <li><code>askPrice</code>: <code>askCents / 100</code> rounded to 2 decimals.</li>\n        <li><code>spread</code>: <code>askPrice - bidPrice</code> rounded to 2 decimals.</li>\n        <li><code>midPrice</code>: <code>(bidPrice + askPrice) / 2</code> rounded to 2 decimals.</li>\n      </ul>\n      <p>Return the new array of normalized quote objects.</p>",
-      "functionName": "normalizeMarketQuotes",
-      "starterCode": "/**\n * Converts raw cent-denominated exchange ticks into clean dollar quote objects.\n * @param {Array<{ticker: string, bidCents: number, askCents: number}>} rawTicks\n * @returns {Array<{symbol: string, bidPrice: number, askPrice: number, spread: number, midPrice: number}>}\n */\nfunction normalizeMarketQuotes(rawTicks) {\n  // Implement here\n}",
-      "referenceSolution": "function normalizeMarketQuotes(rawTicks) {\n  return rawTicks.map(function(tick) {\n    const bidPrice = Number((tick.bidCents / 100).toFixed(2));\n    const askPrice = Number((tick.askCents / 100).toFixed(2));\n    const spread = Number((askPrice - bidPrice).toFixed(2));\n    const midPrice = Number(((bidPrice + askPrice) / 2).toFixed(2));\n    return {\n      symbol: tick.ticker.trim().toUpperCase(),\n      bidPrice,\n      askPrice,\n      spread,\n      midPrice\n    };\n  });\n}",
+      "problemStatement": "<p>Write <code>addTaxToItems(items, taxRate)</code> using <code>.map()</code>.</p>\n      <ul>\n        <li>Each item in <code>items</code> has <code>{ name, price }</code>.</li>\n        <li>Transform each item into <code>{ name, priceWithTax }</code> where <code>priceWithTax</code> is <code>Number((item.price * (1 + taxRate)).toFixed(2))</code>.</li>\n      </ul>",
+      "functionName": "addTaxToItems",
+      "starterCode": "/**\n * Transforms an array of { name, price } items into { name, priceWithTax }.\n * @param {Array<{name: string, price: number}>} items\n * @param {number} taxRate\n * @returns {Array<{name: string, priceWithTax: number}>}\n */\nfunction addTaxToItems(items, taxRate) {\n  // Implement here\n}",
+      "referenceSolution": "function addTaxToItems(items, taxRate) {\n  // Use .map() to create a new array without mutating the original items\n  return items.map((item) => {\n    // Compute price including tax and round to 2 decimals\n    const priceWithTax = Number((item.price * (1 + taxRate)).toFixed(2));\n    return {\n      name: item.name,\n      priceWithTax\n    };\n  });\n}",
       "hints": [
-        "Use rawTicks.map(...) and return a brand-new object for each tick.",
-        "Wrap arithmetic results in Number((val).toFixed(2)) so floating-point subtraction like 10.20 - 10.10 stays clean."
+        "`.map()` takes a callback `(item) => ...` and returns an array of the exact same length.",
+        "Inside the callback, return `{ name: item.name, priceWithTax: Number((item.price * (1 + taxRate)).toFixed(2)) }`."
       ],
       "tests": [
         {
-          "description": "Transforms multiple exchange ticks with spread and midPrice",
+          "description": "Adds 10% tax to each item cleanly",
           "input": [
             [
               {
-                "ticker": " aapl ",
-                "bidCents": 18510,
-                "askCents": 18520
+                "name": "Book",
+                "price": 20
               },
               {
-                "ticker": "msft",
-                "bidCents": 41000,
-                "askCents": 41050
+                "name": "Pen",
+                "price": 5
               }
-            ]
+            ],
+            0.1
           ],
           "expected": [
             {
-              "symbol": "AAPL",
-              "bidPrice": 185.1,
-              "askPrice": 185.2,
-              "spread": 0.1,
-              "midPrice": 185.15
+              "name": "Book",
+              "priceWithTax": 22
             },
             {
-              "symbol": "MSFT",
-              "bidPrice": 410,
-              "askPrice": 410.5,
-              "spread": 0.5,
-              "midPrice": 410.25
+              "name": "Pen",
+              "priceWithTax": 5.5
             }
           ]
         },
         {
-          "description": "Handles empty input array cleanly",
-          "input": [
-            []
-          ],
-          "expected": []
-        },
-        {
-          "description": "Handles zero-spread locked quote",
+          "description": "Handles 0 tax rate",
           "input": [
             [
               {
-                "ticker": "nvda",
-                "bidCents": 9999,
-                "askCents": 9999
+                "name": "Desk",
+                "price": 150
               }
-            ]
+            ],
+            0
           ],
           "expected": [
             {
-              "symbol": "NVDA",
-              "bidPrice": 99.99,
-              "askPrice": 99.99,
-              "spread": 0,
-              "midPrice": 99.99
+              "name": "Desk",
+              "priceWithTax": 150
             }
           ]
+        },
+        {
+          "description": "Returns empty array when items is empty",
+          "input": [
+            [],
+            0.08
+          ],
+          "expected": []
         }
       ]
     },
@@ -948,133 +715,78 @@
         "trapToAvoid": "Saying splice inside a forward loop works fine as long as you check array.length.",
         "modelAnswer": "Removing element i with splice shifts element i+1 into slot i, and then the loop increments i++ to i+1—skipping the shifted element completely. Using .filter() avoids index mutation bugs altogether by building a clean new array in one O(n) pass."
       },
-      "problemStatement": "<p>Implement <code>filterActionableOrders(orders, criteria)</code> using <code>.filter()</code> and <code>.map()</code>.</p>\n      <p>Each order has <code>{ id, symbol, side, qty, price, status }</code>. Criteria has <code>{ minNotional, allowedSides, excludeCancelled }</code>:</p>\n      <ul>\n        <li>Keep an order only if:\n          <ol>\n            <li><code>qty * price &gt;= criteria.minNotional</code></li>\n            <li><code>criteria.allowedSides.includes(order.side)</code></li>\n            <li>If <code>criteria.excludeCancelled</code> is <code>true</code>, <code>order.status !== 'CANCELLED'</code>.</li>\n          </ol>\n        </li>\n      </ul>\n      <p>Return <code>{ matchingIds: string[], totalMatched: number, totalInput: number }</code> where <code>matchingIds</code> preserves the input order of matched orders.</p>",
-      "functionName": "filterActionableOrders",
-      "starterCode": "/**\n * Filters orders matching notional, side, and status criteria.\n * @param {Array<Object>} orders\n * @param {{minNotional: number, allowedSides: string[], excludeCancelled: boolean}} criteria\n * @returns {{ matchingIds: string[], totalMatched: number, totalInput: number }}\n */\nfunction filterActionableOrders(orders, criteria) {\n  // Implement here\n}",
-      "referenceSolution": "function filterActionableOrders(orders, criteria) {\n  const matched = orders.filter(function(order) {\n    const notional = order.qty * order.price;\n    if (notional < criteria.minNotional) return false;\n    if (!criteria.allowedSides.includes(order.side)) return false;\n    if (criteria.excludeCancelled && order.status === 'CANCELLED') return false;\n    return true;\n  });\n\n  return {\n    matchingIds: matched.map(function(o) { return o.id; }),\n    totalMatched: matched.length,\n    totalInput: orders.length\n  };\n}",
+      "problemStatement": "<p>Write <code>filterOpenOrders(orders, minAmount)</code> using <code>.filter()</code>.</p>\n      <ul>\n        <li>Keep only orders where <code>order.status === 'OPEN'</code> <strong>and</strong> <code>order.amount &gt;= minAmount</code>.</li>\n        <li>Return the filtered array without modifying the original <code>orders</code> array.</li>\n      </ul>",
+      "functionName": "filterOpenOrders",
+      "starterCode": "/**\n * Filters orders that are 'OPEN' and meet the minimum amount threshold.\n * @param {Array<{id: string, status: string, amount: number}>} orders\n * @param {number} minAmount\n * @returns {Array<{id: string, status: string, amount: number}>}\n */\nfunction filterOpenOrders(orders, minAmount) {\n  // Implement here\n}",
+      "referenceSolution": "function filterOpenOrders(orders, minAmount) {\n  // .filter() keeps only items for which the callback returns true\n  return orders.filter((order) => {\n    // Must match both status 'OPEN' and minimum amount\n    return order.status === 'OPEN' && order.amount >= minAmount;\n  });\n}",
       "hints": [
-        "Compute notional = order.qty * order.price inside the .filter() predicate and return false early on any failed check.",
-        "Use .map(o => o.id) on the filtered result to collect matchingIds."
+        "Use `orders.filter((order) => ...)` and combine both checks with `&&`.",
+        "Check `order.status === 'OPEN'` and `order.amount >= minAmount`."
       ],
       "tests": [
         {
-          "description": "Filters by minNotional, allowedSides, and excludeCancelled",
+          "description": "Keeps OPEN orders meeting minAmount and drops others",
           "input": [
             [
               {
                 "id": "O1",
-                "symbol": "AAPL",
-                "side": "BUY",
-                "qty": 10,
-                "price": 150,
-                "status": "OPEN"
+                "status": "OPEN",
+                "amount": 500
               },
               {
                 "id": "O2",
-                "symbol": "AAPL",
-                "side": "SELL",
-                "qty": 10,
-                "price": 150,
-                "status": "OPEN"
+                "status": "CLOSED",
+                "amount": 900
               },
               {
                 "id": "O3",
-                "symbol": "MSFT",
-                "side": "BUY",
-                "qty": 1,
-                "price": 200,
-                "status": "OPEN"
-              },
-              {
-                "id": "O4",
-                "symbol": "NVDA",
-                "side": "BUY",
-                "qty": 5,
-                "price": 300,
-                "status": "CANCELLED"
+                "status": "OPEN",
+                "amount": 150
               }
             ],
-            {
-              "minNotional": 1000,
-              "allowedSides": [
-                "BUY"
-              ],
-              "excludeCancelled": true
-            }
+            200
           ],
-          "expected": {
-            "matchingIds": [
-              "O1"
-            ],
-            "totalMatched": 1,
-            "totalInput": 4
-          }
+          "expected": [
+            {
+              "id": "O1",
+              "status": "OPEN",
+              "amount": 500
+            }
+          ]
         },
         {
-          "description": "Includes cancelled orders when excludeCancelled is false",
+          "description": "Includes orders exactly equal to minAmount",
           "input": [
             [
               {
                 "id": "O1",
-                "symbol": "AAPL",
-                "side": "BUY",
-                "qty": 10,
-                "price": 100,
-                "status": "CANCELLED"
-              },
-              {
-                "id": "O2",
-                "symbol": "TSLA",
-                "side": "SELL",
-                "qty": 5,
-                "price": 200,
-                "status": "FILLED"
+                "status": "OPEN",
+                "amount": 100
               }
             ],
-            {
-              "minNotional": 1000,
-              "allowedSides": [
-                "BUY",
-                "SELL"
-              ],
-              "excludeCancelled": false
-            }
+            100
           ],
-          "expected": {
-            "matchingIds": [
-              "O1",
-              "O2"
-            ],
-            "totalMatched": 2,
-            "totalInput": 2
-          }
+          "expected": [
+            {
+              "id": "O1",
+              "status": "OPEN",
+              "amount": 100
+            }
+          ]
         },
         {
-          "description": "Returns empty matchingIds when nothing satisfies criteria",
+          "description": "Returns empty array when no orders match",
           "input": [
             [
               {
                 "id": "O1",
-                "symbol": "AAPL",
-                "side": "BUY",
-                "qty": 1,
-                "price": 50,
-                "status": "OPEN"
+                "status": "CANCELLED",
+                "amount": 300
               }
             ],
-            {
-              "minNotional": 500,
-              "allowedSides": [
-                "BUY"
-              ],
-              "excludeCancelled": true
-            }
+            100
           ],
-          "expected": {
-            "matchingIds": [],
-            "totalMatched": 0,
-            "totalInput": 1
-          }
+          "expected": []
         }
       ]
     },
@@ -1124,87 +836,52 @@
         "trapToAvoid": "Guessing it returns 0 or undefined.",
         "modelAnswer": "It throws `TypeError: Reduce of empty array with no initial value`. Without an explicit initialValue, reduce defaults the accumulator to `array[0]` and starts iterating at index 1—which is impossible on an empty array. Always provide an initialValue like `0` or `{}`."
       },
-      "problemStatement": "<p>Implement <code>summarizeHoldingsByAsset(trades)</code> using <code>.reduce()</code> to aggregate executions by symbol.</p>\n      <p>Each trade has <code>{ symbol: string, side: 'BUY'|'SELL', qty: number, price: number }</code>:</p>\n      <ul>\n        <li>For each unique <code>symbol</code>, accumulate:\n          <ul>\n            <li><code>netQty</code>: +<code>qty</code> for <code>'BUY'</code>, -<code>qty</code> for <code>'SELL'</code></li>\n            <li><code>grossBuy</code>: sum of <code>qty * price</code> for <code>'BUY'</code> trades (rounded to 2 decimals)</li>\n            <li><code>grossSell</code>: sum of <code>qty * price</code> for <code>'SELL'</code> trades (rounded to 2 decimals)</li>\n            <li><code>netCashflow</code>: <code>grossSell - grossBuy</code> (rounded to 2 decimals; cash received minus cash spent)</li>\n          </ul>\n        </li>\n      </ul>\n      <p>Return an object keyed by symbol (e.g., <code>{ AAPL: { netQty, grossBuy, grossSell, netCashflow } }</code>).</p>",
-      "functionName": "summarizeHoldingsByAsset",
-      "starterCode": "/**\n * Aggregates BUY/SELL trades per symbol using Array.prototype.reduce.\n * @param {Array<{symbol: string, side: 'BUY'|'SELL', qty: number, price: number}>} trades\n * @returns {Object<string, {netQty: number, grossBuy: number, grossSell: number, netCashflow: number}>}\n */\nfunction summarizeHoldingsByAsset(trades) {\n  // Implement here\n}",
-      "referenceSolution": "function summarizeHoldingsByAsset(trades) {\n  return trades.reduce(function(acc, trade) {\n    const sym = trade.symbol;\n    if (!acc[sym]) {\n      acc[sym] = { netQty: 0, grossBuy: 0, grossSell: 0, netCashflow: 0 };\n    }\n    const notional = trade.qty * trade.price;\n    if (trade.side === 'BUY') {\n      acc[sym].netQty += trade.qty;\n      acc[sym].grossBuy = Number((acc[sym].grossBuy + notional).toFixed(2));\n    } else if (trade.side === 'SELL') {\n      acc[sym].netQty -= trade.qty;\n      acc[sym].grossSell = Number((acc[sym].grossSell + notional).toFixed(2));\n    }\n    acc[sym].netCashflow = Number((acc[sym].grossSell - acc[sym].grossBuy).toFixed(2));\n    return acc;\n  }, {});\n}",
+      "problemStatement": "<p>Write <code>calculatePortfolioValue(holdings)</code> using <code>.reduce()</code>.</p>\n      <ul>\n        <li>Each holding has <code>{ symbol, qty, price }</code>.</li>\n        <li>Sum <code>qty * price</code> across all holdings starting from <code>0</code>.</li>\n        <li>Return the total value rounded to 2 decimal places.</li>\n      </ul>",
+      "functionName": "calculatePortfolioValue",
+      "starterCode": "/**\n * Sums the total market value (qty * price) of all portfolio holdings using .reduce().\n * @param {Array<{symbol: string, qty: number, price: number}>} holdings\n * @returns {number}\n */\nfunction calculatePortfolioValue(holdings) {\n  // Implement here\n}",
+      "referenceSolution": "function calculatePortfolioValue(holdings) {\n  // Use .reduce() starting from 0 to accumulate qty * price across all holdings\n  const total = holdings.reduce((sum, item) => {\n    return sum + item.qty * item.price;\n  }, 0);\n\n  // Round to 2 decimal places for clean currency output\n  return Number(total.toFixed(2));\n}",
       "hints": [
-        "Initialize reduce with {} so an empty trades array returns {} cleanly.",
-        "Round grossBuy, grossSell, and netCashflow with Number((val).toFixed(2)) to avoid binary float artifacts."
+        "Pass `0` as the second argument to `holdings.reduce((sum, item) => ..., 0)`.",
+        "Add `item.qty * item.price` to `sum` in each step, then round with `Number(total.toFixed(2))`."
       ],
       "tests": [
         {
-          "description": "Aggregates BUY and SELL trades across multiple symbols",
+          "description": "Sums multiple holdings accurately",
           "input": [
             [
               {
                 "symbol": "AAPL",
-                "side": "BUY",
-                "qty": 10,
+                "qty": 4,
                 "price": 150
               },
               {
-                "symbol": "AAPL",
-                "side": "SELL",
-                "qty": 4,
-                "price": 175
-              },
-              {
                 "symbol": "MSFT",
-                "side": "BUY",
-                "qty": 5,
+                "qty": 2,
                 "price": 400
               }
             ]
           ],
-          "expected": {
-            "AAPL": {
-              "netQty": 6,
-              "grossBuy": 1500,
-              "grossSell": 700,
-              "netCashflow": -800
-            },
-            "MSFT": {
-              "netQty": 5,
-              "grossBuy": 2000,
-              "grossSell": 0,
-              "netCashflow": -2000
-            }
-          }
+          "expected": 1400
         },
         {
-          "description": "Handles empty trade history safely",
-          "input": [
-            []
-          ],
-          "expected": {}
-        },
-        {
-          "description": "Tracks profitable closed position with positive netCashflow",
+          "description": "Handles fractional prices cleanly",
           "input": [
             [
               {
                 "symbol": "NVDA",
-                "side": "BUY",
-                "qty": 2,
-                "price": 100.25
-              },
-              {
-                "symbol": "NVDA",
-                "side": "SELL",
-                "qty": 2,
-                "price": 125.5
+                "qty": 3,
+                "price": 120.25
               }
             ]
           ],
-          "expected": {
-            "NVDA": {
-              "netQty": 0,
-              "grossBuy": 200.5,
-              "grossSell": 251,
-              "netCashflow": 50.5
-            }
-          }
+          "expected": 360.75
+        },
+        {
+          "description": "Returns 0 for an empty holdings list",
+          "input": [
+            []
+          ],
+          "expected": 0
         }
       ]
     },
@@ -1254,104 +931,38 @@
         "trapToAvoid": "Saying setTimeout runs synchronously or blaming arrow functions.",
         "modelAnswer": "Because `var i` is function-scoped, there is only one `i` variable shared by all three timer closures. By the time the loop finishes and the timers execute, `i` equals 3, so it prints 3, 3, 3. Replacing `var` with `let` creates a fresh per-iteration lexical binding, so each closure captures 0, 1, and 2 respectively."
       },
-      "problemStatement": "<p>Implement <code>simulateClosureWallet(initialBalance, operations)</code> using a closure-based wallet helper inside your function.</p>\n      <p>Create an inner factory <code>createWallet(start)</code> that encapsulates private <code>balance</code> and exposes <code>deposit(amt)</code>, <code>withdraw(amt)</code>, and <code>getBalance()</code>, then execute each op in <code>operations</code>:</p>\n      <ul>\n        <li><code>{ type: 'deposit', amount }</code>: fails if <code>amount &lt;= 0</code> (error <code>'INVALID_AMOUNT'</code>); otherwise adds to balance.</li>\n        <li><code>{ type: 'withdraw', amount }</code>: fails if <code>amount &lt;= 0</code> (error <code>'INVALID_AMOUNT'</code>) or if <code>amount &gt; balance</code> (error <code>'INSUFFICIENT_FUNDS'</code>); otherwise subtracts from balance.</li>\n        <li><code>{ type: 'balance' }</code>: succeeds and records current balance.</li>\n      </ul>\n      <p>Round balance amounts to 2 decimals. Return <code>{ finalBalance, results }</code> where each entry in <code>results</code> is <code>{ ok: boolean, balance: number, error: string|null }</code>.</p>",
-      "functionName": "simulateClosureWallet",
-      "starterCode": "/**\n * Uses a private-state closure factory to process wallet operations safely.\n * @param {number} initialBalance\n * @param {Array<{type: 'deposit'|'withdraw'|'balance', amount?: number}>} operations\n * @returns {{ finalBalance: number, results: Array<{ok: boolean, balance: number, error: string|null}> }}\n */\nfunction simulateClosureWallet(initialBalance, operations) {\n  // Implement here\n}",
-      "referenceSolution": "function simulateClosureWallet(initialBalance, operations) {\n  function createWallet(start) {\n    let balance = Number(start.toFixed(2));\n    return {\n      deposit: function(amount) {\n        if (typeof amount !== 'number' || amount <= 0) {\n          return { ok: false, balance, error: 'INVALID_AMOUNT' };\n        }\n        balance = Number((balance + amount).toFixed(2));\n        return { ok: true, balance, error: null };\n      },\n      withdraw: function(amount) {\n        if (typeof amount !== 'number' || amount <= 0) {\n          return { ok: false, balance, error: 'INVALID_AMOUNT' };\n        }\n        if (amount > balance) {\n          return { ok: false, balance, error: 'INSUFFICIENT_FUNDS' };\n        }\n        balance = Number((balance - amount).toFixed(2));\n        return { ok: true, balance, error: null };\n      },\n      getBalance: function() {\n        return { ok: true, balance, error: null };\n      }\n    };\n  }\n\n  const wallet = createWallet(initialBalance);\n  const results = operations.map(function(op) {\n    if (op.type === 'deposit') return wallet.deposit(op.amount);\n    if (op.type === 'withdraw') return wallet.withdraw(op.amount);\n    return wallet.getBalance();\n  });\n\n  return {\n    finalBalance: wallet.getBalance().balance,\n    results\n  };\n}",
+      "problemStatement": "<p>Write <code>multiplyWithClosure(factor, value)</code> to practice JavaScript <strong>closures</strong>.</p>\n      <ul>\n        <li>Inside <code>multiplyWithClosure</code>, define a helper <code>createMultiplier(f)</code> that returns a new function <code>(num) =&gt; f * num</code>.</li>\n        <li>Notice how the inner function remembers <code>f</code> even after <code>createMultiplier</code> finishes!</li>\n        <li>Create <code>const multiply = createMultiplier(factor)</code> and return <code>multiply(value)</code>.</li>\n      </ul>",
+      "functionName": "multiplyWithClosure",
+      "starterCode": "/**\n * Demonstrates a closure by creating a multiplier function and invoking it on value.\n * @param {number} factor\n * @param {number} value\n * @returns {number}\n */\nfunction multiplyWithClosure(factor, value) {\n  // Define createMultiplier(f) returning a closure, then call it with value\n}",
+      "referenceSolution": "function multiplyWithClosure(factor, value) {\n  // Outer function captures parameter 'f' in its lexical closure scope\n  function createMultiplier(f) {\n    // Inner function remembers 'f' even after createMultiplier returns\n    return function (num) {\n      return f * num;\n    };\n  }\n\n  // Create a specialized multiplier function and invoke it with value\n  const multiply = createMultiplier(factor);\n  return multiply(value);\n}",
       "hints": [
-        "Define createWallet(start) inside simulateClosureWallet with a local `let balance` variable.",
-        "Check amount <= 0 before checking amount > balance so negative withdrawals report INVALID_AMOUNT."
+        "Write `function createMultiplier(f) { return function(num) { return f * num; }; }`.",
+        "Call `const multiply = createMultiplier(factor); return multiply(value);`."
       ],
       "tests": [
         {
-          "description": "Processes deposits, valid withdrawals, and blocks overdraft",
+          "description": "Multiplies positive numbers using the captured factor",
           "input": [
-            100,
-            [
-              {
-                "type": "deposit",
-                "amount": 50
-              },
-              {
-                "type": "withdraw",
-                "amount": 120
-              },
-              {
-                "type": "withdraw",
-                "amount": 40
-              },
-              {
-                "type": "balance"
-              }
-            ]
+            3,
+            12
           ],
-          "expected": {
-            "finalBalance": 30,
-            "results": [
-              {
-                "ok": true,
-                "balance": 150,
-                "error": null
-              },
-              {
-                "ok": true,
-                "balance": 30,
-                "error": null
-              },
-              {
-                "ok": false,
-                "balance": 30,
-                "error": "INSUFFICIENT_FUNDS"
-              },
-              {
-                "ok": true,
-                "balance": 30,
-                "error": null
-              }
-            ]
-          }
+          "expected": 36
         },
         {
-          "description": "Rejects zero and negative amounts cleanly",
+          "description": "Handles zero factor cleanly",
           "input": [
-            200,
-            [
-              {
-                "type": "deposit",
-                "amount": -10
-              },
-              {
-                "type": "withdraw",
-                "amount": 0
-              }
-            ]
+            0,
+            99
           ],
-          "expected": {
-            "finalBalance": 200,
-            "results": [
-              {
-                "ok": false,
-                "balance": 200,
-                "error": "INVALID_AMOUNT"
-              },
-              {
-                "ok": false,
-                "balance": 200,
-                "error": "INVALID_AMOUNT"
-              }
-            ]
-          }
+          "expected": 0
         },
         {
-          "description": "Handles empty operations list",
+          "description": "Handles negative factor",
           "input": [
-            500.5,
-            []
+            -2,
+            15
           ],
-          "expected": {
-            "finalBalance": 500.5,
-            "results": []
-          }
+          "expected": -30
         }
       ]
     },
@@ -1401,91 +1012,50 @@
         "trapToAvoid": "Saying `try` returns immediately and skips `finally`.",
         "modelAnswer": "It returns `\"B\"`. JavaScript guarantees `finally` runs before control leaves the `try/catch/finally` statement. Because `finally` itself contains a `return`, it overrides the pending `\"A\"` return value (which is why returning inside `finally` is generally an anti-pattern)."
       },
-      "problemStatement": "<p>Implement <code>executeSafeBatchParse(rawStrings, requiredFields)</code> using <code>try / catch / finally</code> to parse and validate a batch of JSON strings.</p>\n      <ul>\n        <li>For each item at index <code>i</code> in <code>rawStrings</code>:\n          <ol>\n            <li>Inside <code>try</code>: parse <code>JSON.parse(rawStrings[i])</code>. Ensure the parsed value is a non-null plain object (not array); otherwise throw a <code>TypeError('Payload must be a JSON object')</code>. Check every key in <code>requiredFields</code> exists and is not <code>undefined</code> or <code>null</code>; if missing, throw <code>new Error('Missing required field: ' + key)</code>. If valid, push to <code>validRecords</code>.</li>\n            <li>Inside <code>catch (err)</code>: push <code>{ index: i, errorType: err.name, message: err instanceof SyntaxError ? 'Malformed JSON syntax' : err.message }</code> to <code>errors</code> (normalizing engine-specific <code>SyntaxError</code> text).</li>\n            <li>Inside <code>finally</code>: increment <code>finallyCount</code> by <code>1</code>.</li>\n          </ol>\n        </li>\n      </ul>\n      <p>Return <code>{ validRecords, errors, finallyCount }</code>.</p>",
-      "functionName": "executeSafeBatchParse",
-      "starterCode": "/**\n * Safely parses JSON records, validating required fields with try/catch/finally.\n * @param {string[]} rawStrings\n * @param {string[]} requiredFields\n * @returns {{ validRecords: Object[], errors: Array<{index: number, errorType: string, message: string}>, finallyCount: number }}\n */\nfunction executeSafeBatchParse(rawStrings, requiredFields) {\n  // Implement here\n}",
-      "referenceSolution": "function executeSafeBatchParse(rawStrings, requiredFields) {\n  const validRecords = [];\n  const errors = [];\n  let finallyCount = 0;\n\n  for (let i = 0; i < rawStrings.length; i++) {\n    try {\n      const parsed = JSON.parse(rawStrings[i]);\n      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {\n        throw new TypeError('Payload must be a JSON object');\n      }\n      for (let f = 0; f < requiredFields.length; f++) {\n        const key = requiredFields[f];\n        if (parsed[key] === undefined || parsed[key] === null) {\n          throw new Error('Missing required field: ' + key);\n        }\n      }\n      validRecords.push(parsed);\n    } catch (err) {\n      errors.push({\n        index: i,\n        errorType: err.name,\n        message: err instanceof SyntaxError ? 'Malformed JSON syntax' : err.message\n      });\n    } finally {\n      finallyCount += 1;\n    }\n  }\n\n  return { validRecords, errors, finallyCount };\n}",
+      "problemStatement": "<p>Write <code>safeParseJson(rawText)</code> using <code>try / catch</code> so malformed JSON never crashes your app.</p>\n      <ul>\n        <li>Inside <code>try</code>, call <code>JSON.parse(rawText)</code> and return <code>{ ok: true, data }</code>.</li>\n        <li>Inside <code>catch (err)</code>, return <code>{ ok: false, error: err.message }</code>.</li>\n      </ul>",
+      "functionName": "safeParseJson",
+      "starterCode": "/**\n * Safely parses a JSON string without throwing uncaught exceptions.\n * @param {string} rawText\n * @returns {{ ok: true, data: any } | { ok: false, error: string }}\n */\nfunction safeParseJson(rawText) {\n  // Implement here\n}",
+      "referenceSolution": "function safeParseJson(rawText) {\n  // Try parsing the raw text; JSON.parse throws SyntaxError if invalid\n  try {\n    const data = JSON.parse(rawText);\n    return { ok: true, data };\n  } catch (err) {\n    // Catch any parse error and return a safe failure object\n    return { ok: false, error: err.message };\n  }\n}",
       "hints": [
-        "Wrap each loop iteration in its own try { ... } catch (err) { ... } finally { ... } so one bad record does not abort the loop.",
-        "Check Array.isArray(parsed) because typeof [] === \"object\" in JavaScript, and normalize SyntaxError messages with err instanceof SyntaxError."
+        "Wrap `const data = JSON.parse(rawText);` inside a `try { ... } catch (err) { ... }` block.",
+        "Return `{ ok: true, data }` on success and `{ ok: false, error: err.message }` in `catch`."
       ],
       "tests": [
         {
-          "description": "Accepts valid JSON objects and isolates malformed JSON and missing fields",
+          "description": "Parses a valid JSON object string",
           "input": [
-            [
-              "{\"symbol\":\"AAPL\",\"qty\":5}",
-              "{bad json",
-              "{\"symbol\":\"MSFT\"}"
-            ],
-            [
-              "symbol",
-              "qty"
-            ]
+            "{\"symbol\":\"AAPL\",\"qty\":5}"
           ],
           "expected": {
-            "validRecords": [
-              {
-                "symbol": "AAPL",
-                "qty": 5
-              }
-            ],
-            "errors": [
-              {
-                "index": 1,
-                "errorType": "SyntaxError",
-                "message": "Malformed JSON syntax"
-              },
-              {
-                "index": 2,
-                "errorType": "Error",
-                "message": "Missing required field: qty"
-              }
-            ],
-            "finallyCount": 3
+            "ok": true,
+            "data": {
+              "symbol": "AAPL",
+              "qty": 5
+            }
           }
         },
         {
-          "description": "Rejects JSON array or primitive with TypeError",
+          "description": "Parses a valid JSON array string",
           "input": [
-            [
-              "[1, 2, 3]",
-              "{\"id\":1,\"name\":\"Order\"}"
-            ],
-            [
-              "id",
-              "name"
-            ]
+            "[10, 20, 30]"
           ],
           "expected": {
-            "validRecords": [
-              {
-                "id": 1,
-                "name": "Order"
-              }
-            ],
-            "errors": [
-              {
-                "index": 0,
-                "errorType": "TypeError",
-                "message": "Payload must be a JSON object"
-              }
-            ],
-            "finallyCount": 2
+            "ok": true,
+            "data": [
+              10,
+              20,
+              30
+            ]
           }
         },
         {
-          "description": "Handles empty batch cleanly",
+          "description": "Catches invalid empty JSON string and returns err.message",
           "input": [
-            [],
-            [
-              "id"
-            ]
+            ""
           ],
           "expected": {
-            "validRecords": [],
-            "errors": [],
-            "finallyCount": 0
+            "ok": false,
+            "error": "Unexpected end of JSON input"
           }
         }
       ]
@@ -1536,94 +1106,68 @@
         "trapToAvoid": "Saying the second call overwrites the value or throws an unhandled error.",
         "modelAnswer": "Nothing happens—it is silently ignored. A Promise can only transition once from pending to either fulfilled or rejected. Any subsequent resolve() or reject() calls inside the executor are no-ops."
       },
-      "problemStatement": "<p>Implement <code>resolvePromiseLifecycle(signals, handlers)</code> to simulate a Promise's single-settlement state machine and handler chain.</p>\n      <ul>\n        <li><code>signals</code> is an array of <code>{ action: 'resolve'|'reject', value: any }</code> sent to the Promise executor in order. Only the <strong>first</strong> valid signal settles the Promise (initial state <code>'pending'</code> -> <code>'fulfilled'</code> or <code>'rejected'</code>); all later signals are ignored! (If <code>signals</code> is empty, state stays <code>'pending'</code>.)</li>\n        <li><code>handlers</code> is an array of handler names in order: <code>'then' | 'catch' | 'finally'</code>.\n          <ul>\n            <li>If settled as <code>'fulfilled'</code>: <code>'then'</code> runs, <code>'catch'</code> is skipped, <code>'finally'</code> runs.</li>\n            <li>If settled as <code>'rejected'</code>: <code>'then'</code> is skipped, <code>'catch'</code> runs, <code>'finally'</code> runs.</li>\n            <li>If still <code>'pending'</code>: zero handlers run!</li>\n          </ul>\n        </li>\n      </ul>\n      <p>Return <code>{ status, settledValue, executedHandlers, ignoredSignalsCount }</code> (where <code>settledValue</code> is <code>null</code> if still <code>'pending'</code>).</p>",
-      "functionName": "resolvePromiseLifecycle",
-      "starterCode": "/**\n * Simulates Promise single-settlement state transitions and handler execution.\n * @param {Array<{action: 'resolve'|'reject', value: any}>} signals\n * @param {Array<'then'|'catch'|'finally'>} handlers\n * @returns {{ status: 'pending'|'fulfilled'|'rejected', settledValue: any, executedHandlers: string[], ignoredSignalsCount: number }}\n */\nfunction resolvePromiseLifecycle(signals, handlers) {\n  // Implement here\n}",
-      "referenceSolution": "function resolvePromiseLifecycle(signals, handlers) {\n  let status = 'pending';\n  let settledValue = null;\n  let ignoredSignalsCount = 0;\n\n  for (let i = 0; i < signals.length; i++) {\n    const sig = signals[i];\n    if (status === 'pending') {\n      status = sig.action === 'resolve' ? 'fulfilled' : 'rejected';\n      settledValue = sig.value;\n    } else {\n      ignoredSignalsCount += 1;\n    }\n  }\n\n  const executedHandlers = [];\n  if (status !== 'pending') {\n    for (let h = 0; h < handlers.length; h++) {\n      const handler = handlers[h];\n      if (handler === 'finally') {\n        executedHandlers.push('finally');\n      } else if (handler === 'then' && status === 'fulfilled') {\n        executedHandlers.push('then');\n      } else if (handler === 'catch' && status === 'rejected') {\n        executedHandlers.push('catch');\n      }\n    }\n  }\n\n  return { status, settledValue, executedHandlers, ignoredSignalsCount };\n}",
+      "problemStatement": "<p>Write <code>summarizePromiseResults(results)</code> to inspect settled Promise outcome objects.</p>\n      <p>Each item in <code>results</code> looks like <code>{ name, status }</code> where <code>status</code> is <code>'fulfilled'</code> or <code>'rejected'</code>.</p>\n      <ul>\n        <li>Return <code>{ succeeded, failed }</code> where <code>succeeded</code> is an array of <code>name</code>s with <code>status === 'fulfilled'</code>, and <code>failed</code> is an array of <code>name</code>s with <code>status === 'rejected'</code>.</li>\n      </ul>",
+      "functionName": "summarizePromiseResults",
+      "starterCode": "/**\n * Separates settled Promise result objects into succeeded and failed task names.\n * @param {Array<{name: string, status: 'fulfilled'|'rejected'}>} results\n * @returns {{ succeeded: string[], failed: string[] }}\n */\nfunction summarizePromiseResults(results) {\n  // Implement here\n}",
+      "referenceSolution": "function summarizePromiseResults(results) {\n  const succeeded = [];\n  const failed = [];\n\n  // Sort each settled task name into succeeded or failed based on its status\n  for (const item of results) {\n    if (item.status === 'fulfilled') {\n      succeeded.push(item.name);\n    } else if (item.status === 'rejected') {\n      failed.push(item.name);\n    }\n  }\n\n  return { succeeded, failed };\n}",
       "hints": [
-        "Only transition status when status === \"pending\"; increment ignoredSignalsCount for every subsequent signal.",
-        "Only evaluate handlers if status !== \"pending\"; \"finally\" runs for both fulfilled and rejected."
+        "Initialize two empty arrays: `succeeded = []` and `failed = []`.",
+        "Loop over `results` and push `item.name` based on `item.status === 'fulfilled'` vs `'rejected'`."
       ],
       "tests": [
         {
-          "description": "Settles on first resolve and ignores subsequent reject/resolve signals",
+          "description": "Separates fulfilled and rejected task names",
           "input": [
             [
               {
-                "action": "resolve",
-                "value": {
-                  "price": 185
-                }
+                "name": "auth",
+                "status": "fulfilled"
               },
               {
-                "action": "reject",
-                "value": "TIMEOUT"
+                "name": "quotes",
+                "status": "rejected"
               },
               {
-                "action": "resolve",
-                "value": {
-                  "price": 999
-                }
+                "name": "orders",
+                "status": "fulfilled"
               }
-            ],
-            [
-              "then",
-              "catch",
-              "finally"
             ]
           ],
           "expected": {
-            "status": "fulfilled",
-            "settledValue": {
-              "price": 185
-            },
-            "executedHandlers": [
-              "then",
-              "finally"
+            "succeeded": [
+              "auth",
+              "orders"
             ],
-            "ignoredSignalsCount": 2
+            "failed": [
+              "quotes"
+            ]
           }
         },
         {
-          "description": "Runs catch and finally on rejection while skipping then",
+          "description": "Handles all fulfilled results",
           "input": [
             [
               {
-                "action": "reject",
-                "value": "NETWORK_ERR"
+                "name": "db",
+                "status": "fulfilled"
               }
-            ],
-            [
-              "then",
-              "catch",
-              "finally"
             ]
           ],
           "expected": {
-            "status": "rejected",
-            "settledValue": "NETWORK_ERR",
-            "executedHandlers": [
-              "catch",
-              "finally"
+            "succeeded": [
+              "db"
             ],
-            "ignoredSignalsCount": 0
+            "failed": []
           }
         },
         {
-          "description": "Executes no handlers while still pending",
+          "description": "Handles empty results array",
           "input": [
-            [],
-            [
-              "then",
-              "catch",
-              "finally"
-            ]
+            []
           ],
           "expected": {
-            "status": "pending",
-            "settledValue": null,
-            "executedHandlers": [],
-            "ignoredSignalsCount": 0
+            "succeeded": [],
+            "failed": []
           }
         }
       ]
@@ -1674,115 +1218,52 @@
         "trapToAvoid": "Saying `for...of` with `await` runs requests in parallel.",
         "modelAnswer": "It creates a serial waterfall: order #2 does not even start until order #1 finishes, taking 20x single-request latency. For independent fetches, `await Promise.all(ids.map(id => fetchOrder(id)))` dispatches them concurrently (or a concurrency pool of 5 if rate limits apply)."
       },
-      "problemStatement": "<p>Implement <code>estimateAsyncExecutionPlan(tasks, mode)</code> to compare sequential <code>await</code> vs. parallel <code>Promise.all</code> execution timing.</p>\n      <p>Given <code>tasks = [{ id: string, durationMs: number }]</code> and <code>mode = 'sequential' | 'parallel'</code>:</p>\n      <ul>\n        <li>In <code>'sequential'</code> mode: each task starts when the previous one finishes (first starts at <code>0</code>). <code>completionOrder</code> preserves input order.</li>\n        <li>In <code>'parallel'</code> mode: every task starts at <code>0</code> and finishes at <code>durationMs</code>. <code>completionOrder</code> is sorted by shortest <code>endMs</code> first (tie-break by original input order).</li>\n      </ul>\n      <p>Return <code>{ totalTimeMs, timeline: [{ id, startMs, endMs }], completionOrder }</code>.</p>",
-      "functionName": "estimateAsyncExecutionPlan",
-      "starterCode": "/**\n * Models timeline and completion order for sequential await vs parallel Promise.all.\n * @param {Array<{id: string, durationMs: number}>} tasks\n * @param {'sequential'|'parallel'} mode\n * @returns {{ totalTimeMs: number, timeline: Array<{id: string, startMs: number, endMs: number}>, completionOrder: string[] }}\n */\nfunction estimateAsyncExecutionPlan(tasks, mode) {\n  // Implement here\n}",
-      "referenceSolution": "function estimateAsyncExecutionPlan(tasks, mode) {\n  if (tasks.length === 0) {\n    return { totalTimeMs: 0, timeline: [], completionOrder: [] };\n  }\n\n  if (mode === 'sequential') {\n    let cursor = 0;\n    const timeline = tasks.map(function(t) {\n      const startMs = cursor;\n      const endMs = cursor + t.durationMs;\n      cursor = endMs;\n      return { id: t.id, startMs, endMs };\n    });\n    return {\n      totalTimeMs: cursor,\n      timeline,\n      completionOrder: timeline.map(function(item) { return item.id; })\n    };\n  }\n\n  const timeline = tasks.map(function(t) {\n    return { id: t.id, startMs: 0, endMs: t.durationMs };\n  });\n  let totalTimeMs = 0;\n  for (let i = 0; i < timeline.length; i++) {\n    if (timeline[i].endMs > totalTimeMs) totalTimeMs = timeline[i].endMs;\n  }\n\n  const sorted = timeline\n    .map(function(item, idx) { return { id: item.id, endMs: item.endMs, idx }; })\n    .sort(function(a, b) {\n      return a.endMs !== b.endMs ? a.endMs - b.endMs : a.idx - b.idx;\n    });\n\n  return {\n    totalTimeMs,\n    timeline,\n    completionOrder: sorted.map(function(s) { return s.id; })\n  };\n}",
+      "problemStatement": "<p>Write <code>compareAsyncTiming(durationsMs)</code> to compare sequential <code>await</code> vs. parallel <code>Promise.all</code> timing.</p>\n      <ul>\n        <li><code>sequentialMs</code>: sum of all task durations in <code>durationsMs</code>.</li>\n        <li><code>parallelMs</code>: the longest single duration (or <code>0</code> if the array is empty).</li>\n        <li><code>savedMs</code>: <code>sequentialMs - parallelMs</code>.</li>\n        <li>Return <code>{ sequentialMs, parallelMs, savedMs }</code>.</li>\n      </ul>",
+      "functionName": "compareAsyncTiming",
+      "starterCode": "/**\n * Computes sequential vs. parallel total execution time in milliseconds.\n * @param {number[]} durationsMs\n * @returns {{ sequentialMs: number, parallelMs: number, savedMs: number }}\n */\nfunction compareAsyncTiming(durationsMs) {\n  // Implement here\n}",
+      "referenceSolution": "function compareAsyncTiming(durationsMs) {\n  // Sequential awaits run one after another, so times add up\n  const sequentialMs = durationsMs.reduce((sum, ms) => sum + ms, 0);\n  // Parallel Promise.all waits only for the slowest task\n  const parallelMs = durationsMs.length > 0 ? Math.max(...durationsMs) : 0;\n\n  return {\n    sequentialMs,\n    parallelMs,\n    savedMs: sequentialMs - parallelMs\n  };\n}",
       "hints": [
-        "In sequential mode, keep a running cursor starting at 0; each task advances cursor by durationMs.",
-        "In parallel mode, every task has startMs = 0, totalTimeMs is the maximum durationMs, and completionOrder sorts by endMs ascending (preserving original index on ties)."
+        "Sum durations with `.reduce((sum, ms) => sum + ms, 0)`.",
+        "Use `Math.max(...durationsMs)` when the array is non-empty, or `0` when empty."
       ],
       "tests": [
         {
-          "description": "Computes sequential sum timing and timeline",
+          "description": "Compares sequential sum against parallel max duration",
           "input": [
             [
-              {
-                "id": "auth",
-                "durationMs": 120
-              },
-              {
-                "id": "orders",
-                "durationMs": 250
-              },
-              {
-                "id": "quotes",
-                "durationMs": 80
-              }
-            ],
-            "sequential"
+              100,
+              250,
+              150
+            ]
           ],
           "expected": {
-            "totalTimeMs": 450,
-            "timeline": [
-              {
-                "id": "auth",
-                "startMs": 0,
-                "endMs": 120
-              },
-              {
-                "id": "orders",
-                "startMs": 120,
-                "endMs": 370
-              },
-              {
-                "id": "quotes",
-                "startMs": 370,
-                "endMs": 450
-              }
-            ],
-            "completionOrder": [
-              "auth",
-              "orders",
-              "quotes"
-            ]
+            "sequentialMs": 500,
+            "parallelMs": 250,
+            "savedMs": 250
           }
         },
         {
-          "description": "Computes parallel max timing and shortest-first completion order",
+          "description": "Single task saves 0 ms",
           "input": [
             [
-              {
-                "id": "auth",
-                "durationMs": 120
-              },
-              {
-                "id": "orders",
-                "durationMs": 250
-              },
-              {
-                "id": "quotes",
-                "durationMs": 80
-              }
-            ],
-            "parallel"
+              120
+            ]
           ],
           "expected": {
-            "totalTimeMs": 250,
-            "timeline": [
-              {
-                "id": "auth",
-                "startMs": 0,
-                "endMs": 120
-              },
-              {
-                "id": "orders",
-                "startMs": 0,
-                "endMs": 250
-              },
-              {
-                "id": "quotes",
-                "startMs": 0,
-                "endMs": 80
-              }
-            ],
-            "completionOrder": [
-              "quotes",
-              "auth",
-              "orders"
-            ]
+            "sequentialMs": 120,
+            "parallelMs": 120,
+            "savedMs": 0
           }
         },
         {
-          "description": "Handles empty task list cleanly",
+          "description": "Empty task array returns all zeros",
           "input": [
-            [],
-            "parallel"
+            []
           ],
           "expected": {
-            "totalTimeMs": 0,
-            "timeline": [],
-            "completionOrder": []
+            "sequentialMs": 0,
+            "parallelMs": 0,
+            "savedMs": 0
           }
         }
       ]
@@ -1833,123 +1314,87 @@
         "trapToAvoid": "Confusing `Promise.race` (first settled, even if rejected) with `Promise.any` (first fulfilled).",
         "modelAnswer": "`Promise.all` fails fast on first rejection (use for interdependent mandatory loads). `Promise.allSettled` waits for all and never rejects (use for independent widgets or batch jobs). `Promise.race` settles with the very first promise to resolve OR reject (great for timeout wrappers). `Promise.any` resolves with the first fulfillment and only rejects with AggregateError if ALL reject (great for redundant CDN/mirror fallback)."
       },
-      "problemStatement": "<p>Implement <code>aggregateExchangeFeeds(feedResults)</code> to compare how <code>Promise.all</code> vs. <code>Promise.allSettled</code> behave on the same batch of exchange responses.</p>\n      <p>Each item in <code>feedResults</code> has <code>{ exchange: string, ok: boolean, price?: number, error?: string }</code>:</p>\n      <ul>\n        <li><code>allMode</code> (simulating <code>Promise.all</code>):\n          <ul>\n            <li>If all items have <code>ok === true</code>: <code>{ status: 'fulfilled', prices: number[], firstError: null }</code></li>\n            <li>Otherwise: <code>{ status: 'rejected', prices: null, firstError: string }</code> (error of the first failed item).</li>\n          </ul>\n        </li>\n        <li><code>allSettledMode</code> (simulating <code>Promise.allSettled</code>):\n          <ul>\n            <li>Always resolves with <code>{ fulfilledCount, rejectedCount, quotes: [{ exchange, price }], errors: [{ exchange, error }] }</code>.</li>\n          </ul>\n        </li>\n      </ul>\n      <p>Return <code>{ allMode, allSettledMode }</code>.</p>",
-      "functionName": "aggregateExchangeFeeds",
-      "starterCode": "/**\n * Compares Promise.all (fail-fast) vs Promise.allSettled (resilient) outcomes.\n * @param {Array<{exchange: string, ok: boolean, price?: number, error?: string}>} feedResults\n * @returns {{ allMode: Object, allSettledMode: Object }}\n */\nfunction aggregateExchangeFeeds(feedResults) {\n  // Implement here\n}",
-      "referenceSolution": "function aggregateExchangeFeeds(feedResults) {\n  let firstError = null;\n  const allPrices = [];\n  const quotes = [];\n  const errors = [];\n\n  for (let i = 0; i < feedResults.length; i++) {\n    const item = feedResults[i];\n    if (item.ok) {\n      allPrices.push(item.price);\n      quotes.push({ exchange: item.exchange, price: item.price });\n    } else {\n      if (firstError === null) {\n        firstError = item.error || 'UNKNOWN_ERROR';\n      }\n      errors.push({ exchange: item.exchange, error: item.error || 'UNKNOWN_ERROR' });\n    }\n  }\n\n  const allMode = firstError === null\n    ? { status: 'fulfilled', prices: allPrices, firstError: null }\n    : { status: 'rejected', prices: null, firstError };\n\n  const allSettledMode = {\n    fulfilledCount: quotes.length,\n    rejectedCount: errors.length,\n    quotes,\n    errors\n  };\n\n  return { allMode, allSettledMode };\n}",
+      "problemStatement": "<p>Write <code>collectHealthyQuotes(feedResults)</code> to model <code>Promise.allSettled</code> batch resilience.</p>\n      <p>Each entry in <code>feedResults</code> is <code>{ exchange, ok, price }</code>.</p>\n      <ul>\n        <li>Return <code>{ healthyPrices, failedExchanges }</code> where:\n          <ul>\n            <li><code>healthyPrices</code> contains <code>{ exchange, price }</code> for every entry with <code>ok === true</code>.</li>\n            <li><code>failedExchanges</code> contains the <code>exchange</code> string for every entry with <code>ok === false</code>.</li>\n          </ul>\n        </li>\n      </ul>",
+      "functionName": "collectHealthyQuotes",
+      "starterCode": "/**\n * Keeps healthy exchange prices and lists failed exchanges without crashing the whole batch.\n * @param {Array<{exchange: string, ok: boolean, price?: number}>} feedResults\n * @returns {{ healthyPrices: Array<{exchange: string, price: number}>, failedExchanges: string[] }}\n */\nfunction collectHealthyQuotes(feedResults) {\n  // Implement here\n}",
+      "referenceSolution": "function collectHealthyQuotes(feedResults) {\n  const healthyPrices = [];\n  const failedExchanges = [];\n\n  // Process every exchange result independently so one failure never drops the rest\n  for (const feed of feedResults) {\n    if (feed.ok) {\n      healthyPrices.push({ exchange: feed.exchange, price: feed.price });\n    } else {\n      failedExchanges.push(feed.exchange);\n    }\n  }\n\n  return { healthyPrices, failedExchanges };\n}",
       "hints": [
-        "Capture firstError only the first time you see an item with ok === false.",
-        "Even when allMode becomes rejected, continue collecting quotes and errors for allSettledMode."
+        "Loop through `feedResults` and check `if (feed.ok)`.",
+        "Push `{ exchange: feed.exchange, price: feed.price }` to `healthyPrices`, or `feed.exchange` to `failedExchanges`."
       ],
       "tests": [
         {
-          "description": "Shows allMode failing fast while allSettledMode preserves healthy exchanges",
+          "description": "Preserves healthy quotes even when one exchange fails",
           "input": [
             [
               {
                 "exchange": "NYSE",
                 "ok": true,
-                "price": 185.4
+                "price": 185
               },
               {
                 "exchange": "LSE",
-                "ok": false,
-                "error": "TIMEOUT_504"
+                "ok": false
               },
               {
                 "exchange": "NASDAQ",
                 "ok": true,
-                "price": 185.5
+                "price": 186
               }
             ]
           ],
           "expected": {
-            "allMode": {
-              "status": "rejected",
-              "prices": null,
-              "firstError": "TIMEOUT_504"
-            },
-            "allSettledMode": {
-              "fulfilledCount": 2,
-              "rejectedCount": 1,
-              "quotes": [
-                {
-                  "exchange": "NYSE",
-                  "price": 185.4
-                },
-                {
-                  "exchange": "NASDAQ",
-                  "price": 185.5
-                }
-              ],
-              "errors": [
-                {
-                  "exchange": "LSE",
-                  "error": "TIMEOUT_504"
-                }
-              ]
-            }
+            "healthyPrices": [
+              {
+                "exchange": "NYSE",
+                "price": 185
+              },
+              {
+                "exchange": "NASDAQ",
+                "price": 186
+              }
+            ],
+            "failedExchanges": [
+              "LSE"
+            ]
           }
         },
         {
-          "description": "Both modes succeed when every exchange feed is healthy",
+          "description": "Handles all healthy feeds",
           "input": [
             [
               {
                 "exchange": "NYSE",
                 "ok": true,
                 "price": 100
-              },
-              {
-                "exchange": "NASDAQ",
-                "ok": true,
-                "price": 101
               }
             ]
           ],
           "expected": {
-            "allMode": {
-              "status": "fulfilled",
-              "prices": [
-                100,
-                101
-              ],
-              "firstError": null
-            },
-            "allSettledMode": {
-              "fulfilledCount": 2,
-              "rejectedCount": 0,
-              "quotes": [
-                {
-                  "exchange": "NYSE",
-                  "price": 100
-                },
-                {
-                  "exchange": "NASDAQ",
-                  "price": 101
-                }
-              ],
-              "errors": []
-            }
+            "healthyPrices": [
+              {
+                "exchange": "NYSE",
+                "price": 100
+              }
+            ],
+            "failedExchanges": []
           }
         },
         {
-          "description": "Handles empty feed list cleanly",
+          "description": "Handles all failed feeds",
           "input": [
-            []
+            [
+              {
+                "exchange": "LSE",
+                "ok": false
+              }
+            ]
           ],
           "expected": {
-            "allMode": {
-              "status": "fulfilled",
-              "prices": [],
-              "firstError": null
-            },
-            "allSettledMode": {
-              "fulfilledCount": 0,
-              "rejectedCount": 0,
-              "quotes": [],
-              "errors": []
-            }
+            "healthyPrices": [],
+            "failedExchanges": [
+              "LSE"
+            ]
           }
         }
       ]
@@ -2000,25 +1445,22 @@
         "trapToAvoid": "Saying TypeScript automatically validates JSON responses at runtime.",
         "modelAnswer": "Yes! TypeScript performs static compile-time checking only and erases all interfaces and type annotations when emitting JavaScript. If an external API returns `null` or a string instead of a number, TypeScript cannot stop it unless you validate the payload at runtime (via type guards or schema libraries like Zod)."
       },
-      "problemStatement": "<p>Implement <code>validateOrderContract(payload)</code> to act as a TypeScript-inspired runtime contract validator for an order shape:</p>\n      <p>Expected shape: <code>{ symbol: string, side: 'BUY' | 'SELL', qty: number, price: number, isGtc: boolean }</code></p>\n      <p>Check the following rules in exact order and push error messages for every violation:</p>\n      <ol>\n        <li>If <code>!payload || typeof payload !== 'object' || Array.isArray(payload)</code>, return <code>{ valid: false, errors: ['payload: expected object'] }</code>.</li>\n        <li><code>symbol</code>: must be a non-empty trimmed string -> else push <code>'symbol: expected non-empty string'</code>.</li>\n        <li><code>side</code>: must be <code>'BUY'</code> or <code>'SELL'</code> -> else push <code>'side: expected BUY | SELL'</code>.</li>\n        <li><code>qty</code>: must be a finite number <code>&gt; 0</code> -> else push <code>'qty: expected positive number'</code>.</li>\n        <li><code>price</code>: must be a finite number <code>&gt; 0</code> -> else push <code>'price: expected positive number'</code>.</li>\n        <li><code>isGtc</code>: must be a <code>boolean</code> -> else push <code>'isGtc: expected boolean'</code>.</li>\n      </ol>\n      <p>Return <code>{ valid: errors.length === 0, errors }</code>.</p>",
-      "functionName": "validateOrderContract",
-      "starterCode": "/**\n * Validates an untrusted JSON payload against the TradeOrder TypeScript contract.\n * @param {any} payload\n * @returns {{ valid: boolean, errors: string[] }}\n */\nfunction validateOrderContract(payload) {\n  // Implement here\n}",
-      "referenceSolution": "function validateOrderContract(payload) {\n  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {\n    return { valid: false, errors: ['payload: expected object'] };\n  }\n  const errors = [];\n  if (typeof payload.symbol !== 'string' || payload.symbol.trim().length === 0) {\n    errors.push('symbol: expected non-empty string');\n  }\n  if (payload.side !== 'BUY' && payload.side !== 'SELL') {\n    errors.push('side: expected BUY | SELL');\n  }\n  if (typeof payload.qty !== 'number' || !Number.isFinite(payload.qty) || payload.qty <= 0) {\n    errors.push('qty: expected positive number');\n  }\n  if (typeof payload.price !== 'number' || !Number.isFinite(payload.price) || payload.price <= 0) {\n    errors.push('price: expected positive number');\n  }\n  if (typeof payload.isGtc !== 'boolean') {\n    errors.push('isGtc: expected boolean');\n  }\n  return { valid: errors.length === 0, errors };\n}",
+      "problemStatement": "<p>Write <code>validateUserContract(user)</code> to enforce a TypeScript-style runtime contract: <code>{ name: string, age: number, isActive: boolean }</code>.</p>\n      <ul>\n        <li>Check <code>typeof user.name === 'string' &amp;&amp; user.name.trim().length &gt; 0</code> (else push <code>'name'</code> to <code>errors</code>).</li>\n        <li>Check <code>typeof user.age === 'number' &amp;&amp; Number.isFinite(user.age) &amp;&amp; user.age &gt; 0</code> (else push <code>'age'</code>).</li>\n        <li>Check <code>typeof user.isActive === 'boolean'</code> (else push <code>'isActive'</code>).</li>\n        <li>Return <code>{ valid: errors.length === 0, errors }</code>.</li>\n      </ul>",
+      "functionName": "validateUserContract",
+      "starterCode": "/**\n * Validates that a user object matches the { name, age, isActive } structural contract.\n * @param {Object} user\n * @returns {{ valid: boolean, errors: string[] }}\n */\nfunction validateUserContract(user) {\n  // Implement here\n}",
+      "referenceSolution": "function validateUserContract(user) {\n  const errors = [];\n  const data = user || {};\n\n  // Validate required string field\n  if (typeof data.name !== 'string' || data.name.trim().length === 0) {\n    errors.push('name');\n  }\n  // Validate positive finite number field\n  if (typeof data.age !== 'number' || !Number.isFinite(data.age) || data.age <= 0) {\n    errors.push('age');\n  }\n  // Validate boolean flag field\n  if (typeof data.isActive !== 'boolean') {\n    errors.push('isActive');\n  }\n\n  return { valid: errors.length === 0, errors };\n}",
       "hints": [
-        "Check typeof value === \"number\" && Number.isFinite(value) && value > 0 so string numbers like \"10\" and NaN are rejected.",
-        "Validate each field independently without returning early so callers receive all field errors at once."
+        "Check each field type with `typeof` and push the field name into `errors` if invalid.",
+        "Return `{ valid: errors.length === 0, errors }`."
       ],
       "tests": [
         {
-          "description": "Accepts a valid structurally matching TradeOrder object",
+          "description": "Accepts a valid user contract",
           "input": [
             {
-              "symbol": "AAPL",
-              "side": "BUY",
-              "qty": 10,
-              "price": 185.5,
-              "isGtc": true,
-              "extraMeta": "ignored"
+              "name": "Asha",
+              "age": 28,
+              "isActive": true
             }
           ],
           "expected": {
@@ -2027,36 +1469,33 @@
           }
         },
         {
-          "description": "Collects all field-level type and union violations",
+          "description": "Reports invalid age and isActive fields",
           "input": [
             {
-              "symbol": "  ",
-              "side": "HOLD",
-              "qty": "10",
-              "price": -5,
-              "isGtc": "yes"
+              "name": "Liam",
+              "age": -5,
+              "isActive": "yes"
             }
           ],
           "expected": {
             "valid": false,
             "errors": [
-              "symbol: expected non-empty string",
-              "side: expected BUY | SELL",
-              "qty: expected positive number",
-              "price: expected positive number",
-              "isGtc: expected boolean"
+              "age",
+              "isActive"
             ]
           }
         },
         {
-          "description": "Rejects null or array top-level payload immediately",
+          "description": "Reports all three fields when empty object is passed",
           "input": [
-            null
+            {}
           ],
           "expected": {
             "valid": false,
             "errors": [
-              "payload: expected object"
+              "name",
+              "age",
+              "isActive"
             ]
           }
         }
@@ -2108,97 +1547,45 @@
         "trapToAvoid": "Saying `never` is the same as `void` or `any`.",
         "modelAnswer": "In the `default:` branch of a `switch (event.type)`, if every union variant was handled, TypeScript narrows `event` to `never`. Assigning `const check: never = event;` succeeds. If a teammate later adds `{ type: \"EXPIRED\" }` to the union and forgets to update the switch, TypeScript flags a compile error because `\"EXPIRED\"` cannot be assigned to `never`."
       },
-      "problemStatement": "<p>Implement <code>reduceOrderStateEvents(events)</code> to process a sequence of discriminated union order events into final order state.</p>\n      <p>Start with <code>state = { status: 'IDLE', orderId: null, totalQty: 0, filledQty: 0, remainingQty: 0, lastReason: null }</code> and process each event:</p>\n      <ul>\n        <li><code>{ type: 'SUBMITTED', orderId, qty }</code>: sets <code>status: 'OPEN'</code>, <code>orderId</code>, <code>totalQty: qty</code>, <code>filledQty: 0</code>, <code>remainingQty: qty</code>.</li>\n        <li><code>{ type: 'PARTIAL_FILL', filledQty }</code>: increments <code>filledQty</code> (clamped so <code>filledQty</code> never exceeds <code>totalQty</code>), updates <code>remainingQty = totalQty - filledQty</code>, and sets <code>status</code> to <code>'FILLED'</code> if <code>remainingQty === 0</code> else <code>'PARTIAL'</code>.</li>\n        <li><code>{ type: 'CANCELLED', reason }</code>: sets <code>status: 'CANCELLED'</code> and <code>lastReason: reason</code>.</li>\n        <li>Any unknown <code>type</code>: sets <code>status: 'ERROR'</code> and <code>lastReason: 'UNHANDLED_EVENT:' + event.type</code> and stops processing further events.</li>\n      </ul>\n      <p>Return the final state object.</p>",
-      "functionName": "reduceOrderStateEvents",
-      "starterCode": "/**\n * Reduces a stream of discriminated union order events into final state.\n * @param {Array<Object>} events\n * @returns {{ status: string, orderId: string|null, totalQty: number, filledQty: number, remainingQty: number, lastReason: string|null }}\n */\nfunction reduceOrderStateEvents(events) {\n  // Implement here\n}",
-      "referenceSolution": "function reduceOrderStateEvents(events) {\n  let state = {\n    status: 'IDLE',\n    orderId: null,\n    totalQty: 0,\n    filledQty: 0,\n    remainingQty: 0,\n    lastReason: null\n  };\n\n  for (let i = 0; i < events.length; i++) {\n    const ev = events[i];\n    switch (ev.type) {\n      case 'SUBMITTED':\n        state = {\n          ...state,\n          status: 'OPEN',\n          orderId: ev.orderId,\n          totalQty: ev.qty,\n          filledQty: 0,\n          remainingQty: ev.qty,\n          lastReason: null\n        };\n        break;\n      case 'PARTIAL_FILL': {\n        const nextFilled = Math.min(state.totalQty, state.filledQty + ev.filledQty);\n        const nextRemaining = state.totalQty - nextFilled;\n        state = {\n          ...state,\n          filledQty: nextFilled,\n          remainingQty: nextRemaining,\n          status: nextRemaining === 0 ? 'FILLED' : 'PARTIAL'\n        };\n        break;\n      }\n      case 'CANCELLED':\n        state = {\n          ...state,\n          status: 'CANCELLED',\n          lastReason: ev.reason\n        };\n        break;\n      default:\n        return {\n          ...state,\n          status: 'ERROR',\n          lastReason: 'UNHANDLED_EVENT:' + ev.type\n        };\n    }\n  }\n\n  return state;\n}",
+      "problemStatement": "<p>Write <code>getOrderStatusLabel(event)</code> using a <code>switch</code> statement on a discriminated union <code>event.type</code>.</p>\n      <ul>\n        <li><code>'CREATED'</code> -&gt; <code>\"Pending: &lt;qty&gt; &lt;symbol&gt;\"</code></li>\n        <li><code>'FILLED'</code> -&gt; <code>\"Completed: &lt;qty&gt; &lt;symbol&gt;\"</code></li>\n        <li><code>'CANCELLED'</code> -&gt; <code>\"Cancelled: &lt;symbol&gt;\"</code></li>\n        <li>Any other <code>type</code> -&gt; <code>\"Unknown event\"</code></li>\n      </ul>",
+      "functionName": "getOrderStatusLabel",
+      "starterCode": "/**\n * Formats an order event label by switching on its discriminated type field.\n * @param {{type: string, symbol?: string, qty?: number}} event\n * @returns {string}\n */\nfunction getOrderStatusLabel(event) {\n  // Implement here\n}",
+      "referenceSolution": "function getOrderStatusLabel(event) {\n  // Branch cleanly on the discriminated 'type' property\n  switch (event.type) {\n    case 'CREATED':\n      return `Pending: ${event.qty} ${event.symbol}`;\n    case 'FILLED':\n      return `Completed: ${event.qty} ${event.symbol}`;\n    case 'CANCELLED':\n      return `Cancelled: ${event.symbol}`;\n    default:\n      // Fallback for any unexpected event type\n      return 'Unknown event';\n  }\n}",
       "hints": [
-        "Use a switch (ev.type) statement returning a new immutable state snapshot on each case.",
-        "In PARTIAL_FILL, clamp nextFilled using Math.min(state.totalQty, state.filledQty + ev.filledQty)."
+        "Use `switch (event.type)` with `case 'CREATED'`, `case 'FILLED'`, `case 'CANCELLED'`, and `default`.",
+        "Use template literals like `` `Pending: ${event.qty} ${event.symbol}` ``."
       ],
       "tests": [
         {
-          "description": "Transitions SUBMITTED -> PARTIAL -> FILLED across fill events",
+          "description": "Formats CREATED event",
           "input": [
-            [
-              {
-                "type": "SUBMITTED",
-                "orderId": "ORD-1",
-                "qty": 100
-              },
-              {
-                "type": "PARTIAL_FILL",
-                "filledQty": 40
-              },
-              {
-                "type": "PARTIAL_FILL",
-                "filledQty": 60
-              }
-            ]
+            {
+              "type": "CREATED",
+              "symbol": "AAPL",
+              "qty": 10
+            }
           ],
-          "expected": {
-            "status": "FILLED",
-            "orderId": "ORD-1",
-            "totalQty": 100,
-            "filledQty": 100,
-            "remainingQty": 0,
-            "lastReason": null
-          }
+          "expected": "Pending: 10 AAPL"
         },
         {
-          "description": "Handles partial fill followed by cancellation with reason",
+          "description": "Formats CANCELLED event",
           "input": [
-            [
-              {
-                "type": "SUBMITTED",
-                "orderId": "ORD-2",
-                "qty": 50
-              },
-              {
-                "type": "PARTIAL_FILL",
-                "filledQty": 15
-              },
-              {
-                "type": "CANCELLED",
-                "reason": "USER_REQUEST"
-              }
-            ]
+            {
+              "type": "CANCELLED",
+              "symbol": "TSLA"
+            }
           ],
-          "expected": {
-            "status": "CANCELLED",
-            "orderId": "ORD-2",
-            "totalQty": 50,
-            "filledQty": 15,
-            "remainingQty": 35,
-            "lastReason": "USER_REQUEST"
-          }
+          "expected": "Cancelled: TSLA"
         },
         {
-          "description": "Flags unhandled discriminated union tag cleanly and halts",
+          "description": "Handles unknown event type via default branch",
           "input": [
-            [
-              {
-                "type": "SUBMITTED",
-                "orderId": "ORD-3",
-                "qty": 10
-              },
-              {
-                "type": "EXPIRED"
-              },
-              {
-                "type": "PARTIAL_FILL",
-                "filledQty": 10
-              }
-            ]
+            {
+              "type": "EXPIRED",
+              "symbol": "MSFT"
+            }
           ],
-          "expected": {
-            "status": "ERROR",
-            "orderId": "ORD-3",
-            "totalQty": 10,
-            "filledQty": 0,
-            "remainingQty": 10,
-            "lastReason": "UNHANDLED_EVENT:EXPIRED"
-          }
+          "expected": "Unknown event"
         }
       ]
     },
@@ -2248,108 +1635,72 @@
         "trapToAvoid": "Saying `<T>` and `any` behave identically.",
         "modelAnswer": "Using `any` throws away all type information—the caller gets `any` back with zero autocomplete or compile-time safety. A generic `<T>` captures the caller’s concrete type at the call site and preserves it through to the return type, catching mismatches while remaining reusable."
       },
-      "problemStatement": "<p>Implement <code>buildTypedEnvelope(items, page, pageSize, label)</code> simulating a generic <code>PaginatedEnvelope&lt;T&gt;</code> factory.</p>\n      <ul>\n        <li>Clamp <code>page</code> to at least <code>1</code> and <code>pageSize</code> to at least <code>1</code>.</li>\n        <li><code>totalItems = items.length</code>.</li>\n        <li><code>totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / safePageSize)</code>.</li>\n        <li><code>hasNext = safePage &lt; totalPages</code> and <code>hasPrev = safePage &gt; 1 && totalPages &gt; 0</code>.</li>\n        <li>Slice <code>data</code> for the requested page (1-indexed: page 1 starts at index <code>0</code>).</li>\n      </ul>\n      <p>Return <code>{ ok: true, meta: { label, page: safePage, pageSize: safePageSize, totalItems, totalPages, hasNext, hasPrev }, data }</code>.</p>",
-      "functionName": "buildTypedEnvelope",
-      "starterCode": "/**\n * Generic-style paginated API envelope builder for any array of items T[].\n * @template T\n * @param {T[]} items\n * @param {number} page\n * @param {number} pageSize\n * @param {string} label\n * @returns {{ ok: boolean, meta: Object, data: T[] }}\n */\nfunction buildTypedEnvelope(items, page, pageSize, label) {\n  // Implement here\n}",
-      "referenceSolution": "function buildTypedEnvelope(items, page, pageSize, label) {\n  const safePage = Math.max(1, page);\n  const safePageSize = Math.max(1, pageSize);\n  const totalItems = items.length;\n  const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / safePageSize);\n  const start = (safePage - 1) * safePageSize;\n  const data = items.slice(start, start + safePageSize);\n\n  return {\n    ok: true,\n    meta: {\n      label,\n      page: safePage,\n      pageSize: safePageSize,\n      totalItems,\n      totalPages,\n      hasNext: safePage < totalPages,\n      hasPrev: safePage > 1 && totalPages > 0\n    },\n    data\n  };\n}",
+      "problemStatement": "<p>Write <code>createPageResponse(items, page, pageSize)</code> to wrap any array into a reusable paginated response envelope.</p>\n      <ul>\n        <li>Compute <code>start = (page - 1) * pageSize</code> and slice <code>items.slice(start, start + pageSize)</code>.</li>\n        <li>Compute <code>hasMore = start + pageSize &lt; items.length</code>.</li>\n        <li>Return <code>{ items: pageItems, page, totalItems: items.length, hasMore }</code>.</li>\n      </ul>",
+      "functionName": "createPageResponse",
+      "starterCode": "/**\n * Wraps a slice of any item array into a standard paginated response object.\n * @param {Array<any>} items\n * @param {number} page\n * @param {number} pageSize\n * @returns {{ items: Array<any>, page: number, totalItems: number, hasMore: boolean }}\n */\nfunction createPageResponse(items, page, pageSize) {\n  // Implement here\n}",
+      "referenceSolution": "function createPageResponse(items, page, pageSize) {\n  // Convert 1-based page number into a 0-based array start index\n  const start = (page - 1) * pageSize;\n  // Extract only the items for the requested page\n  const pageItems = items.slice(start, start + pageSize);\n  // Check whether more items remain after this page\n  const hasMore = start + pageSize < items.length;\n\n  return {\n    items: pageItems,\n    page,\n    totalItems: items.length,\n    hasMore\n  };\n}",
       "hints": [
-        "Calculate start index as (safePage - 1) * safePageSize and use items.slice(start, start + safePageSize).",
-        "Watch out for totalItems === 0: totalPages should be 0, hasNext false, and hasPrev false even if page > 1."
+        "Calculate `const start = (page - 1) * pageSize;` and use `items.slice(start, start + pageSize)`.",
+        "`hasMore` is `true` when `start + pageSize < items.length`."
       ],
       "tests": [
         {
-          "description": "Paginates middle page of object items with accurate metadata",
+          "description": "Returns page 1 with hasMore true",
           "input": [
             [
-              {
-                "id": 1
-              },
-              {
-                "id": 2
-              },
-              {
-                "id": 3
-              },
-              {
-                "id": 4
-              },
-              {
-                "id": 5
-              }
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
             ],
-            2,
-            2,
-            "orders"
+            1,
+            2
           ],
           "expected": {
-            "ok": true,
-            "meta": {
-              "label": "orders",
-              "page": 2,
-              "pageSize": 2,
-              "totalItems": 5,
-              "totalPages": 3,
-              "hasNext": true,
-              "hasPrev": true
-            },
-            "data": [
-              {
-                "id": 3
-              },
-              {
-                "id": 4
-              }
-            ]
+            "items": [
+              "a",
+              "b"
+            ],
+            "page": 1,
+            "totalItems": 5,
+            "hasMore": true
           }
         },
         {
-          "description": "Handles last partial page cleanly",
+          "description": "Returns final partial page with hasMore false",
           "input": [
             [
-              "A",
-              "B",
-              "C"
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
             ],
-            2,
-            2,
-            "tickers"
+            3,
+            2
           ],
           "expected": {
-            "ok": true,
-            "meta": {
-              "label": "tickers",
-              "page": 2,
-              "pageSize": 2,
-              "totalItems": 3,
-              "totalPages": 2,
-              "hasNext": false,
-              "hasPrev": true
-            },
-            "data": [
-              "C"
-            ]
+            "items": [
+              "e"
+            ],
+            "page": 3,
+            "totalItems": 5,
+            "hasMore": false
           }
         },
         {
-          "description": "Handles empty list and out-of-range page safely",
+          "description": "Handles empty items array",
           "input": [
             [],
-            3,
-            5,
-            "alerts"
+            1,
+            5
           ],
           "expected": {
-            "ok": true,
-            "meta": {
-              "label": "alerts",
-              "page": 3,
-              "pageSize": 5,
-              "totalItems": 0,
-              "totalPages": 0,
-              "hasNext": false,
-              "hasPrev": false
-            },
-            "data": []
+            "items": [],
+            "page": 1,
+            "totalItems": 0,
+            "hasMore": false
           }
         }
       ]
@@ -2400,86 +1751,69 @@
         "trapToAvoid": "Saying plain objects cannot store dynamic keys or that Maps are JSON-serializable directly.",
         "modelAnswer": "Prefer `Map` when keys are dynamic/untrusted user strings (avoiding prototype key collisions like `toString` or `__proto__`), when keys are objects/numbers rather than strings, when you need fast `.size`, or when adding/deleting keys frequently. Prefer plain objects (`Record<string, T>`) when you need direct `JSON.stringify` serialization or fixed static schemas."
       },
-      "problemStatement": "<p>Implement <code>indexOrdersBySymbol(orders)</code> using a <code>Map</code> internally to group orders by symbol safely, then emit a clean JSON-friendly summary.</p>\n      <p>Given <code>orders = [{ id, symbol, qty }]</code>:</p>\n      <ul>\n        <li>Use a <code>Map</code> to group order IDs per <code>symbol</code> (preserving input order) and sum total shares per symbol.</li>\n        <li>Return <code>{ totalSymbols, countsBySymbol, orderIdsBySymbol }</code>:\n          <ul>\n            <li><code>totalSymbols</code>: number of distinct symbols (<code>map.size</code>).</li>\n            <li><code>countsBySymbol</code>: plain object mapping <code>symbol -&gt; count of orders</code>.</li>\n            <li><code>orderIdsBySymbol</code>: plain object mapping <code>symbol -&gt; string[]</code> of order IDs.</li>\n          </ul>\n        </li>\n      </ul>",
-      "functionName": "indexOrdersBySymbol",
-      "starterCode": "/**\n * Indexes orders by symbol using Map to avoid O(N^2) scans and prototype collisions.\n * @param {Array<{id: string, symbol: string, qty: number}>} orders\n * @returns {{ totalSymbols: number, countsBySymbol: Object<string, number>, orderIdsBySymbol: Object<string, string[]> }}\n */\nfunction indexOrdersBySymbol(orders) {\n  // Implement here\n}",
-      "referenceSolution": "function indexOrdersBySymbol(orders) {\n  const grouped = new Map();\n  for (let i = 0; i < orders.length; i++) {\n    const order = orders[i];\n    if (!grouped.has(order.symbol)) {\n      grouped.set(order.symbol, []);\n    }\n    grouped.get(order.symbol).push(order.id);\n  }\n\n  const countsBySymbol = {};\n  const orderIdsBySymbol = {};\n  grouped.forEach(function(ids, sym) {\n    countsBySymbol[sym] = ids.length;\n    orderIdsBySymbol[sym] = ids;\n  });\n\n  return {\n    totalSymbols: grouped.size,\n    countsBySymbol,\n    orderIdsBySymbol\n  };\n}",
+      "problemStatement": "<p>Write <code>indexProductsById(products)</code> to build an O(1) lookup dictionary (<code>Record&lt;string, Product&gt;</code>).</p>\n      <ul>\n        <li>Given an array of product objects <code>{ id, name, price }</code>, return a plain object mapping each <code>product.id</code> to that product object.</li>\n      </ul>",
+      "functionName": "indexProductsById",
+      "starterCode": "/**\n * Indexes an array of products into a dictionary keyed by product.id for O(1) lookup.\n * @param {Array<{id: string, name: string, price: number}>} products\n * @returns {Object<string, {id: string, name: string, price: number}>}\n */\nfunction indexProductsById(products) {\n  // Implement here\n}",
+      "referenceSolution": "function indexProductsById(products) {\n  // Start with an empty lookup object\n  const lookup = {};\n\n  // Store each product under its unique id key for instant O(1) access\n  for (const product of products) {\n    lookup[product.id] = product;\n  }\n\n  return lookup;\n}",
       "hints": [
-        "Use new Map() with grouped.has(sym), grouped.set(sym, []), and grouped.get(sym).push(order.id).",
-        "Read totalSymbols directly from grouped.size and convert Map entries into plain objects for return."
+        "Create `const lookup = {};` and loop through `products`.",
+        "Assign `lookup[product.id] = product;` for each item."
       ],
       "tests": [
         {
-          "description": "Groups multiple orders across symbols while preserving order",
+          "description": "Indexes products by their id key",
           "input": [
             [
               {
-                "id": "O1",
-                "symbol": "AAPL",
-                "qty": 10
+                "id": "P1",
+                "name": "Mouse",
+                "price": 25
               },
               {
-                "id": "O2",
-                "symbol": "MSFT",
-                "qty": 5
-              },
-              {
-                "id": "O3",
-                "symbol": "AAPL",
-                "qty": 2
+                "id": "P2",
+                "name": "Keyboard",
+                "price": 75
               }
             ]
           ],
           "expected": {
-            "totalSymbols": 2,
-            "countsBySymbol": {
-              "AAPL": 2,
-              "MSFT": 1
+            "P1": {
+              "id": "P1",
+              "name": "Mouse",
+              "price": 25
             },
-            "orderIdsBySymbol": {
-              "AAPL": [
-                "O1",
-                "O3"
-              ],
-              "MSFT": [
-                "O2"
-              ]
+            "P2": {
+              "id": "P2",
+              "name": "Keyboard",
+              "price": 75
             }
           }
         },
         {
-          "description": "Safely indexes prototype-named keys via Map without crashing",
+          "description": "Handles single product",
           "input": [
             [
               {
-                "id": "O9",
-                "symbol": "constructor",
-                "qty": 1
+                "id": "P9",
+                "name": "Monitor",
+                "price": 300
               }
             ]
           ],
           "expected": {
-            "totalSymbols": 1,
-            "countsBySymbol": {
-              "constructor": 1
-            },
-            "orderIdsBySymbol": {
-              "constructor": [
-                "O9"
-              ]
+            "P9": {
+              "id": "P9",
+              "name": "Monitor",
+              "price": 300
             }
           }
         },
         {
-          "description": "Handles empty orders array",
+          "description": "Returns empty object for empty array",
           "input": [
             []
           ],
-          "expected": {
-            "totalSymbols": 0,
-            "countsBySymbol": {},
-            "orderIdsBySymbol": {}
-          }
+          "expected": {}
         }
       ]
     },
@@ -2529,108 +1863,74 @@
         "trapToAvoid": "Saying `.push()` is asynchronous.",
         "modelAnswer": "React checks state updates with `Object.is(prev, next)`. Because `.push()` mutates the existing array in place and returns the same array reference, `Object.is(items, items)` is `true`, so React assumes nothing changed and bails out without re-rendering. Always pass a new array `[...items, newItem]`."
       },
-      "problemStatement": "<p>Implement <code>applyImmutablePortfolioUpdate(state, actions)</code> to apply a sequence of actions without ever mutating <code>state</code> or any nested object/array inside it.</p>\n      <p><code>state</code> has <code>{ cash: number, positions: Array&lt;{ symbol: string, shares: number }&gt; }</code>. Supported actions:</p>\n      <ul>\n        <li><code>{ type: 'ADD_CASH', amount: number }</code>: adds <code>amount</code> to <code>cash</code>.</li>\n        <li><code>{ type: 'UPSERT_POSITION', symbol: string, sharesDelta: number }</code>: if <code>symbol</code> exists, adds <code>sharesDelta</code> (remove position if resulting <code>shares &lt;= 0</code>); if not and <code>sharesDelta &gt; 0</code>, appends <code>{ symbol, shares: sharesDelta }</code>.</li>\n        <li><code>{ type: 'REMOVE_POSITION', symbol: string }</code>: removes the matching symbol from <code>positions</code>.</li>\n      </ul>\n      <p>Return <code>{ nextState, appliedCount }</code> (where <code>appliedCount</code> counts valid recognized actions applied).</p>",
-      "functionName": "applyImmutablePortfolioUpdate",
-      "starterCode": "/**\n * Applies portfolio actions immutably using structural sharing.\n * @param {{ cash: number, positions: Array<{symbol: string, shares: number}> }} state\n * @param {Array<Object>} actions\n * @returns {{ nextState: Object, appliedCount: number }}\n */\nfunction applyImmutablePortfolioUpdate(state, actions) {\n  // Implement here\n}",
-      "referenceSolution": "function applyImmutablePortfolioUpdate(state, actions) {\n  let nextState = {\n    cash: state.cash,\n    positions: state.positions.map(function(p) { return { ...p }; })\n  };\n  let appliedCount = 0;\n\n  for (let i = 0; i < actions.length; i++) {\n    const act = actions[i];\n    if (act.type === 'ADD_CASH') {\n      nextState = {\n        ...nextState,\n        cash: Number((nextState.cash + act.amount).toFixed(2))\n      };\n      appliedCount += 1;\n    } else if (act.type === 'UPSERT_POSITION') {\n      const exists = nextState.positions.some(function(p) { return p.symbol === act.symbol; });\n      let nextPositions;\n      if (exists) {\n        nextPositions = nextState.positions\n          .map(function(p) {\n            return p.symbol === act.symbol ? { ...p, shares: p.shares + act.sharesDelta } : p;\n          })\n          .filter(function(p) { return p.shares > 0; });\n      } else if (act.sharesDelta > 0) {\n        nextPositions = [...nextState.positions, { symbol: act.symbol, shares: act.sharesDelta }];\n      } else {\n        nextPositions = nextState.positions;\n      }\n      nextState = { ...nextState, positions: nextPositions };\n      appliedCount += 1;\n    } else if (act.type === 'REMOVE_POSITION') {\n      nextState = {\n        ...nextState,\n        positions: nextState.positions.filter(function(p) { return p.symbol !== act.symbol; })\n      };\n      appliedCount += 1;\n    }\n  }\n\n  return { nextState, appliedCount };\n}",
+      "problemStatement": "<p>Write <code>addTagImmutably(post, newTag)</code> to add a tag without mutating <code>post</code> or <code>post.tags</code>.</p>\n      <ul>\n        <li>If <code>post.tags</code> already includes <code>newTag</code>, return a shallow copy of <code>post</code> with a copied <code>tags</code> array.</li>\n        <li>Otherwise, return a new object with <code>tags: [...post.tags, newTag]</code>.</li>\n      </ul>",
+      "functionName": "addTagImmutably",
+      "starterCode": "/**\n * Returns a new post object with newTag added (if not already present) without mutating inputs.\n * @param {{id: number, title: string, tags: string[]}} post\n * @param {string} newTag\n * @returns {{id: number, title: string, tags: string[]}}\n */\nfunction addTagImmutably(post, newTag) {\n  // Implement here\n}",
+      "referenceSolution": "function addTagImmutably(post, newTag) {\n  // Check whether the tag is already in the array\n  const alreadyExists = post.tags.includes(newTag);\n  // Build a fresh tags array instead of calling post.tags.push()\n  const updatedTags = alreadyExists ? [...post.tags] : [...post.tags, newTag];\n\n  // Return a brand-new post object preserving all other fields\n  return {\n    ...post,\n    tags: updatedTags\n  };\n}",
       "hints": [
-        "Never call .push() or modify p.shares directly on input objects; always build new objects/arrays.",
-        "In UPSERT_POSITION, map to update existing shares and .filter(p => p.shares > 0) to prune closed positions."
+        "Never call `post.tags.push(newTag)` because that mutates the original array!",
+        "Use `[...post.tags, newTag]` inside `{ ...post, tags: ... }`."
       ],
       "tests": [
         {
-          "description": "Applies cash, upsert, and removal actions cleanly without mutating inputs",
+          "description": "Appends a new tag immutably",
           "input": [
             {
-              "cash": 1000,
-              "positions": [
-                {
-                  "symbol": "AAPL",
-                  "shares": 10
-                }
+              "id": 1,
+              "title": "Intro",
+              "tags": [
+                "js"
               ]
             },
-            [
-              {
-                "type": "ADD_CASH",
-                "amount": 500
-              },
-              {
-                "type": "UPSERT_POSITION",
-                "symbol": "AAPL",
-                "sharesDelta": 5
-              },
-              {
-                "type": "UPSERT_POSITION",
-                "symbol": "MSFT",
-                "sharesDelta": 3
-              },
-              {
-                "type": "REMOVE_POSITION",
-                "symbol": "MSFT"
-              }
-            ]
+            "es6"
           ],
           "expected": {
-            "nextState": {
-              "cash": 1500,
-              "positions": [
-                {
-                  "symbol": "AAPL",
-                  "shares": 15
-                }
-              ]
-            },
-            "appliedCount": 4
+            "id": 1,
+            "title": "Intro",
+            "tags": [
+              "js",
+              "es6"
+            ]
           }
         },
         {
-          "description": "Removes position automatically when sharesDelta drops shares to 0 or below",
+          "description": "Does not duplicate an existing tag",
           "input": [
             {
-              "cash": 200,
-              "positions": [
-                {
-                  "symbol": "NVDA",
-                  "shares": 4
-                }
+              "id": 2,
+              "title": "Guide",
+              "tags": [
+                "sql",
+                "db"
               ]
             },
-            [
-              {
-                "type": "UPSERT_POSITION",
-                "symbol": "NVDA",
-                "sharesDelta": -4
-              }
-            ]
+            "sql"
           ],
           "expected": {
-            "nextState": {
-              "cash": 200,
-              "positions": []
-            },
-            "appliedCount": 1
+            "id": 2,
+            "title": "Guide",
+            "tags": [
+              "sql",
+              "db"
+            ]
           }
         },
         {
-          "description": "Ignores unknown actions cleanly",
+          "description": "Works when initial tags array is empty",
           "input": [
             {
-              "cash": 50,
-              "positions": []
+              "id": 3,
+              "title": "New",
+              "tags": []
             },
-            [
-              {
-                "type": "UNKNOWN_OP"
-              }
-            ]
+            "react"
           ],
           "expected": {
-            "nextState": {
-              "cash": 50,
-              "positions": []
-            },
-            "appliedCount": 0
+            "id": 3,
+            "title": "New",
+            "tags": [
+              "react"
+            ]
           }
         }
       ]
@@ -2681,87 +1981,49 @@
         "trapToAvoid": "Saying React only calls render once per state change.",
         "modelAnswer": "In React 18 Concurrent Mode, React may start rendering, pause for urgent user input, discard the in-progress render, and restart it later—and StrictMode intentionally double-invokes render/updater functions in dev. Impure side effects (like mutating a variable or firing analytics inside render) would execute multiple times or leave corrupted state."
       },
-      "problemStatement": "<p>Implement <code>calculatePureTradeFee(trade, feeSchedule)</code> as a strictly pure function.</p>\n      <ul>\n        <li><code>trade = { side: 'BUY'|'SELL', qty: number, price: number, tier: string }</code></li>\n        <li><code>feeSchedule = { bpsByTier: Object&lt;string, number&gt;, defaultBps: number, minFeeUsd: number }</code></li>\n        <li>Determine <code>appliedBps = feeSchedule.bpsByTier[trade.tier] !== undefined ? feeSchedule.bpsByTier[trade.tier] : feeSchedule.defaultBps</code>.</li>\n        <li>Compute <code>grossAmount = Number((trade.qty * trade.price).toFixed(2))</code>.</li>\n        <li>Compute raw fee <code>(grossAmount * appliedBps) / 10000</code>, enforce floor <code>Math.max(feeSchedule.minFeeUsd, rawFee)</code>, and round to 2 decimals as <code>feeAmount</code>.</li>\n        <li>For <code>'BUY'</code>, <code>netAmount = Number((grossAmount + feeAmount).toFixed(2))</code> (total cash paid). For <code>'SELL'</code>, <code>netAmount = Number((grossAmount - feeAmount).toFixed(2))</code> (proceeds received).</li>\n      </ul>\n      <p>Return <code>{ grossAmount, feeAmount, netAmount, appliedBps }</code> without mutating either input.</p>",
-      "functionName": "calculatePureTradeFee",
-      "starterCode": "/**\n * Pure deterministic trade fee and net settlement calculator.\n * @param {{side: 'BUY'|'SELL', qty: number, price: number, tier: string}} trade\n * @param {{bpsByTier: Object<string, number>, defaultBps: number, minFeeUsd: number}} feeSchedule\n * @returns {{ grossAmount: number, feeAmount: number, netAmount: number, appliedBps: number }}\n */\nfunction calculatePureTradeFee(trade, feeSchedule) {\n  // Implement here\n}",
-      "referenceSolution": "function calculatePureTradeFee(trade, feeSchedule) {\n  const bpsMap = feeSchedule.bpsByTier || {};\n  const appliedBps = Object.prototype.hasOwnProperty.call(bpsMap, trade.tier)\n    ? bpsMap[trade.tier]\n    : feeSchedule.defaultBps;\n\n  const grossAmount = Number((trade.qty * trade.price).toFixed(2));\n  const rawFee = (grossAmount * appliedBps) / 10000;\n  const feeAmount = Number(Math.max(feeSchedule.minFeeUsd, rawFee).toFixed(2));\n  const netAmount = trade.side === 'BUY'\n    ? Number((grossAmount + feeAmount).toFixed(2))\n    : Number((grossAmount - feeAmount).toFixed(2));\n\n  return { grossAmount, feeAmount, netAmount, appliedBps };\n}",
+      "problemStatement": "<p>Write a pure function <code>calculateTradeFee(amount, feePercent)</code> with zero side effects.</p>\n      <ul>\n        <li>Compute <code>fee = Number((amount * (feePercent / 100)).toFixed(2))</code>.</li>\n        <li>Compute <code>netAmount = Number((amount - fee).toFixed(2))</code>.</li>\n        <li>Return <code>{ amount, fee, netAmount }</code>.</li>\n      </ul>",
+      "functionName": "calculateTradeFee",
+      "starterCode": "/**\n * Purely calculates the trading fee and net amount after fee.\n * @param {number} amount\n * @param {number} feePercent\n * @returns {{ amount: number, fee: number, netAmount: number }}\n */\nfunction calculateTradeFee(amount, feePercent) {\n  // Implement here\n}",
+      "referenceSolution": "function calculateTradeFee(amount, feePercent) {\n  // Calculate fee from percentage and round to 2 decimal places\n  const fee = Number((amount * (feePercent / 100)).toFixed(2));\n  // Subtract fee from gross amount to get the net value\n  const netAmount = Number((amount - fee).toFixed(2));\n\n  // Pure functions always return the same output for the same inputs\n  return { amount, fee, netAmount };\n}",
       "hints": [
-        "Use Object.prototype.hasOwnProperty.call(bpsMap, trade.tier) so a 0 bps VIP tier is not mistaken for missing!",
-        "BUY adds feeAmount to grossAmount; SELL subtracts feeAmount from grossAmount."
+        "Multiply `amount * (feePercent / 100)` and round with `Number(...toFixed(2))`.",
+        "Subtract `fee` from `amount` and round `netAmount` as well."
       ],
       "tests": [
         {
-          "description": "Calculates BUY net settlement with zero-fee VIP tier and minFee floor",
+          "description": "Computes 1% fee on $1000",
           "input": [
-            {
-              "side": "BUY",
-              "qty": 10,
-              "price": 150,
-              "tier": "VIP"
-            },
-            {
-              "bpsByTier": {
-                "VIP": 0,
-                "PRO": 5
-              },
-              "defaultBps": 15,
-              "minFeeUsd": 1.5
-            }
+            1000,
+            1
           ],
           "expected": {
-            "grossAmount": 1500,
-            "feeAmount": 1.5,
-            "netAmount": 1501.5,
-            "appliedBps": 0
+            "amount": 1000,
+            "fee": 10,
+            "netAmount": 990
           }
         },
         {
-          "description": "Calculates SELL proceeds using percentage fee above minimum",
+          "description": "Computes 0.25% fee with clean rounding",
           "input": [
-            {
-              "side": "SELL",
-              "qty": 100,
-              "price": 200,
-              "tier": "PRO"
-            },
-            {
-              "bpsByTier": {
-                "VIP": 0,
-                "PRO": 10
-              },
-              "defaultBps": 20,
-              "minFeeUsd": 2
-            }
+            500,
+            0.25
           ],
           "expected": {
-            "grossAmount": 20000,
-            "feeAmount": 20,
-            "netAmount": 19980,
-            "appliedBps": 10
+            "amount": 500,
+            "fee": 1.25,
+            "netAmount": 498.75
           }
         },
         {
-          "description": "Falls back to defaultBps for unknown account tier",
+          "description": "Handles 0% fee cleanly",
           "input": [
-            {
-              "side": "BUY",
-              "qty": 5,
-              "price": 100,
-              "tier": "GUEST"
-            },
-            {
-              "bpsByTier": {
-                "PRO": 5
-              },
-              "defaultBps": 25,
-              "minFeeUsd": 0
-            }
+            250,
+            0
           ],
           "expected": {
-            "grossAmount": 500,
-            "feeAmount": 1.25,
-            "netAmount": 501.25,
-            "appliedBps": 25
+            "amount": 250,
+            "fee": 0,
+            "netAmount": 250
           }
         }
       ]
@@ -2812,70 +2074,52 @@
         "trapToAvoid": "Saying `??` treats empty string `\"\"` or `0` as missing.",
         "modelAnswer": "Logical OR (`||`) falls back whenever the left operand is any falsy value (`false`, `0`, `\"\"`, `NaN`, `null`, `undefined`). Nullish coalescing (`??`) falls back ONLY when the left operand is strictly `null` or `undefined`. Thus `0 ?? 10` evaluates to `0`, and `false ?? true` evaluates to `false`."
       },
-      "problemStatement": "<p>Implement <code>extractUserPreferences(profile)</code> using optional chaining (<code>?.</code>) and nullish coalescing (<code>??</code>).</p>\n      <p>Given a possibly null/sparse <code>profile</code> with nested <code>settings</code> and <code>limits</code>:</p>\n      <ul>\n        <li><code>theme</code>: <code>profile?.settings?.theme ?? 'dark'</code> (note: empty string <code>''</code> should be preserved if explicitly set, only null/undefined fall back)</li>\n        <li><code>slippageBps</code>: <code>profile?.settings?.slippageBps ?? 25</code> (must preserve <code>0</code>!)</li>\n        <li><code>alertsEnabled</code>: <code>profile?.settings?.alertsEnabled ?? true</code> (must preserve <code>false</code>!)</li>\n        <li><code>primaryDesk</code>: <code>profile?.desks?.[0] ?? 'RETAIL'</code></li>\n        <li><code>maxOrderUsd</code>: <code>profile?.limits?.maxOrderUsd ?? 10000</code> (must preserve <code>0</code>!)</li>\n      </ul>\n      <p>Return <code>{ theme, slippageBps, alertsEnabled, primaryDesk, maxOrderUsd }</code>.</p>",
-      "functionName": "extractUserPreferences",
-      "starterCode": "/**\n * Safely reads nested preferences using ?. and ?? without clobbering 0 or false.\n * @param {Object|null|undefined} profile\n * @returns {{ theme: string, slippageBps: number, alertsEnabled: boolean, primaryDesk: string, maxOrderUsd: number }}\n */\nfunction extractUserPreferences(profile) {\n  // Implement here\n}",
-      "referenceSolution": "function extractUserPreferences(profile) {\n  const theme = profile?.settings?.theme ?? 'dark';\n  const slippageBps = profile?.settings?.slippageBps ?? 25;\n  const alertsEnabled = profile?.settings?.alertsEnabled ?? true;\n  const primaryDesk = profile?.desks?.[0] ?? 'RETAIL';\n  const maxOrderUsd = profile?.limits?.maxOrderUsd ?? 10000;\n\n  return {\n    theme,\n    slippageBps,\n    alertsEnabled,\n    primaryDesk,\n    maxOrderUsd\n  };\n}",
+      "problemStatement": "<p>Write <code>getUserTheme(user)</code> using <strong>optional chaining (<code>?.</code>)</strong> and <strong>nullish coalescing (<code>??</code>)</strong>.</p>\n      <ul>\n        <li>Read <code>theme = user?.settings?.theme ?? 'light'</code>.</li>\n        <li>Read <code>itemsPerPage = user?.settings?.itemsPerPage ?? 20</code> (note: <code>0</code> must stay <code>0</code>, not fall back to <code>20</code>!).</li>\n        <li>Return <code>{ theme, itemsPerPage }</code>.</li>\n      </ul>",
+      "functionName": "getUserTheme",
+      "starterCode": "/**\n * Safely reads nested user settings using optional chaining (?.) and nullish coalescing (??).\n * @param {Object|null} user\n * @returns {{ theme: string, itemsPerPage: number }}\n */\nfunction getUserTheme(user) {\n  // Implement here\n}",
+      "referenceSolution": "function getUserTheme(user) {\n  // ?. safely stops and returns undefined if user or settings is null/undefined\n  // ?? only falls back when the left side is null or undefined (preserving 0!)\n  const theme = user?.settings?.theme ?? 'light';\n  const itemsPerPage = user?.settings?.itemsPerPage ?? 20;\n\n  return { theme, itemsPerPage };\n}",
       "hints": [
-        "Use profile?.settings?.slippageBps ?? 25 rather than || 25 so 0 is never overwritten.",
-        "Use profile?.desks?.[0] ?? \"RETAIL\" for null-safe array element access."
+        "Chain `user?.settings?.theme` and `user?.settings?.itemsPerPage` with `??`.",
+        "Use `??` instead of `||` so that `itemsPerPage: 0` is preserved instead of replaced with `20`."
       ],
       "tests": [
         {
-          "description": "Preserves deliberate 0, false, and empty string values",
+          "description": "Reads nested settings when present",
           "input": [
             {
               "settings": {
-                "theme": "",
-                "slippageBps": 0,
-                "alertsEnabled": false
-              },
-              "desks": [
-                "INSTITUTIONAL",
-                "OPTIONS"
-              ],
-              "limits": {
-                "maxOrderUsd": 0
+                "theme": "dark",
+                "itemsPerPage": 50
               }
             }
           ],
           "expected": {
-            "theme": "",
-            "slippageBps": 0,
-            "alertsEnabled": false,
-            "primaryDesk": "INSTITUTIONAL",
-            "maxOrderUsd": 0
+            "theme": "dark",
+            "itemsPerPage": 50
           }
         },
         {
-          "description": "Applies defaults safely when profile is null",
+          "description": "Preserves 0 for itemsPerPage instead of treating it as falsy",
+          "input": [
+            {
+              "settings": {
+                "itemsPerPage": 0
+              }
+            }
+          ],
+          "expected": {
+            "theme": "light",
+            "itemsPerPage": 0
+          }
+        },
+        {
+          "description": "Falls back safely when user is null",
           "input": [
             null
           ],
           "expected": {
-            "theme": "dark",
-            "slippageBps": 25,
-            "alertsEnabled": true,
-            "primaryDesk": "RETAIL",
-            "maxOrderUsd": 10000
-          }
-        },
-        {
-          "description": "Falls back on explicit null nested fields",
-          "input": [
-            {
-              "settings": {
-                "theme": null
-              },
-              "desks": []
-            }
-          ],
-          "expected": {
-            "theme": "dark",
-            "slippageBps": 25,
-            "alertsEnabled": true,
-            "primaryDesk": "RETAIL",
-            "maxOrderUsd": 10000
+            "theme": "light",
+            "itemsPerPage": 20
           }
         }
       ]
@@ -2926,95 +2170,41 @@
         "trapToAvoid": "Saying `<button>` just adds default browser styling.",
         "modelAnswer": "A native `<button>` is automatically keyboard-focusable via Tab, triggers `onClick` on both Enter and Spacebar, announces itself as a button to screen readers, and honors the `disabled` attribute. A clickable `<div>` has none of these unless you manually add `role=\"button\"`, `tabIndex={0}`, and `onKeyDown` handlers."
       },
-      "problemStatement": "<p>Implement <code>auditSemanticMarkup(nodes)</code> to audit an array of simplified HTML node descriptors for semantic HTML5 &amp; accessibility compliance.</p>\n      <p>Each node in <code>nodes</code> has <code>{ tag: string, clickable?: boolean, role?: string, hasAlt?: boolean }</code>:</p>\n      <ul>\n        <li>Landmarks are: <code>['header', 'nav', 'main', 'section', 'article', 'aside', 'footer']</code>. Count total landmarks in <code>landmarkCount</code> and count how many <code>'main'</code> tags appear.</li>\n        <li>Flag issues in order:\n          <ol>\n            <li>If <code>tag === 'img'</code> and <code>node.hasAlt !== true</code>: push <code>'IMG_MISSING_ALT'</code>.</li>\n            <li>If <code>(tag === 'div' || tag === 'span')</code> and <code>node.clickable === true</code> and <code>!node.role</code>: push <code>'NON_SEMANTIC_CLICKABLE:' + tag</code>.</li>\n          </ol>\n        </li>\n        <li>After scanning all nodes, if <code>mainCount === 0</code>, push <code>'MISSING_MAIN_LANDMARK'</code>; if <code>mainCount &gt; 1</code>, push <code>'MULTIPLE_MAIN_LANDMARKS'</code>.</li>\n      </ul>\n      <p>Return <code>{ landmarkCount, issues, accessible: issues.length === 0 }</code> (normalize <code>tag</code> lowercase).</p>",
-      "functionName": "auditSemanticMarkup",
-      "starterCode": "/**\n * Audits HTML node descriptors for semantic landmarks, alt text, and clickable div/span issues.\n * @param {Array<{tag: string, clickable?: boolean, role?: string, hasAlt?: boolean}>} nodes\n * @returns {{ landmarkCount: number, issues: string[], accessible: boolean }}\n */\nfunction auditSemanticMarkup(nodes) {\n  // Implement here\n}",
-      "referenceSolution": "function auditSemanticMarkup(nodes) {\n  const LANDMARKS = ['header', 'nav', 'main', 'section', 'article', 'aside', 'footer'];\n  let landmarkCount = 0;\n  let mainCount = 0;\n  const issues = [];\n\n  for (let i = 0; i < nodes.length; i++) {\n    const node = nodes[i];\n    const tag = String(node.tag || '').toLowerCase();\n    if (LANDMARKS.includes(tag)) {\n      landmarkCount += 1;\n      if (tag === 'main') {\n        mainCount += 1;\n      }\n    }\n    if (tag === 'img' && node.hasAlt !== true) {\n      issues.push('IMG_MISSING_ALT');\n    }\n    if ((tag === 'div' || tag === 'span') && node.clickable === true && !node.role) {\n      issues.push('NON_SEMANTIC_CLICKABLE:' + tag);\n    }\n  }\n\n  if (mainCount === 0) {\n    issues.push('MISSING_MAIN_LANDMARK');\n  } else if (mainCount > 1) {\n    issues.push('MULTIPLE_MAIN_LANDMARKS');\n  }\n\n  return {\n    landmarkCount,\n    issues,\n    accessible: issues.length === 0\n  };\n}",
+      "problemStatement": "<p>Write <code>buildAccessibleImageTag(src, alt, fallbackAlt)</code> to generate an accessible HTML5 <code>&lt;img&gt;</code> tag string.</p>\n      <ul>\n        <li>Trim <code>alt</code> (if provided). If it is empty, use trimmed <code>fallbackAlt</code>, or <code>'Image'</code> if both are empty.</li>\n        <li>Return <code>`&lt;img src=\"${src}\" alt=\"${safeAlt}\" /&gt;`</code>.</li>\n      </ul>",
+      "functionName": "buildAccessibleImageTag",
+      "starterCode": "/**\n * Builds an HTML <img> tag string with a guaranteed non-empty alt attribute for accessibility.\n * @param {string} src\n * @param {string} alt\n * @param {string} fallbackAlt\n * @returns {string}\n */\nfunction buildAccessibleImageTag(src, alt, fallbackAlt) {\n  // Implement here\n}",
+      "referenceSolution": "function buildAccessibleImageTag(src, alt, fallbackAlt) {\n  // Trim whitespace from primary and fallback alt text\n  const primary = (alt || '').trim();\n  const fallback = (fallbackAlt || '').trim();\n  // Choose primary alt if non-empty, otherwise fallback, otherwise 'Image'\n  const safeAlt = primary || fallback || 'Image';\n\n  // Return the accessible HTML img element string\n  return `<img src=\"${src}\" alt=\"${safeAlt}\" />`;\n}",
       "hints": [
-        "Normalize node.tag with .toLowerCase() before checking LANDMARKS, \"img\", \"div\", and \"span\".",
-        "Check mainCount === 0 and mainCount > 1 after the loop finishes scanning all nodes."
+        "Trim both `alt` and `fallbackAlt` safely using `(alt || '').trim()`.",
+        "Use `primary || fallback || 'Image'` and interpolate into `<img src=\"...\" alt=\"...\" />`."
       ],
       "tests": [
         {
-          "description": "Passes a well-structured semantic page with header, nav, main, button, and alt-tagged img",
+          "description": "Uses primary alt when provided",
           "input": [
-            [
-              {
-                "tag": "header"
-              },
-              {
-                "tag": "nav"
-              },
-              {
-                "tag": "main"
-              },
-              {
-                "tag": "button",
-                "clickable": true
-              },
-              {
-                "tag": "img",
-                "hasAlt": true
-              },
-              {
-                "tag": "footer"
-              }
-            ]
+            "/logo.png",
+            "NexusTrade Logo",
+            "Brand"
           ],
-          "expected": {
-            "landmarkCount": 4,
-            "issues": [],
-            "accessible": true
-          }
+          "expected": "<img src=\"/logo.png\" alt=\"NexusTrade Logo\" />"
         },
         {
-          "description": "Detects missing alt, clickable div without role, and missing main landmark",
+          "description": "Falls back to fallbackAlt when alt is blank",
           "input": [
-            [
-              {
-                "tag": "div",
-                "clickable": true
-              },
-              {
-                "tag": "img",
-                "hasAlt": false
-              },
-              {
-                "tag": "span",
-                "clickable": true,
-                "role": "button"
-              }
-            ]
+            "/chart.png",
+            "   ",
+            "Portfolio Chart"
           ],
-          "expected": {
-            "landmarkCount": 0,
-            "issues": [
-              "NON_SEMANTIC_CLICKABLE:div",
-              "IMG_MISSING_ALT",
-              "MISSING_MAIN_LANDMARK"
-            ],
-            "accessible": false
-          }
+          "expected": "<img src=\"/chart.png\" alt=\"Portfolio Chart\" />"
         },
         {
-          "description": "Flags multiple main landmarks on a page",
+          "description": "Defaults to Image when both alt texts are empty",
           "input": [
-            [
-              {
-                "tag": "main"
-              },
-              {
-                "tag": "main"
-              }
-            ]
+            "/icon.png",
+            "",
+            ""
           ],
-          "expected": {
-            "landmarkCount": 2,
-            "issues": [
-              "MULTIPLE_MAIN_LANDMARKS"
-            ],
-            "accessible": false
-          }
+          "expected": "<img src=\"/icon.png\" alt=\"Image\" />"
         }
       ]
     },
@@ -3064,102 +2254,44 @@
         "trapToAvoid": "Saying `className` is read-only.",
         "modelAnswer": "`className` is a raw string, so appending or removing substrings manually can merge class names without spaces (`\"btnactive\"`) or leave duplicate tokens. `classList` (a `DOMTokenList`) manages tokens like a Set with `.add()`, `.remove()`, `.toggle()`, and `.contains()` cleanly."
       },
-      "problemStatement": "<p>Implement <code>buildDomNodeDescriptor(config)</code> to simulate DOM <code>classList</code> mutations and <code>dataset</code> attribute normalization.</p>\n      <p>Given <code>config = { tag, id, baseClasses, classOps, dataset }</code>:</p>\n      <ul>\n        <li>Start with deduplicated non-empty trimmed tokens from <code>baseClasses</code> (preserving first-seen order).</li>\n        <li>Apply each operation in <code>classOps</code>:\n          <ul>\n            <li><code>{ op: 'add', name }</code>: adds <code>name</code> if not already present.</li>\n            <li><code>{ op: 'remove', name }</code>: removes <code>name</code> if present.</li>\n            <li><code>{ op: 'toggle', name }</code>: removes if present, adds if absent.</li>\n          </ul>\n        </li>\n        <li>Convert each key in <code>dataset</code> from camelCase to kebab-case prefixed with <code>'data-'</code> (e.g. <code>orderId</code> -> <code>'data-order-id'</code>), stringifying values.</li>\n      </ul>\n      <p>Return <code>{ tag: config.tag.toLowerCase(), id: config.id || null, classList, className: classList.join(' '), attributes }</code>.</p>",
-      "functionName": "buildDomNodeDescriptor",
-      "starterCode": "/**\n * Simulates DOM classList operations and dataset -> data-* attribute mapping.\n * @param {{tag: string, id?: string, baseClasses?: string[], classOps?: Array<{op: string, name: string}>, dataset?: Object}} config\n * @returns {{ tag: string, id: string|null, classList: string[], className: string, attributes: Object<string, string> }}\n */\nfunction buildDomNodeDescriptor(config) {\n  // Implement here\n}",
-      "referenceSolution": "function buildDomNodeDescriptor(config) {\n  const classList = [];\n  const base = Array.isArray(config.baseClasses) ? config.baseClasses : [];\n\n  for (let i = 0; i < base.length; i++) {\n    const token = String(base[i]).trim();\n    if (token && !classList.includes(token)) {\n      classList.push(token);\n    }\n  }\n\n  const ops = Array.isArray(config.classOps) ? config.classOps : [];\n  for (let i = 0; i < ops.length; i++) {\n    const item = ops[i];\n    const token = String(item.name || '').trim();\n    if (!token) continue;\n    const idx = classList.indexOf(token);\n    if (item.op === 'add') {\n      if (idx === -1) classList.push(token);\n    } else if (item.op === 'remove') {\n      if (idx !== -1) classList.splice(idx, 1);\n    } else if (item.op === 'toggle') {\n      if (idx === -1) classList.push(token);\n      else classList.splice(idx, 1);\n    }\n  }\n\n  const attributes = {};\n  const dataset = config.dataset || {};\n  const keys = Object.keys(dataset);\n  for (let k = 0; k < keys.length; k++) {\n    const key = keys[k];\n    const kebab = key.replace(/([A-Z])/g, '-$1').toLowerCase();\n    attributes['data-' + kebab] = String(dataset[key]);\n  }\n\n  return {\n    tag: String(config.tag).toLowerCase(),\n    id: config.id || null,\n    classList,\n    className: classList.join(' '),\n    attributes\n  };\n}",
+      "problemStatement": "<p>Write <code>buildCssClassList(baseClass, flags)</code> to conditionally assemble CSS classes (like DOM <code>classList</code> toggles).</p>\n      <ul>\n        <li>Start an array with <code>baseClass</code> (if non-empty).</li>\n        <li>For every key in <code>flags</code>, include the key if its value is truthy.</li>\n        <li>Join all classes with a single space <code>' '</code>.</li>\n      </ul>",
+      "functionName": "buildCssClassList",
+      "starterCode": "/**\n * Builds a space-separated CSS class string from a baseClass and conditional flag object.\n * @param {string} baseClass\n * @param {Object<string, boolean>} flags\n * @returns {string}\n */\nfunction buildCssClassList(baseClass, flags) {\n  // Implement here\n}",
+      "referenceSolution": "function buildCssClassList(baseClass, flags) {\n  // Start with the base class if provided\n  const classes = baseClass ? [baseClass] : [];\n\n  // Add each flag name whose boolean value is true\n  for (const [className, isEnabled] of Object.entries(flags || {})) {\n    if (isEnabled) {\n      classes.push(className);\n    }\n  }\n\n  // Join all active classes with a single space\n  return classes.join(' ');\n}",
       "hints": [
-        "Maintain classList as an ordered unique array: add pushes if indexOf === -1, remove splices if found, toggle flips between the two.",
-        "Convert camelCase dataset keys to kebab-case using key.replace(/([A-Z])/g, \"-$1\").toLowerCase()."
+        "Initialize `const classes = baseClass ? [baseClass] : [];`.",
+        "Loop with `Object.entries(flags || {})` and push `className` when `isEnabled` is truthy."
       ],
       "tests": [
         {
-          "description": "Deduplicates baseClasses, applies add/remove/toggle, and formats data-* attributes",
+          "description": "Includes only truthy flag classes after baseClass",
           "input": [
+            "btn",
             {
-              "tag": "BUTTON",
-              "id": "submit-btn",
-              "baseClasses": [
-                "btn",
-                "btn-primary",
-                "btn"
-              ],
-              "classOps": [
-                {
-                  "op": "remove",
-                  "name": "btn-primary"
-                },
-                {
-                  "op": "add",
-                  "name": "btn-buy"
-                },
-                {
-                  "op": "toggle",
-                  "name": "is-loading"
-                }
-              ],
-              "dataset": {
-                "orderId": 42,
-                "symbolCode": "AAPL"
-              }
+              "active": true,
+              "disabled": false,
+              "primary": true
             }
           ],
-          "expected": {
-            "tag": "button",
-            "id": "submit-btn",
-            "classList": [
-              "btn",
-              "btn-buy",
-              "is-loading"
-            ],
-            "className": "btn btn-buy is-loading",
-            "attributes": {
-              "data-order-id": "42",
-              "data-symbol-code": "AAPL"
-            }
-          }
+          "expected": "btn active primary"
         },
         {
-          "description": "Toggles off an existing class cleanly",
+          "description": "Returns just baseClass when all flags are false",
           "input": [
+            "card",
             {
-              "tag": "div",
-              "baseClasses": [
-                "card",
-                "active"
-              ],
-              "classOps": [
-                {
-                  "op": "toggle",
-                  "name": "active"
-                }
-              ]
+              "highlighted": false
             }
           ],
-          "expected": {
-            "tag": "div",
-            "id": null,
-            "classList": [
-              "card"
-            ],
-            "className": "card",
-            "attributes": {}
-          }
+          "expected": "card"
         },
         {
-          "description": "Handles minimal config with empty arrays",
+          "description": "Handles empty flags object",
           "input": [
-            {
-              "tag": "span"
-            }
+            "badge",
+            {}
           ],
-          "expected": {
-            "tag": "span",
-            "id": null,
-            "classList": [],
-            "className": "",
-            "attributes": {}
-          }
+          "expected": "badge"
         }
       ]
     },
@@ -3209,101 +2341,78 @@
         "trapToAvoid": "Saying event delegation prevents bubbling.",
         "modelAnswer": "Event delegation attaches a single listener on a parent container rather than separate listeners on every child element. Because clicks bubble up, the parent inspects `event.target` (often via `.closest()`). This cuts listener memory from O(N) to O(1) and automatically handles rows added or removed dynamically."
       },
-      "problemStatement": "<p>Implement <code>simulateEventDispatch(domPath, targetId)</code> to trace browser Capture + Bubble event propagation.</p>\n      <p><code>domPath</code> is an ordered array of nodes from root down to the deepest node: <code>[{ id: string, capture?: boolean, bubble?: boolean, stopAtCapture?: boolean, stopAtBubble?: boolean }]</code>.</p>\n      <ul>\n        <li>Find the index of <code>targetId</code> in <code>domPath</code>. Only nodes from index <code>0</code> up to <code>targetIndex</code> participate in propagation! (If <code>targetId</code> is not found, return <code>{ trace: [], stoppedAt: null }</code>.)</li>\n        <li><strong>Capture phase</strong> (from index <code>0</code> down to <code>targetIndex</code>):\n          <ul>\n            <li>If <code>node.capture</code> is true, push <code>node.id + ':capture'</code> to <code>trace</code>.</li>\n            <li>If <code>node.stopAtCapture</code> is true, return immediately with <code>stoppedAt: node.id + ':capture'</code>!</li>\n          </ul>\n        </li>\n        <li><strong>Bubble phase</strong> (from <code>targetIndex</code> back up to <code>0</code>):\n          <ul>\n            <li>If <code>node.bubble</code> is true, push <code>node.id + ':bubble'</code> to <code>trace</code>.</li>\n            <li>If <code>node.stopAtBubble</code> is true, return immediately with <code>stoppedAt: node.id + ':bubble'</code>!</li>\n          </ul>\n        </li>\n      </ul>\n      <p>If never stopped, return <code>{ trace, stoppedAt: null }</code>.</p>",
-      "functionName": "simulateEventDispatch",
-      "starterCode": "/**\n * Simulates DOM Capture (root -> target) and Bubble (target -> root) phases.\n * @param {Array<{id: string, capture?: boolean, bubble?: boolean, stopAtCapture?: boolean, stopAtBubble?: boolean}>} domPath\n * @param {string} targetId\n * @returns {{ trace: string[], stoppedAt: string|null }}\n */\nfunction simulateEventDispatch(domPath, targetId) {\n  // Implement here\n}",
-      "referenceSolution": "function simulateEventDispatch(domPath, targetId) {\n  let targetIndex = -1;\n  for (let i = 0; i < domPath.length; i++) {\n    if (domPath[i].id === targetId) {\n      targetIndex = i;\n      break;\n    }\n  }\n  if (targetIndex === -1) {\n    return { trace: [], stoppedAt: null };\n  }\n\n  const trace = [];\n  for (let i = 0; i <= targetIndex; i++) {\n    const node = domPath[i];\n    if (node.capture) {\n      trace.push(node.id + ':capture');\n    }\n    if (node.stopAtCapture) {\n      return { trace, stoppedAt: node.id + ':capture' };\n    }\n  }\n\n  for (let i = targetIndex; i >= 0; i--) {\n    const node = domPath[i];\n    if (node.bubble) {\n      trace.push(node.id + ':bubble');\n    }\n    if (node.stopAtBubble) {\n      return { trace, stoppedAt: node.id + ':bubble' };\n    }\n  }\n\n  return { trace, stoppedAt: null };\n}",
+      "problemStatement": "<p>Write <code>findDelegatedTarget(ancestorChain, matchClass)</code> to simulate DOM event delegation (<code>event.target.closest('.class')</code>).</p>\n      <p><code>ancestorChain</code> is ordered from the clicked element up to the parent container: <code>[{ id, classes }]</code>.</p>\n      <ul>\n        <li>Return the <code>id</code> of the <strong>first</strong> element whose <code>classes</code> array includes <code>matchClass</code>, or <code>null</code> if none match.</li>\n      </ul>",
+      "functionName": "findDelegatedTarget",
+      "starterCode": "/**\n * Walks up an element ancestor chain (closest-first) and returns the first id matching matchClass.\n * @param {Array<{id: string, classes: string[]}>} ancestorChain\n * @param {string} matchClass\n * @returns {string|null}\n */\nfunction findDelegatedTarget(ancestorChain, matchClass) {\n  // Implement here\n}",
+      "referenceSolution": "function findDelegatedTarget(ancestorChain, matchClass) {\n  // Walk from clicked element upward (just like DOM .closest())\n  for (const el of ancestorChain) {\n    if (el.classes.includes(matchClass)) {\n      // Return the first matching element's id immediately\n      return el.id;\n    }\n  }\n\n  // Return null if the event bubbled past without a match\n  return null;\n}",
       "hints": [
-        "Locate targetIndex first; nodes deeper than targetIndex never receive the event.",
-        "Capture loops 0 -> targetIndex; Bubble loops targetIndex -> 0. Return early whenever stopAtCapture or stopAtBubble is true."
+        "Use a `for (const el of ancestorChain)` loop or `.find(...)`.",
+        "Check `el.classes.includes(matchClass)` and return `el.id`, or `null` at the end."
       ],
       "tests": [
         {
-          "description": "Traces full Capture (root->target) then Bubble (target->root)",
+          "description": "Matches parent button when inner icon span is clicked",
           "input": [
             [
               {
-                "id": "document",
-                "capture": true,
-                "bubble": true
+                "id": "icon-1",
+                "classes": [
+                  "icon"
+                ]
               },
               {
-                "id": "table",
-                "bubble": true
+                "id": "btn-buy",
+                "classes": [
+                  "btn",
+                  "buy"
+                ]
               },
               {
-                "id": "buyBtn",
-                "capture": true,
-                "bubble": true
-              },
-              {
-                "id": "iconSpan",
-                "bubble": true
-              }
-            ],
-            "buyBtn"
-          ],
-          "expected": {
-            "trace": [
-              "document:capture",
-              "buyBtn:capture",
-              "buyBtn:bubble",
-              "table:bubble",
-              "document:bubble"
-            ],
-            "stoppedAt": null
-          }
-        },
-        {
-          "description": "Halts propagation cleanly at stopAtBubble",
-          "input": [
-            [
-              {
-                "id": "backdrop",
-                "bubble": true
-              },
-              {
-                "id": "modalCard",
-                "bubble": true,
-                "stopAtBubble": true
-              },
-              {
-                "id": "submitBtn",
-                "bubble": true
-              }
-            ],
-            "submitBtn"
-          ],
-          "expected": {
-            "trace": [
-              "submitBtn:bubble",
-              "modalCard:bubble"
-            ],
-            "stoppedAt": "modalCard:bubble"
-          }
-        },
-        {
-          "description": "Halts during Capture phase before reaching target",
-          "input": [
-            [
-              {
-                "id": "guard",
-                "capture": true,
-                "stopAtCapture": true
-              },
-              {
-                "id": "btn",
-                "bubble": true
+                "id": "toolbar",
+                "classes": [
+                  "bar"
+                ]
               }
             ],
             "btn"
           ],
-          "expected": {
-            "trace": [
-              "guard:capture"
+          "expected": "btn-buy"
+        },
+        {
+          "description": "Matches element directly if it already has matchClass",
+          "input": [
+            [
+              {
+                "id": "btn-sell",
+                "classes": [
+                  "btn"
+                ]
+              }
             ],
-            "stoppedAt": "guard:capture"
-          }
+            "btn"
+          ],
+          "expected": "btn-sell"
+        },
+        {
+          "description": "Returns null when no ancestor has matchClass",
+          "input": [
+            [
+              {
+                "id": "text",
+                "classes": [
+                  "label"
+                ]
+              },
+              {
+                "id": "box",
+                "classes": [
+                  "card"
+                ]
+              }
+            ],
+            "btn"
+          ],
+          "expected": null
         }
       ]
     },
@@ -3353,105 +2462,56 @@
         "trapToAvoid": "Saying `<input type=\"number\">` always produces a JS Number in `e.target.value`.",
         "modelAnswer": "Every HTML `<input>` exposes `.value` as a string regardless of `type=\"number\"`. Comparing `\"20\" > \"100\"` performs lexicographical character comparison (`\"2\" > \"1\"` -> `true`!). Always parse with `Number(value)` (or `valueAsNumber`) and verify `Number.isFinite` before numeric comparisons."
       },
-      "problemStatement": "<p>Implement <code>validateTradeFormFields(fields)</code> to validate an array of HTML5-style form fields.</p>\n      <p>Each field descriptor has <code>{ name, value, required?, type?: 'text'|'number'|'email', minLength?, min?, max? }</code>:</p>\n      <ul>\n        <li>Trim string values: <code>str = value == null ? '' : String(value).trim()</code>.</li>\n        <li>Check in priority order (first failing error per field wins):\n          <ol>\n            <li>If <code>required && str === ''</code> -> <code>'REQUIRED'</code>.</li>\n            <li>If <code>str !== ''</code>:\n              <ul>\n                <li>If <code>minLength !== undefined && str.length &lt; minLength</code> -> <code>'TOO_SHORT'</code>.</li>\n                <li>If <code>type === 'email'</code> and <code>!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(str)</code> -> <code>'INVALID_EMAIL'</code>.</li>\n                <li>If <code>type === 'number'</code>: parse <code>num = Number(str)</code>. If <code>!Number.isFinite(num)</code> -> <code>'INVALID_NUMBER'</code>; else if <code>min !== undefined && num &lt; min</code> -> <code>'BELOW_MIN'</code>; else if <code>max !== undefined && num &gt; max</code> -> <code>'ABOVE_MAX'</code>.</li>\n              </ul>\n            </li>\n          </ol>\n        </li>\n      </ul>\n      <p>Return <code>{ formValid: Object.keys(errorsByField).length === 0, errorsByField }</code> containing only fields that failed validation.</p>",
-      "functionName": "validateTradeFormFields",
-      "starterCode": "/**\n * Validates form fields against HTML5 constraint rules (required, minLength, email, number min/max).\n * @param {Array<Object>} fields\n * @returns {{ formValid: boolean, errorsByField: Object<string, string> }}\n */\nfunction validateTradeFormFields(fields) {\n  // Implement here\n}",
-      "referenceSolution": "function validateTradeFormFields(fields) {\n  const errorsByField = {};\n  const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n\n  for (let i = 0; i < fields.length; i++) {\n    const f = fields[i];\n    const str = f.value == null ? '' : String(f.value).trim();\n\n    if (f.required && str === '') {\n      errorsByField[f.name] = 'REQUIRED';\n      continue;\n    }\n    if (str === '') continue;\n\n    if (f.minLength !== undefined && str.length < f.minLength) {\n      errorsByField[f.name] = 'TOO_SHORT';\n      continue;\n    }\n    if (f.type === 'email' && !emailRegex.test(str)) {\n      errorsByField[f.name] = 'INVALID_EMAIL';\n      continue;\n    }\n    if (f.type === 'number') {\n      const num = Number(str);\n      if (!Number.isFinite(num)) {\n        errorsByField[f.name] = 'INVALID_NUMBER';\n      } else if (f.min !== undefined && num < f.min) {\n        errorsByField[f.name] = 'BELOW_MIN';\n      } else if (f.max !== undefined && num > f.max) {\n        errorsByField[f.name] = 'ABOVE_MAX';\n      }\n    }\n  }\n\n  return {\n    formValid: Object.keys(errorsByField).length === 0,\n    errorsByField\n  };\n}",
+      "problemStatement": "<p>Write <code>validateSignupInput(form)</code> to validate signup form inputs.</p>\n      <p>Given <code>form = { email, password, minLength }</code> (default <code>minLength</code> to <code>8</code> if omitted):</p>\n      <ul>\n        <li><code>emailError</code>: <code>null</code> if <code>email</code> includes <code>'@'</code> and <code>'.'</code>, else <code>'Invalid email'</code>.</li>\n        <li><code>passwordError</code>: <code>null</code> if <code>password.length &gt;= minLength</code>, else <code>'Password too short'</code>.</li>\n        <li>Return <code>{ isValid: !emailError &amp;&amp; !passwordError, emailError, passwordError }</code>.</li>\n      </ul>",
+      "functionName": "validateSignupInput",
+      "starterCode": "/**\n * Validates signup email and password constraints and returns field-level error messages.\n * @param {{email: string, password: string, minLength?: number}} form\n * @returns {{ isValid: boolean, emailError: string|null, passwordError: string|null }}\n */\nfunction validateSignupInput(form) {\n  // Implement here\n}",
+      "referenceSolution": "function validateSignupInput(form) {\n  const minLength = form.minLength ?? 8;\n  const email = form.email || '';\n  const password = form.password || '';\n\n  // Check basic email format and minimum password length\n  const emailError = email.includes('@') && email.includes('.') ? null : 'Invalid email';\n  const passwordError = password.length >= minLength ? null : 'Password too short';\n\n  return {\n    isValid: !emailError && !passwordError,\n    emailError,\n    passwordError\n  };\n}",
       "hints": [
-        "Normalize value to a trimmed string first so whitespace-only strings trigger REQUIRED.",
-        "Only include failing fields in errorsByField; valid fields are omitted from errorsByField."
+        "Default `minLength` with `form.minLength ?? 8`.",
+        "Set each error to `null` when valid, or the exact string message when invalid."
       ],
       "tests": [
         {
-          "description": "Validates a complete clean trade ticket form",
+          "description": "Accepts valid email and password",
           "input": [
-            [
-              {
-                "name": "symbol",
-                "value": "AAPL",
-                "required": true,
-                "type": "text",
-                "minLength": 1
-              },
-              {
-                "name": "qty",
-                "value": "25",
-                "required": true,
-                "type": "number",
-                "min": 1,
-                "max": 1000
-              },
-              {
-                "name": "notifyEmail",
-                "value": "trader@nexustrade.io",
-                "required": false,
-                "type": "email"
-              }
-            ]
+            {
+              "email": "asha@example.com",
+              "password": "secretpassword"
+            }
           ],
           "expected": {
-            "formValid": true,
-            "errorsByField": {}
+            "isValid": true,
+            "emailError": null,
+            "passwordError": null
           }
         },
         {
-          "description": "Catches whitespace required, email format, and numeric range violations",
+          "description": "Reports invalid email and short password",
           "input": [
-            [
-              {
-                "name": "symbol",
-                "value": "   ",
-                "required": true,
-                "type": "text"
-              },
-              {
-                "name": "qty",
-                "value": "2000",
-                "required": true,
-                "type": "number",
-                "min": 1,
-                "max": 500
-              },
-              {
-                "name": "notifyEmail",
-                "value": "invalid-email",
-                "type": "email"
-              }
-            ]
+            {
+              "email": "asha",
+              "password": "123"
+            }
           ],
           "expected": {
-            "formValid": false,
-            "errorsByField": {
-              "symbol": "REQUIRED",
-              "qty": "ABOVE_MAX",
-              "notifyEmail": "INVALID_EMAIL"
-            }
+            "isValid": false,
+            "emailError": "Invalid email",
+            "passwordError": "Password too short"
           }
         },
         {
-          "description": "Catches minLength and non-numeric strings cleanly",
+          "description": "Respects custom minLength",
           "input": [
-            [
-              {
-                "name": "accountCode",
-                "value": "AB",
-                "required": true,
-                "minLength": 4
-              },
-              {
-                "name": "limitPrice",
-                "value": "ten",
-                "type": "number",
-                "min": 0
-              }
-            ]
+            {
+              "email": "liam@site.io",
+              "password": "abcde",
+              "minLength": 5
+            }
           ],
           "expected": {
-            "formValid": false,
-            "errorsByField": {
-              "accountCode": "TOO_SHORT",
-              "limitPrice": "INVALID_NUMBER"
-            }
+            "isValid": true,
+            "emailError": null,
+            "passwordError": null
           }
         }
       ]
@@ -3502,61 +2562,44 @@
         "trapToAvoid": "Saying `justify-content` always aligns horizontally.",
         "modelAnswer": "`justify-content` always acts along the Main Axis and `align-items` along the Cross Axis. In `flex-direction: row`, `justify-content` is horizontal and `align-items` is vertical. Switching to `flex-direction: column` rotates the axes: `justify-content` becomes vertical spacing and `align-items` becomes horizontal alignment."
       },
-      "problemStatement": "<p>Implement <code>computeFlexLayoutPositions(containerWidth, justifyContent, itemWidths)</code> to calculate exact <code>x</code> start offsets along a horizontal Flexbox row.</p>\n      <ul>\n        <li>If <code>itemWidths.length === 0</code>, return <code>[]</code>.</li>\n        <li>Compute <code>totalItemsWidth = sum(itemWidths)</code> and <code>freeSpace = Math.max(0, containerWidth - totalItemsWidth)</code>.</li>\n        <li>Rules for <code>justifyContent</code>:\n          <ul>\n            <li><code>'flex-start'</code>: starts at <code>x = 0</code>, gap = <code>0</code>.</li>\n            <li><code>'center'</code>: starts at <code>x = freeSpace / 2</code>, gap = <code>0</code>.</li>\n            <li><code>'flex-end'</code>: starts at <code>x = freeSpace</code>, gap = <code>0</code>.</li>\n            <li><code>'space-between'</code>: starts at <code>x = 0</code>; if <code>itemWidths.length &gt; 1</code>, gap = <code>freeSpace / (itemWidths.length - 1)</code>, else <code>0</code>.</li>\n          </ul>\n        </li>\n        <li>Return an array of numbers representing each item's starting <code>x</code> coordinate (rounded to 2 decimals).</li>\n      </ul>",
-      "functionName": "computeFlexLayoutPositions",
-      "starterCode": "/**\n * Computes starting X offsets for horizontal Flexbox items based on justifyContent.\n * @param {number} containerWidth\n * @param {'flex-start'|'center'|'flex-end'|'space-between'} justifyContent\n * @param {number[]} itemWidths\n * @returns {number[]}\n */\nfunction computeFlexLayoutPositions(containerWidth, justifyContent, itemWidths) {\n  // Implement here\n}",
-      "referenceSolution": "function computeFlexLayoutPositions(containerWidth, justifyContent, itemWidths) {\n  if (itemWidths.length === 0) return [];\n\n  let totalWidth = 0;\n  for (let i = 0; i < itemWidths.length; i++) {\n    totalWidth += itemWidths[i];\n  }\n  const freeSpace = Math.max(0, containerWidth - totalWidth);\n\n  let cursor = 0;\n  let gap = 0;\n  if (justifyContent === 'center') {\n    cursor = freeSpace / 2;\n  } else if (justifyContent === 'flex-end') {\n    cursor = freeSpace;\n  } else if (justifyContent === 'space-between' && itemWidths.length > 1) {\n    gap = freeSpace / (itemWidths.length - 1);\n  }\n\n  const positions = [];\n  for (let i = 0; i < itemWidths.length; i++) {\n    positions.push(Number(cursor.toFixed(2)));\n    cursor += itemWidths[i] + gap;\n  }\n  return positions;\n}",
+      "problemStatement": "<p>Write <code>calculateFlexRowWidth(itemWidths, gap)</code> to calculate total horizontal space used by a Flexbox row.</p>\n      <ul>\n        <li>If <code>itemWidths</code> is empty, return <code>0</code>.</li>\n        <li>Otherwise, sum all widths in <code>itemWidths</code> and add <code>gap * (itemWidths.length - 1)</code> (gaps appear only <em>between</em> items).</li>\n      </ul>",
+      "functionName": "calculateFlexRowWidth",
+      "starterCode": "/**\n * Calculates the total width of a flex row including gaps between items.\n * @param {number[]} itemWidths\n * @param {number} gap\n * @returns {number}\n */\nfunction calculateFlexRowWidth(itemWidths, gap) {\n  // Implement here\n}",
+      "referenceSolution": "function calculateFlexRowWidth(itemWidths, gap) {\n  // Empty row takes zero width and has zero gaps\n  if (itemWidths.length === 0) {\n    return 0;\n  }\n\n  // Sum the widths of all flex items\n  const itemsTotal = itemWidths.reduce((sum, w) => sum + w, 0);\n  // N items have (N - 1) gaps between them\n  const gapsTotal = gap * (itemWidths.length - 1);\n\n  return itemsTotal + gapsTotal;\n}",
       "hints": [
-        "Calculate freeSpace = Math.max(0, containerWidth - totalWidth) once upfront.",
-        "Advance cursor by itemWidths[i] + gap after recording each item’s x position."
+        "Return `0` early if `itemWidths.length === 0`.",
+        "For `N` items, there are `N - 1` gaps between them."
       ],
       "tests": [
         {
-          "description": "Centers items cleanly inside container",
+          "description": "Calculates total width of 3 items with 2 gaps",
           "input": [
-            500,
-            "center",
             [
               100,
+              150,
               100
-            ]
+            ],
+            10
           ],
-          "expected": [
-            150,
-            250
-          ]
+          "expected": 370
         },
         {
-          "description": "Distributes equal gaps for space-between",
+          "description": "Single item has zero gaps",
           "input": [
-            1000,
-            "space-between",
             [
-              200,
-              100,
-              100
-            ]
+              200
+            ],
+            16
           ],
-          "expected": [
-            0,
-            500,
-            900
-          ]
+          "expected": 200
         },
         {
-          "description": "Right-aligns items for flex-end",
+          "description": "Empty array returns 0",
           "input": [
-            400,
-            "flex-end",
-            [
-              80,
-              120
-            ]
+            [],
+            12
           ],
-          "expected": [
-            200,
-            280
-          ]
+          "expected": 0
         }
       ]
     },
@@ -3606,65 +2649,55 @@
         "trapToAvoid": "Saying `1fr` is identical to `25%` in a 4-column grid.",
         "modelAnswer": "Percentage widths like `25%` are calculated from the full container width, so 4 × 25% + 3 × 16px gaps equals 100% + 48px—overflowing unless `calc()` or `flex-shrink` adjusts them. `1fr` in CSS Grid means one fraction of the *remaining free space after gaps and fixed tracks are subtracted*, guaranteeing zero overflow."
       },
-      "problemStatement": "<p>Implement <code>solveGridColumnWidths(containerWidth, gap, trackDefs)</code> to compute exact pixel widths for CSS Grid column tracks.</p>\n      <ul>\n        <li><code>trackDefs</code> is an array of strings ending in <code>'px'</code> (e.g. <code>'200px'</code>) or <code>'fr'</code> (e.g. <code>'1fr'</code>, <code>'2.5fr'</code>).</li>\n        <li>If <code>trackDefs.length === 0</code>, return <code>[]</code>.</li>\n        <li>Subtract total gaps: <code>totalGap = Math.max(0, trackDefs.length - 1) * gap</code>.</li>\n        <li>Sum all fixed <code>px</code> track widths.</li>\n        <li>Compute <code>remaining = Math.max(0, containerWidth - totalGap - totalFixedPx)</code>.</li>\n        <li>Sum all <code>fr</code> weights; each <code>fr</code> unit gets <code>totalFr &gt; 0 ? remaining / totalFr : 0</code> pixels.</li>\n      </ul>\n      <p>Return an array of numbers (each track width rounded to 2 decimal places).</p>",
-      "functionName": "solveGridColumnWidths",
-      "starterCode": "/**\n * Solves pixel widths for CSS Grid columns mixing fixed px and fractional fr tracks.\n * @param {number} containerWidth\n * @param {number} gap\n * @param {string[]} trackDefs\n * @returns {number[]}\n */\nfunction solveGridColumnWidths(containerWidth, gap, trackDefs) {\n  // Implement here\n}",
-      "referenceSolution": "function solveGridColumnWidths(containerWidth, gap, trackDefs) {\n  if (trackDefs.length === 0) return [];\n\n  let totalFixed = 0;\n  let totalFr = 0;\n  const parsed = trackDefs.map(function(def) {\n    const trimmed = String(def).trim();\n    if (trimmed.endsWith('px')) {\n      const val = parseFloat(trimmed.slice(0, -2));\n      totalFixed += val;\n      return { unit: 'px', val };\n    }\n    const frVal = parseFloat(trimmed.slice(0, -2));\n    totalFr += frVal;\n    return { unit: 'fr', val: frVal };\n  });\n\n  const totalGap = Math.max(0, trackDefs.length - 1) * gap;\n  const remaining = Math.max(0, containerWidth - totalGap - totalFixed);\n  const pxPerFr = totalFr > 0 ? remaining / totalFr : 0;\n\n  return parsed.map(function(track) {\n    const width = track.unit === 'px' ? track.val : track.val * pxPerFr;\n    return Number(width.toFixed(2));\n  });\n}",
+      "problemStatement": "<p>Write <code>calculateGridColumnWidths(containerWidth, frTracks, gap)</code> to compute pixel widths for CSS Grid <code>fr</code> columns.</p>\n      <ul>\n        <li>Subtract total gaps: <code>available = containerWidth - gap * (frTracks.length - 1)</code>.</li>\n        <li>Sum <code>totalFr</code> across <code>frTracks</code>, then map each track <code>fr</code> to <code>Math.round((fr / totalFr) * available)</code>.</li>\n        <li>Return <code>[]</code> if <code>frTracks</code> is empty.</li>\n      </ul>",
+      "functionName": "calculateGridColumnWidths",
+      "starterCode": "/**\n * Converts CSS Grid fr track weights into pixel widths inside a container.\n * @param {number} containerWidth\n * @param {number[]} frTracks\n * @param {number} gap\n * @returns {number[]}\n */\nfunction calculateGridColumnWidths(containerWidth, frTracks, gap) {\n  // Implement here\n}",
+      "referenceSolution": "function calculateGridColumnWidths(containerWidth, frTracks, gap) {\n  if (frTracks.length === 0) return [];\n\n  // Subtract gaps between columns before dividing remaining space\n  const totalGaps = gap * (frTracks.length - 1);\n  const availableWidth = containerWidth - totalGaps;\n  // Sum total fr units (e.g. [1, 2, 1] -> 4fr)\n  const totalFr = frTracks.reduce((sum, fr) => sum + fr, 0);\n\n  // Allocate available width proportionally to each column's fr share\n  return frTracks.map((fr) => Math.round((fr / totalFr) * availableWidth));\n}",
       "hints": [
-        "Parse each track string by checking .endsWith(\"px\") vs .endsWith(\"fr\") with parseFloat().",
-        "Clamp remaining space with Math.max(0, containerWidth - totalGap - totalFixed) so fr tracks never go negative."
+        "Compute `availableWidth = containerWidth - gap * (frTracks.length - 1)`.",
+        "Divide each `fr` by `totalFr`, multiply by `availableWidth`, and wrap with `Math.round(...)`."
       ],
       "tests": [
         {
-          "description": "Solves mixed fixed sidebar and weighted fr tracks with gaps",
+          "description": "Splits 1fr 2fr 1fr across 820px with 10px gap",
           "input": [
-            1000,
-            20,
+            820,
             [
-              "200px",
-              "1fr",
-              "2fr"
-            ]
+              1,
+              2,
+              1
+            ],
+            10
           ],
           "expected": [
             200,
-            253.33,
-            506.67
+            400,
+            200
           ]
         },
         {
-          "description": "Solves equal 3-column 1fr grid cleanly",
+          "description": "Splits two equal 1fr columns with 0 gap",
           "input": [
-            920,
-            10,
+            600,
             [
-              "1fr",
-              "1fr",
-              "1fr"
-            ]
+              1,
+              1
+            ],
+            0
           ],
           "expected": [
-            300,
             300,
             300
           ]
         },
         {
-          "description": "Clamps fr tracks to 0 when fixed tracks + gaps exceed containerWidth",
+          "description": "Returns empty array when frTracks is empty",
           "input": [
-            300,
-            20,
-            [
-              "250px",
-              "100px",
-              "1fr"
-            ]
+            500,
+            [],
+            10
           ],
-          "expected": [
-            250,
-            100,
-            0
-          ]
+          "expected": []
         }
       ]
     },
@@ -3714,74 +2747,47 @@
         "trapToAvoid": "Calculating `11 * 10 = 110 > 100` and claiming 11 classes beat 1 ID.",
         "modelAnswer": "No! Specificity is compared column-by-column like `[A, B, C]`, not as base-10 arithmetic. `[1, 0, 0]` beats `[0, 11, 0]` because `1 > 0` in the ID column."
       },
-      "problemStatement": "<p>Implement <code>compareCssSpecificity(selectorA, selectorB)</code> to calculate <code>[a, b, c]</code> specificity tuples and determine the winner.</p>\n      <p>For each selector string (supporting <code>#id</code>, <code>.class</code>, <code>[attr]</code>, <code>:pseudo</code>, <code>::pseudoEl</code>, tag names, <code>*</code>, and combinators <code> </code>, <code>&gt;</code>, <code>+</code>, <code>~</code>):</p>\n      <ul>\n        <li><code>a</code> = count of <code>#id</code> tokens</li>\n        <li><code>b</code> = count of <code>.class</code> + <code>[attr]</code> + single-colon <code>:pseudo-class</code> tokens</li>\n        <li><code>c</code> = count of element tag names + double-colon <code>::pseudo-element</code> tokens (ignore <code>*</code>)</li>\n      </ul>\n      <p>Compare tuple <code>A</code> vs <code>B</code> left-to-right; set <code>winner</code> to <code>'A'</code>, <code>'B'</code>, or <code>'TIE'</code>. Return <code>{ specificityA, specificityB, winner }</code>.</p>",
-      "functionName": "compareCssSpecificity",
-      "starterCode": "/**\n * Computes [id, classAttrPseudo, tag] specificity tuples and declares A, B, or TIE.\n * @param {string} selectorA\n * @param {string} selectorB\n * @returns {{ specificityA: number[], specificityB: number[], winner: 'A'|'B'|'TIE' }}\n */\nfunction compareCssSpecificity(selectorA, selectorB) {\n  // Implement here\n}",
-      "referenceSolution": "function compareCssSpecificity(selectorA, selectorB) {\n  function calcSpecificity(sel) {\n    let working = String(sel || '');\n    let a = 0;\n    let b = 0;\n    let c = 0;\n\n    // 1. Extract attribute selectors [attr...]\n    working = working.replace(/\\[[^\\]]+\\]/g, function() {\n      b += 1;\n      return ' ';\n    });\n    // 2. Extract ::pseudo-elements (must run before single :pseudo-class)\n    working = working.replace(/::[a-zA-Z0-9_-]+/g, function() {\n      c += 1;\n      return ' ';\n    });\n    // 3. Extract #id selectors\n    working = working.replace(/#[a-zA-Z0-9_-]+/g, function() {\n      a += 1;\n      return ' ';\n    });\n    // 4. Extract .class selectors\n    working = working.replace(/\\.[a-zA-Z0-9_-]+/g, function() {\n      b += 1;\n      return ' ';\n    });\n    // 5. Extract :pseudo-class selectors\n    working = working.replace(/:[a-zA-Z0-9_-]+(?:\\([^)]*\\))?/g, function() {\n      b += 1;\n      return ' ';\n    });\n    // 6. Remove combinators and *\n    working = working.replace(/[>+~*]/g, ' ');\n    const tags = working.trim().split(/\\s+/).filter(Boolean);\n    c += tags.length;\n\n    return [a, b, c];\n  }\n\n  const specificityA = calcSpecificity(selectorA);\n  const specificityB = calcSpecificity(selectorB);\n\n  let winner = 'TIE';\n  for (let i = 0; i < 3; i++) {\n    if (specificityA[i] > specificityB[i]) {\n      winner = 'A';\n      break;\n    } else if (specificityB[i] > specificityA[i]) {\n      winner = 'B';\n      break;\n    }\n  }\n\n  return { specificityA, specificityB, winner };\n}",
+      "problemStatement": "<p>Write <code>computeSpecificityScore(selector)</code> to calculate a <code>[ids, classes, tags]</code> CSS specificity tuple for a space-separated selector.</p>\n      <ul>\n        <li>Split <code>selector.trim()</code> on whitespace (<code>/\\s+/</code>).</li>\n        <li>Tokens starting with <code>'#'</code> increment <code>ids</code>.</li>\n        <li>Tokens starting with <code>'.'</code> increment <code>classes</code>.</li>\n        <li>All other non-empty tokens increment <code>tags</code>.</li>\n        <li>Return <code>[ids, classes, tags]</code>.</li>\n      </ul>",
+      "functionName": "computeSpecificityScore",
+      "starterCode": "/**\n * Computes [ids, classes, tags] specificity counts for a space-separated CSS selector.\n * @param {string} selector\n * @returns {[number, number, number]}\n */\nfunction computeSpecificityScore(selector) {\n  // Implement here\n}",
+      "referenceSolution": "function computeSpecificityScore(selector) {\n  let ids = 0;\n  let classes = 0;\n  let tags = 0;\n\n  // Split selector into individual tokens by whitespace\n  const tokens = selector.trim().split(/\\s+/).filter(Boolean);\n\n  for (const token of tokens) {\n    if (token.startsWith('#')) {\n      ids += 1;\n    } else if (token.startsWith('.')) {\n      classes += 1;\n    } else {\n      tags += 1;\n    }\n  }\n\n  return [ids, classes, tags];\n}",
       "hints": [
-        "Match ::pseudo-elements before :pseudo-classes so ::before counts as 1 tag-level (c) rather than a pseudo-class (b).",
-        "Strip [attr], #id, .class, ::pseudoEl, :pseudoClass, and combinators first; remaining non-empty tokens are element tags."
+        "Split by `/\\s+/` and filter out empty strings with `.filter(Boolean)`.",
+        "Check `token.startsWith('#')` for IDs, `token.startsWith('.')` for classes, and `else` for tags."
       ],
       "tests": [
         {
-          "description": "One ID beats multiple chained classes",
+          "description": "Counts ID, class, and tag tokens accurately",
           "input": [
-            "#order-panel button",
-            ".trade-form .btn.btn-buy:hover"
+            "#header .nav ul li"
           ],
-          "expected": {
-            "specificityA": [
-              1,
-              0,
-              1
-            ],
-            "specificityB": [
-              0,
-              4,
-              0
-            ],
-            "winner": "A"
-          }
+          "expected": [
+            1,
+            1,
+            2
+          ]
         },
         {
-          "description": "Handles attributes, pseudo-elements, and universal selector",
+          "description": "Counts multiple classes and tags",
           "input": [
-            "* > div.card::before",
-            "input[type=\"number\"].qty-input"
+            ".card .title span"
           ],
-          "expected": {
-            "specificityA": [
-              0,
-              1,
-              2
-            ],
-            "specificityB": [
-              0,
-              2,
-              1
-            ],
-            "winner": "B"
-          }
+          "expected": [
+            0,
+            2,
+            1
+          ]
         },
         {
-          "description": "Detects exact TIE in specificity",
+          "description": "Returns [0, 0, 0] for empty selector",
           "input": [
-            "nav > ul li.active",
-            "header ul > li:first-child"
+            "   "
           ],
-          "expected": {
-            "specificityA": [
-              0,
-              1,
-              3
-            ],
-            "specificityB": [
-              0,
-              1,
-              3
-            ],
-            "winner": "TIE"
-          }
+          "expected": [
+            0,
+            0,
+            0
+          ]
         }
       ]
     },
@@ -3831,77 +2837,44 @@
         "trapToAvoid": "Saying `border-box` includes `margin` inside `width`. (Margin is NEVER inside `width`!)",
         "modelAnswer": "With CSS’s default `content-box`, adding `padding: 16px` or `border: 1px` to a `width: 50%` column makes it wider than 50% and forces wrapping. `border-box` keeps declared `width`/`height` equal to content + padding + border (excluding margin), making responsive sizing predictable."
       },
-      "problemStatement": "<p>Implement <code>calculateBoxDimensions(spec)</code> to compute exact inner, visible, and total footprint dimensions under <code>'content-box'</code> vs. <code>'border-box'</code>.</p>\n      <p>Given uniform <code>spec = { width, height, padding, border, margin, boxSizing }</code>:</p>\n      <ul>\n        <li>If <code>boxSizing === 'content-box'</code>:\n          <ul>\n            <li><code>contentWidth = width</code>, <code>contentHeight = height</code></li>\n            <li><code>borderBoxWidth = width + 2 * padding + 2 * border</code></li>\n            <li><code>borderBoxHeight = height + 2 * padding + 2 * border</code></li>\n          </ul>\n        </li>\n        <li>If <code>boxSizing === 'border-box'</code>:\n          <ul>\n            <li><code>borderBoxWidth = width</code>, <code>borderBoxHeight = height</code></li>\n            <li><code>contentWidth = Math.max(0, width - 2 * padding - 2 * border)</code></li>\n            <li><code>contentHeight = Math.max(0, height - 2 * padding - 2 * border)</code></li>\n          </ul>\n        </li>\n        <li>In both modes: <code>footprintWidth = borderBoxWidth + 2 * margin</code> and <code>footprintHeight = borderBoxHeight + 2 * margin</code>.</li>\n      </ul>\n      <p>Return <code>{ contentWidth, contentHeight, borderBoxWidth, borderBoxHeight, footprintWidth, footprintHeight }</code>.</p>",
-      "functionName": "calculateBoxDimensions",
-      "starterCode": "/**\n * Computes CSS Box Model content, border-box, and total margin footprint sizes.\n * @param {{width: number, height: number, padding: number, border: number, margin: number, boxSizing: 'content-box'|'border-box'}} spec\n * @returns {{ contentWidth: number, contentHeight: number, borderBoxWidth: number, borderBoxHeight: number, footprintWidth: number, footprintHeight: number }}\n */\nfunction calculateBoxDimensions(spec) {\n  // Implement here\n}",
-      "referenceSolution": "function calculateBoxDimensions(spec) {\n  const extra = 2 * spec.padding + 2 * spec.border;\n  let contentWidth;\n  let contentHeight;\n  let borderBoxWidth;\n  let borderBoxHeight;\n\n  if (spec.boxSizing === 'border-box') {\n    borderBoxWidth = spec.width;\n    borderBoxHeight = spec.height;\n    contentWidth = Math.max(0, spec.width - extra);\n    contentHeight = Math.max(0, spec.height - extra);\n  } else {\n    contentWidth = spec.width;\n    contentHeight = spec.height;\n    borderBoxWidth = spec.width + extra;\n    borderBoxHeight = spec.height + extra;\n  }\n\n  return {\n    contentWidth,\n    contentHeight,\n    borderBoxWidth,\n    borderBoxHeight,\n    footprintWidth: borderBoxWidth + 2 * spec.margin,\n    footprintHeight: borderBoxHeight + 2 * spec.margin\n  };\n}",
+      "problemStatement": "<p>Write <code>getRenderedBoxWidth(width, paddingX, borderX, boxSizing)</code> to compare CSS <code>content-box</code> vs. <code>border-box</code>.</p>\n      <ul>\n        <li>If <code>boxSizing === 'border-box'</code>, return <code>width</code> directly (padding and border stay inside).</li>\n        <li>Otherwise (<code>'content-box'</code>), return <code>width + paddingX * 2 + borderX * 2</code> (left + right padding and border are added outside).</li>\n      </ul>",
+      "functionName": "getRenderedBoxWidth",
+      "starterCode": "/**\n * Computes total rendered horizontal width under border-box vs. content-box sizing.\n * @param {number} width\n * @param {number} paddingX\n * @param {number} borderX\n * @param {'border-box'|'content-box'} boxSizing\n * @returns {number}\n */\nfunction getRenderedBoxWidth(width, paddingX, borderX, boxSizing) {\n  // Implement here\n}",
+      "referenceSolution": "function getRenderedBoxWidth(width, paddingX, borderX, boxSizing) {\n  // Under border-box, width already includes padding and border\n  if (boxSizing === 'border-box') {\n    return width;\n  }\n\n  // Under content-box, left+right padding and border add onto content width\n  return width + paddingX * 2 + borderX * 2;\n}",
       "hints": [
-        "Remember both left+right (and top+bottom) count twice: extra = 2 * padding + 2 * border.",
-        "Margin is always added outside borderBoxWidth/Height in both boxSizing modes."
+        "Check `if (boxSizing === 'border-box') return width;`.",
+        "Remember padding and border apply to BOTH left and right sides (`* 2`)."
       ],
       "tests": [
         {
-          "description": "Expands border-box outward in content-box mode",
+          "description": "border-box keeps total rendered width equal to width",
           "input": [
-            {
-              "width": 300,
-              "height": 100,
-              "padding": 16,
-              "border": 2,
-              "margin": 10,
-              "boxSizing": "content-box"
-            }
+            300,
+            16,
+            2,
+            "border-box"
           ],
-          "expected": {
-            "contentWidth": 300,
-            "contentHeight": 100,
-            "borderBoxWidth": 336,
-            "borderBoxHeight": 136,
-            "footprintWidth": 356,
-            "footprintHeight": 156
-          }
+          "expected": 300
         },
         {
-          "description": "Absorbs padding and border inside width/height in border-box mode",
+          "description": "content-box adds left+right padding and border",
           "input": [
-            {
-              "width": 300,
-              "height": 100,
-              "padding": 16,
-              "border": 2,
-              "margin": 10,
-              "boxSizing": "border-box"
-            }
+            300,
+            16,
+            2,
+            "content-box"
           ],
-          "expected": {
-            "contentWidth": 264,
-            "contentHeight": 64,
-            "borderBoxWidth": 300,
-            "borderBoxHeight": 100,
-            "footprintWidth": 320,
-            "footprintHeight": 120
-          }
+          "expected": 336
         },
         {
-          "description": "Clamps inner content dimensions to 0 when padding exceeds border-box size",
+          "description": "content-box with zero padding and border matches width",
           "input": [
-            {
-              "width": 20,
-              "height": 20,
-              "padding": 15,
-              "border": 2,
-              "margin": 0,
-              "boxSizing": "border-box"
-            }
+            200,
+            0,
+            0,
+            "content-box"
           ],
-          "expected": {
-            "contentWidth": 0,
-            "contentHeight": 0,
-            "borderBoxWidth": 20,
-            "borderBoxHeight": 20,
-            "footprintWidth": 20,
-            "footprintHeight": 20
-          }
+          "expected": 200
         }
       ]
     },
@@ -3951,88 +2924,35 @@
         "trapToAvoid": "Saying `min-width` is faster for the GPU to render.",
         "modelAnswer": "Mobile-first (`min-width`) keeps the base layout simple (1 column, linear flow) and layers multi-column enhancements progressively as screen width increases. Desktop-first forces mobile styles to reset/undo margins, grids, and floats—creating bloated CSS and harder specificity overrides."
       },
-      "problemStatement": "<p>Implement <code>resolveResponsiveColumns(viewportWidth, breakpoints)</code> to evaluate mobile-first (<code>min-width</code>) breakpoints—even if the input array is passed unsorted.</p>\n      <ul>\n        <li><code>breakpoints</code> is an array of <code>{ minWidth: number, columns: number, layoutName: string }</code>.</li>\n        <li>Filter for all entries where <code>bp.minWidth &lt;= viewportWidth</code>, and choose the one with the <strong>highest</strong> <code>minWidth</code>.</li>\n        <li>If no breakpoint matches (e.g. <code>viewportWidth</code> is smaller than the smallest <code>minWidth</code>), return <code>{ columns: 1, layoutName: 'mobile-fallback', matchedMinWidth: 0 }</code>.</li>\n      </ul>\n      <p>Otherwise return <code>{ columns: best.columns, layoutName: best.layoutName, matchedMinWidth: best.minWidth }</code>.</p>",
-      "functionName": "resolveResponsiveColumns",
-      "starterCode": "/**\n * Resolves the active mobile-first breakpoint for a given viewport width.\n * @param {number} viewportWidth\n * @param {Array<{minWidth: number, columns: number, layoutName: string}>} breakpoints\n * @returns {{ columns: number, layoutName: string, matchedMinWidth: number }}\n */\nfunction resolveResponsiveColumns(viewportWidth, breakpoints) {\n  // Implement here\n}",
-      "referenceSolution": "function resolveResponsiveColumns(viewportWidth, breakpoints) {\n  let best = null;\n  for (let i = 0; i < breakpoints.length; i++) {\n    const bp = breakpoints[i];\n    if (bp.minWidth <= viewportWidth) {\n      if (!best || bp.minWidth > best.minWidth) {\n        best = bp;\n      }\n    }\n  }\n  if (!best) {\n    return { columns: 1, layoutName: 'mobile-fallback', matchedMinWidth: 0 };\n  }\n  return {\n    columns: best.columns,\n    layoutName: best.layoutName,\n    matchedMinWidth: best.minWidth\n  };\n}",
+      "problemStatement": "<p>Write <code>getResponsiveColumns(viewportWidth)</code> following a mobile-first responsive breakpoint cascade.</p>\n      <ul>\n        <li><code>viewportWidth &lt; 640</code> (mobile) -&gt; return <code>1</code></li>\n        <li><code>640 &lt;= viewportWidth &lt; 1024</code> (tablet) -&gt; return <code>2</code></li>\n        <li><code>viewportWidth &gt;= 1024</code> (desktop) -&gt; return <code>3</code></li>\n      </ul>",
+      "functionName": "getResponsiveColumns",
+      "starterCode": "/**\n * Returns the grid column count (1, 2, or 3) for a given viewport width in pixels.\n * @param {number} viewportWidth\n * @returns {number}\n */\nfunction getResponsiveColumns(viewportWidth) {\n  // Implement here\n}",
+      "referenceSolution": "function getResponsiveColumns(viewportWidth) {\n  // Mobile screens (< 640px) stack in 1 column\n  if (viewportWidth < 640) {\n    return 1;\n  }\n  // Tablet screens (640px to 1023px) use 2 columns\n  if (viewportWidth < 1024) {\n    return 2;\n  }\n  // Desktop screens (1024px and wider) expand to 3 columns\n  return 3;\n}",
       "hints": [
-        "Track the best matching breakpoint where bp.minWidth <= viewportWidth and bp.minWidth > best.minWidth.",
-        "Do not assume the input breakpoints array is already sorted."
+        "Use sequential `if` checks starting from the smallest breakpoint (`< 640`, then `< 1024`).",
+        "Return `3` as the desktop fallback when width is 1024 or larger."
       ],
       "tests": [
         {
-          "description": "Selects highest matching minWidth even from unsorted breakpoints",
+          "description": "Mobile viewport (375px) returns 1 column",
           "input": [
-            1200,
-            [
-              {
-                "minWidth": 1280,
-                "columns": 4,
-                "layoutName": "xl-desk"
-              },
-              {
-                "minWidth": 768,
-                "columns": 2,
-                "layoutName": "tablet"
-              },
-              {
-                "minWidth": 1024,
-                "columns": 3,
-                "layoutName": "laptop"
-              },
-              {
-                "minWidth": 0,
-                "columns": 1,
-                "layoutName": "mobile"
-              }
-            ]
+            375
           ],
-          "expected": {
-            "columns": 3,
-            "layoutName": "laptop",
-            "matchedMinWidth": 1024
-          }
+          "expected": 1
         },
         {
-          "description": "Matches exact boundary width inclusively (>= minWidth)",
+          "description": "Tablet viewport (768px) returns 2 columns",
           "input": [
-            768,
-            [
-              {
-                "minWidth": 0,
-                "columns": 1,
-                "layoutName": "mobile"
-              },
-              {
-                "minWidth": 768,
-                "columns": 2,
-                "layoutName": "tablet"
-              }
-            ]
+            768
           ],
-          "expected": {
-            "columns": 2,
-            "layoutName": "tablet",
-            "matchedMinWidth": 768
-          }
+          "expected": 2
         },
         {
-          "description": "Returns mobile-fallback when no breakpoint qualifies",
+          "description": "Desktop viewport (1280px) returns 3 columns",
           "input": [
-            320,
-            [
-              {
-                "minWidth": 640,
-                "columns": 2,
-                "layoutName": "sm"
-              }
-            ]
+            1280
           ],
-          "expected": {
-            "columns": 1,
-            "layoutName": "mobile-fallback",
-            "matchedMinWidth": 0
-          }
+          "expected": 3
         }
       ]
     },
@@ -4082,71 +3002,62 @@
         "trapToAvoid": "Recommending storing sensitive auth refresh tokens in `localStorage`.",
         "modelAnswer": "`localStorage` persists across restarts (~5MB) and is accessible by any JS on the origin (vulnerable to XSS!). `sessionStorage` (~5MB) is scoped to a single browser tab. Cookies (~4KB) are sent automatically with matching HTTP requests; setting `HttpOnly; Secure; SameSite=Lax` prevents JS/XSS theft of session tokens."
       },
-      "problemStatement": "<p>Implement <code>persistWatchlistToStorage(rawExisting, symbolToAdd, maxBytes)</code> to simulate resilient <code>localStorage</code> read/merge/quota validation.</p>\n      <ul>\n        <li>Attempt to parse <code>rawExisting</code> with <code>JSON.parse</code> inside <code>try/catch</code>:\n          <ul>\n            <li>If <code>rawExisting</code> is empty/null/invalid JSON or not an Array of strings, recover with <code>recovered = true</code> (only if <code>rawExisting</code> was non-empty &amp; invalid/non-array) and start from <code>[]</code>.</li>\n          </ul>\n        </li>\n        <li>Normalize <code>symbolToAdd</code> (<code>trim().toUpperCase()</code>); append it to the list if non-empty and not already included.</li>\n        <li>Serialize with <code>JSON.stringify(nextList)</code> and compute <code>bytesUsed = serialized.length</code>.</li>\n        <li>If <code>bytesUsed &gt; maxBytes</code>, return <code>{ stored: false, serialized: null, items: nextList, bytesUsed, recovered, error: 'QUOTA_EXCEEDED' }</code>.</li>\n        <li>Otherwise return <code>{ stored: true, serialized, items: nextList, bytesUsed, recovered, error: null }</code>.</li>\n      </ul>",
-      "functionName": "persistWatchlistToStorage",
-      "starterCode": "/**\n * Simulates fault-tolerant localStorage JSON read, merge, and byte-quota enforcement.\n * @param {string|null} rawExisting\n * @param {string} symbolToAdd\n * @param {number} maxBytes\n * @returns {{ stored: boolean, serialized: string|null, items: string[], bytesUsed: number, recovered: boolean, error: string|null }}\n */\nfunction persistWatchlistToStorage(rawExisting, symbolToAdd, maxBytes) {\n  // Implement here\n}",
-      "referenceSolution": "function persistWatchlistToStorage(rawExisting, symbolToAdd, maxBytes) {\n  let items = [];\n  let recovered = false;\n\n  if (rawExisting !== null && rawExisting !== undefined && rawExisting !== '') {\n    try {\n      const parsed = JSON.parse(rawExisting);\n      if (Array.isArray(parsed) && parsed.every(function(x) { return typeof x === 'string'; })) {\n        items = parsed.slice();\n      } else {\n        recovered = true;\n      }\n    } catch (e) {\n      recovered = true;\n    }\n  }\n\n  const normalized = String(symbolToAdd || '').trim().toUpperCase();\n  if (normalized && !items.includes(normalized)) {\n    items.push(normalized);\n  }\n\n  const serialized = JSON.stringify(items);\n  const bytesUsed = serialized.length;\n\n  if (bytesUsed > maxBytes) {\n    return {\n      stored: false,\n      serialized: null,\n      items,\n      bytesUsed,\n      recovered,\n      error: 'QUOTA_EXCEEDED'\n    };\n  }\n\n  return {\n    stored: true,\n    serialized,\n    items,\n    bytesUsed,\n    recovered,\n    error: null\n  };\n}",
+      "problemStatement": "<p>Write <code>saveItemToMockStorage(key, value, maxBytes)</code> to safely serialize data for <code>localStorage</code> with a size guard.</p>\n      <ul>\n        <li>Serialize <code>const serialized = JSON.stringify(value)</code> and measure <code>const bytes = serialized.length</code>.</li>\n        <li>If <code>bytes &gt; maxBytes</code>, return <code>{ saved: false, reason: 'QUOTA_EXCEEDED', bytes }</code>.</li>\n        <li>Otherwise return <code>{ saved: true, key, serialized, bytes }</code>.</li>\n      </ul>",
+      "functionName": "saveItemToMockStorage",
+      "starterCode": "/**\n * Serializes a value to JSON and checks it against a byte quota before saving.\n * @param {string} key\n * @param {any} value\n * @param {number} maxBytes\n * @returns {Object}\n */\nfunction saveItemToMockStorage(key, value, maxBytes) {\n  // Implement here\n}",
+      "referenceSolution": "function saveItemToMockStorage(key, value, maxBytes) {\n  // localStorage only stores strings, so convert the value with JSON.stringify\n  const serialized = JSON.stringify(value);\n  const bytes = serialized.length;\n\n  // Reject writes that exceed the allowed storage quota\n  if (bytes > maxBytes) {\n    return { saved: false, reason: 'QUOTA_EXCEEDED', bytes };\n  }\n\n  return { saved: true, key, serialized, bytes };\n}",
       "hints": [
-        "Wrap JSON.parse(rawExisting) in try/catch and verify Array.isArray(parsed) with string elements.",
-        "Set recovered = true only when rawExisting was non-empty and failed JSON/array validation."
+        "Use `JSON.stringify(value)` and check `serialized.length > maxBytes`.",
+        "Return the exact `{ saved: false, reason: 'QUOTA_EXCEEDED', bytes }` shape on overflow."
       ],
       "tests": [
         {
-          "description": "Parses existing JSON watchlist, appends unique symbol, and serializes within quota",
+          "description": "Saves serialized payload when within quota",
           "input": [
-            "[\"AAPL\",\"MSFT\"]",
-            " nvda ",
+            "watchlist",
+            [
+              "AAPL",
+              "MSFT"
+            ],
             100
           ],
           "expected": {
-            "stored": true,
-            "serialized": "[\"AAPL\",\"MSFT\",\"NVDA\"]",
-            "items": [
-              "AAPL",
-              "MSFT",
-              "NVDA"
-            ],
-            "bytesUsed": 22,
-            "recovered": false,
-            "error": null
+            "saved": true,
+            "key": "watchlist",
+            "serialized": "[\"AAPL\",\"MSFT\"]",
+            "bytes": 15
           }
         },
         {
-          "description": "Self-heals corrupted JSON storage cleanly",
+          "description": "Blocks payload that exceeds maxBytes",
           "input": [
-            "{broken_json",
-            "TSLA",
-            50
+            "watchlist",
+            [
+              "AAPL",
+              "MSFT"
+            ],
+            10
           ],
           "expected": {
-            "stored": true,
-            "serialized": "[\"TSLA\"]",
-            "items": [
-              "TSLA"
-            ],
-            "bytesUsed": 8,
-            "recovered": true,
-            "error": null
+            "saved": false,
+            "reason": "QUOTA_EXCEEDED",
+            "bytes": 15
           }
         },
         {
-          "description": "Blocks write cleanly when serialized payload exceeds maxBytes quota",
+          "description": "Allows payload exactly equal to maxBytes",
           "input": [
-            "[\"AAPL\",\"MSFT\"]",
-            "GOOGL",
-            15
+            "prefs",
+            {
+              "dark": true
+            },
+            13
           ],
           "expected": {
-            "stored": false,
-            "serialized": null,
-            "items": [
-              "AAPL",
-              "MSFT",
-              "GOOGL"
-            ],
-            "bytesUsed": 23,
-            "recovered": false,
-            "error": "QUOTA_EXCEEDED"
+            "saved": true,
+            "key": "prefs",
+            "serialized": "{\"dark\":true}",
+            "bytes": 13
           }
         }
       ]
@@ -4197,63 +3108,41 @@
         "trapToAvoid": "Saying `Authorization` and `authorization` are two separate headers.",
         "modelAnswer": "Per HTTP specifications, header field names are case-insensitive (`Content-Type` === `content-type`), and HTTP/2 requires lowercase names. Normalizing keys to lowercase during parsing prevents bugs where a proxy or client alters capitalization."
       },
-      "problemStatement": "<p>Implement <code>parseHttpRequest(rawRequest)</code> to parse a raw HTTP/1.1 request string (supporting both <code>\\r\\n</code> and <code>\\n</code> line endings).</p>\n      <ul>\n        <li>Split headers and body at the first blank line (<code>\\r\\n\\r\\n</code> or <code>\\n\\n</code>). If no blank line exists, body is <code>''</code>.</li>\n        <li>Parse the first line as <code>METHOD target version</code>:\n          <ul>\n            <li>Separate <code>target</code> on <code>'?'</code> into <code>path</code> and <code>queryString</code> (<code>''</code> if no <code>'?'</code>).</li>\n          </ul>\n        </li>\n        <li>Parse all remaining header lines into <code>headers</code> with <strong>lowercased</strong> trimmed keys and trimmed values—splitting strictly on the <strong>first</strong> <code>':'</code> so values containing colons (e.g. <code>localhost:3000</code>) stay intact!</li>\n      </ul>\n      <p>Return <code>{ method, path, queryString, version, headers, body }</code>.</p>",
-      "functionName": "parseHttpRequest",
-      "starterCode": "/**\n * Parses a raw HTTP/1.1 request message into method, path, queryString, version, headers, and body.\n * @param {string} rawRequest\n * @returns {{ method: string, path: string, queryString: string, version: string, headers: Object<string, string>, body: string }}\n */\nfunction parseHttpRequest(rawRequest) {\n  // Implement here\n}",
-      "referenceSolution": "function parseHttpRequest(rawRequest) {\n  const normalized = String(rawRequest || '').replace(/\\r\\n/g, '\\n');\n  const sepIdx = normalized.indexOf('\\n\\n');\n  const headPart = sepIdx === -1 ? normalized : normalized.slice(0, sepIdx);\n  const body = sepIdx === -1 ? '' : normalized.slice(sepIdx + 2);\n\n  const lines = headPart.split('\\n');\n  const requestLine = (lines[0] || '').trim().split(/\\s+/);\n  const method = (requestLine[0] || '').toUpperCase();\n  const target = requestLine[1] || '/';\n  const version = requestLine[2] || 'HTTP/1.1';\n\n  const qIdx = target.indexOf('?');\n  const path = qIdx === -1 ? target : target.slice(0, qIdx);\n  const queryString = qIdx === -1 ? '' : target.slice(qIdx + 1);\n\n  const headers = {};\n  for (let i = 1; i < lines.length; i++) {\n    const line = lines[i];\n    if (!line.trim()) continue;\n    const colonIdx = line.indexOf(':');\n    if (colonIdx === -1) continue;\n    const key = line.slice(0, colonIdx).trim().toLowerCase();\n    const val = line.slice(colonIdx + 1).trim();\n    headers[key] = val;\n  }\n\n  return { method, path, queryString, version, headers, body };\n}",
+      "problemStatement": "<p>Write <code>buildHttpRequestHead(method, path, host)</code> to format a clean HTTP/1.1 request start-line and <code>Host</code> header.</p>\n      <ul>\n        <li>Uppercase <code>method</code> (e.g. <code>'get'</code> -&gt; <code>'GET'</code>).</li>\n        <li>Ensure <code>path</code> begins with <code>'/'</code> (prepend <code>'/'</code> if missing).</li>\n        <li>Return <code>`${upperMethod} ${cleanPath} HTTP/1.1\\nHost: ${host}`</code>.</li>\n      </ul>",
+      "functionName": "buildHttpRequestHead",
+      "starterCode": "/**\n * Formats an HTTP/1.1 request line and Host header.\n * @param {string} method\n * @param {string} path\n * @param {string} host\n * @returns {string}\n */\nfunction buildHttpRequestHead(method, path, host) {\n  // Implement here\n}",
+      "referenceSolution": "function buildHttpRequestHead(method, path, host) {\n  // HTTP methods like GET and POST are uppercase by convention\n  const upperMethod = method.trim().toUpperCase();\n  // Ensure the path always starts with a leading slash\n  const cleanPath = path.startsWith('/') ? path : '/' + path;\n\n  // Format the HTTP/1.1 request line followed by the Host header\n  return `${upperMethod} ${cleanPath} HTTP/1.1\\nHost: ${host}`;\n}",
       "hints": [
-        "Normalize \\r\\n to \\n first, then split on the first \\n\\n into headPart and body.",
-        "Use line.indexOf(\":\") and slice() so colons inside header values (like Host: localhost:8080) are preserved."
+        "Normalize the method with `method.trim().toUpperCase()`.",
+        "Check `path.startsWith('/')` and prepend `'/'` if needed."
       ],
       "tests": [
         {
-          "description": "Parses POST request with query string, port-containing Host header, and JSON body",
+          "description": "Formats GET request with leading slash",
           "input": [
-            "POST /api/orders?dryRun=true HTTP/1.1\r\nHost: localhost:8080\r\nContent-Type: application/json\r\n\r\n{\"symbol\":\"AAPL\"}"
+            "get",
+            "/api/orders",
+            "api.nexustrade.dev"
           ],
-          "expected": {
-            "method": "POST",
-            "path": "/api/orders",
-            "queryString": "dryRun=true",
-            "version": "HTTP/1.1",
-            "headers": {
-              "host": "localhost:8080",
-              "content-type": "application/json"
-            },
-            "body": "{\"symbol\":\"AAPL\"}"
-          }
+          "expected": "GET /api/orders HTTP/1.1\nHost: api.nexustrade.dev"
         },
         {
-          "description": "Parses GET request without query string or body",
+          "description": "Prepends leading slash when omitted",
           "input": [
-            "GET /health HTTP/1.1\nAccept: application/json"
+            "post",
+            "login",
+            "auth.local"
           ],
-          "expected": {
-            "method": "GET",
-            "path": "/health",
-            "queryString": "",
-            "version": "HTTP/1.1",
-            "headers": {
-              "accept": "application/json"
-            },
-            "body": ""
-          }
+          "expected": "POST /login HTTP/1.1\nHost: auth.local"
         },
         {
-          "description": "Preserves blank body cleanly when trailing double-newline exists",
+          "description": "Formats root path cleanly",
           "input": [
-            "DELETE /api/orders/99 HTTP/1.1\nAuthorization: Bearer tok:123\n\n"
+            "DELETE",
+            "/",
+            "example.com"
           ],
-          "expected": {
-            "method": "DELETE",
-            "path": "/api/orders/99",
-            "queryString": "",
-            "version": "HTTP/1.1",
-            "headers": {
-              "authorization": "Bearer tok:123"
-            },
-            "body": ""
-          }
+          "expected": "DELETE / HTTP/1.1\nHost: example.com"
         }
       ]
     },
@@ -4303,55 +3192,43 @@
         "trapToAvoid": "Saying `try { await fetch(...) } catch (e)` automatically catches 404 and 500 errors.",
         "modelAnswer": "No! The Fetch API only rejects on network-level failures (offline, DNS failure, aborted request). An HTTP 404 or 500 response resolves the Promise normally with `res.ok === false` and `res.status === 404/500`. You must explicitly check `if (!res.ok) throw ...`."
       },
-      "problemStatement": "<p>Implement <code>classifyHttpStatus(statusCode, method)</code> to classify an HTTP status code and determine retry behavior.</p>\n      <ul>\n        <li>Determine <code>category</code>:\n          <ul>\n            <li>100–199 -> <code>'1xx'</code>, 200–299 -> <code>'2xx'</code>, 300–399 -> <code>'3xx'</code>, 400–499 -> <code>'4xx'</code>, 500–599 -> <code>'5xx'</code>, otherwise -> <code>'invalid'</code>.</li>\n          </ul>\n        </li>\n        <li><code>ok = statusCode &gt;= 200 && statusCode &lt;= 299</code>.</li>\n        <li>Compute <code>isIdempotentMethod = ['GET', 'HEAD', 'PUT', 'DELETE', 'OPTIONS'].includes(String(method).toUpperCase())</code>.</li>\n        <li>Compute <code>retryable</code>:\n          <ul>\n            <li>Always <code>true</code> for <code>429</code> (rate limit).</li>\n            <li><code>true</code> for <code>502</code>, <code>503</code>, <code>504</code> ONLY when <code>isIdempotentMethod</code> is <code>true</code>.</li>\n            <li><code>false</code> for everything else.</li>\n          </ul>\n        </li>\n        <li>Set <code>action</code>: <code>'PROCEED'</code> if <code>ok</code>, <code>'REDIRECT'</code> if <code>3xx</code>, <code>'RETRY_WITH_BACKOFF'</code> if <code>retryable</code>, otherwise <code>'FAIL_FAST'</code>.</li>\n      </ul>\n      <p>Return <code>{ statusCode, category, ok, retryable, action }</code>.</p>",
-      "functionName": "classifyHttpStatus",
-      "starterCode": "/**\n * Classifies HTTP status code and computes idempotency-aware retry policy.\n * @param {number} statusCode\n * @param {string} method\n * @returns {{ statusCode: number, category: string, ok: boolean, retryable: boolean, action: string }}\n */\nfunction classifyHttpStatus(statusCode, method) {\n  // Implement here\n}",
-      "referenceSolution": "function classifyHttpStatus(statusCode, method) {\n  let category = 'invalid';\n  if (statusCode >= 100 && statusCode <= 199) category = '1xx';\n  else if (statusCode >= 200 && statusCode <= 299) category = '2xx';\n  else if (statusCode >= 300 && statusCode <= 399) category = '3xx';\n  else if (statusCode >= 400 && statusCode <= 499) category = '4xx';\n  else if (statusCode >= 500 && statusCode <= 599) category = '5xx';\n\n  const ok = statusCode >= 200 && statusCode <= 299;\n  const upperMethod = String(method || '').toUpperCase();\n  const isIdempotent = ['GET', 'HEAD', 'PUT', 'DELETE', 'OPTIONS'].includes(upperMethod);\n\n  const retryable = statusCode === 429 || (isIdempotent && (statusCode === 502 || statusCode === 503 || statusCode === 504));\n\n  let action = 'FAIL_FAST';\n  if (ok) action = 'PROCEED';\n  else if (category === '3xx') action = 'REDIRECT';\n  else if (retryable) action = 'RETRY_WITH_BACKOFF';\n\n  return { statusCode, category, ok, retryable, action };\n}",
+      "problemStatement": "<p>Write <code>getHttpStatusCategory(statusCode)</code> to classify HTTP status codes and decide whether a client should retry.</p>\n      <ul>\n        <li><code>200–299</code> -&gt; <code>{ category: 'SUCCESS', retryable: false }</code></li>\n        <li><code>400–499</code> -&gt; <code>{ category: 'CLIENT_ERROR', retryable: false }</code></li>\n        <li><code>500–599</code> -&gt; <code>{ category: 'SERVER_ERROR', retryable: true }</code></li>\n        <li>Any other code -&gt; <code>{ category: 'OTHER', retryable: false }</code></li>\n      </ul>",
+      "functionName": "getHttpStatusCategory",
+      "starterCode": "/**\n * Classifies an HTTP status code into a category and retryability flag.\n * @param {number} statusCode\n * @returns {{ category: string, retryable: boolean }}\n */\nfunction getHttpStatusCategory(statusCode) {\n  // Implement here\n}",
+      "referenceSolution": "function getHttpStatusCategory(statusCode) {\n  // 2xx means the request succeeded; no retry needed\n  if (statusCode >= 200 && statusCode <= 299) {\n    return { category: 'SUCCESS', retryable: false };\n  }\n  // 4xx means the client sent bad input or lacked auth; retrying won't help\n  if (statusCode >= 400 && statusCode <= 499) {\n    return { category: 'CLIENT_ERROR', retryable: false };\n  }\n  // 5xx means temporary server failure; safe to retry\n  if (statusCode >= 500 && statusCode <= 599) {\n    return { category: 'SERVER_ERROR', retryable: true };\n  }\n\n  return { category: 'OTHER', retryable: false };\n}",
       "hints": [
-        "Check statusCode === 429 first for retryable, then (isIdempotent && [502, 503, 504]).",
-        "POST is NOT idempotent, so a 503 on POST returns retryable: false and action: \"FAIL_FAST\"."
+        "Use range checks like `statusCode >= 200 && statusCode <= 299`.",
+        "Only `500–599` (`SERVER_ERROR`) should have `retryable: true`."
       ],
       "tests": [
         {
-          "description": "Treats 201 Created on POST as ok: true and PROCEED",
+          "description": "Classifies 201 Created as SUCCESS",
           "input": [
-            201,
-            "POST"
+            201
           ],
           "expected": {
-            "statusCode": 201,
-            "category": "2xx",
-            "ok": true,
-            "retryable": false,
-            "action": "PROCEED"
+            "category": "SUCCESS",
+            "retryable": false
           }
         },
         {
-          "description": "Allows retry on 503 for idempotent GET, blocks retry for POST",
+          "description": "Classifies 404 Not Found as non-retryable CLIENT_ERROR",
           "input": [
-            503,
-            "get"
+            404
           ],
           "expected": {
-            "statusCode": 503,
-            "category": "5xx",
-            "ok": false,
-            "retryable": true,
-            "action": "RETRY_WITH_BACKOFF"
+            "category": "CLIENT_ERROR",
+            "retryable": false
           }
         },
         {
-          "description": "Refuses unsafe retry on 504 POST while allowing 429 rate-limit backoff",
+          "description": "Classifies 503 Service Unavailable as retryable SERVER_ERROR",
           "input": [
-            504,
-            "POST"
+            503
           ],
           "expected": {
-            "statusCode": 504,
-            "category": "5xx",
-            "ok": false,
-            "retryable": false,
-            "action": "FAIL_FAST"
+            "category": "SERVER_ERROR",
+            "retryable": true
           }
         }
       ]
@@ -4402,65 +3279,47 @@
         "trapToAvoid": "Using `encodeURI` on a query value containing `&` or `=`.",
         "modelAnswer": "`encodeURI` assumes you are encoding a complete URL, so it does NOT escape `?`, `&`, `=`, or `/`. If a query value is `\"AT&T\"` and you call `encodeURI`, the `&` remains unescaped and breaks the query string! Always use `encodeURIComponent` for individual query keys and values."
       },
-      "problemStatement": "<p>Implement <code>parseAndMergeUrlQuery(rawUrl, overrides)</code> to parse an existing URL's query params, merge overrides, and emit a deterministic sorted URL.</p>\n      <ul>\n        <li>Split <code>rawUrl</code> at the first <code>'?'</code> into <code>basePath</code> and raw query string.</li>\n        <li>Parse existing <code>key=value</code> pairs (skip empty pairs; convert <code>'+'</code> to space before <code>decodeURIComponent</code>).</li>\n        <li>Apply <code>overrides</code> (default <code>{}</code>):\n          <ul>\n            <li>If <code>overrides[k] === null || overrides[k] === undefined</code>, delete key <code>k</code> from params.</li>\n            <li>Otherwise set <code>params[k] = String(overrides[k])</code>.</li>\n          </ul>\n        </li>\n        <li>Sort remaining keys alphabetically (<code>keys.sort()</code>) and build <code>fullUrl</code> using <code>encodeURIComponent(k) + '=' + encodeURIComponent(v)</code> (omit <code>'?'</code> if no params remain).</li>\n      </ul>\n      <p>Return <code>{ basePath, params, fullUrl }</code>.</p>",
-      "functionName": "parseAndMergeUrlQuery",
-      "starterCode": "/**\n * Parses URL query parameters, merges overrides (null deletes), and returns sorted URL.\n * @param {string} rawUrl\n * @param {Object} overrides\n * @returns {{ basePath: string, params: Object<string, string>, fullUrl: string }}\n */\nfunction parseAndMergeUrlQuery(rawUrl, overrides = {}) {\n  // Implement here\n}",
-      "referenceSolution": "function parseAndMergeUrlQuery(rawUrl, overrides = {}) {\n  const qIdx = rawUrl.indexOf('?');\n  const basePath = qIdx === -1 ? rawUrl : rawUrl.slice(0, qIdx);\n  const rawQuery = qIdx === -1 ? '' : rawUrl.slice(qIdx + 1);\n\n  const params = {};\n  if (rawQuery) {\n    const pairs = rawQuery.split('&');\n    for (let i = 0; i < pairs.length; i++) {\n      const part = pairs[i];\n      if (!part) continue;\n      const eqIdx = part.indexOf('=');\n      const rawKey = eqIdx === -1 ? part : part.slice(0, eqIdx);\n      const rawVal = eqIdx === -1 ? '' : part.slice(eqIdx + 1);\n      const k = decodeURIComponent(rawKey.replace(/\\+/g, ' '));\n      const v = decodeURIComponent(rawVal.replace(/\\+/g, ' '));\n      params[k] = v;\n    }\n  }\n\n  const ov = overrides || {};\n  const ovKeys = Object.keys(ov);\n  for (let i = 0; i < ovKeys.length; i++) {\n    const key = ovKeys[i];\n    if (ov[key] === null || ov[key] === undefined) {\n      delete params[key];\n    } else {\n      params[key] = String(ov[key]);\n    }\n  }\n\n  const sortedKeys = Object.keys(params).sort();\n  const encodedPairs = sortedKeys.map(function(k) {\n    return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);\n  });\n  const fullUrl = encodedPairs.length > 0 ? basePath + '?' + encodedPairs.join('&') : basePath;\n\n  return { basePath, params, fullUrl };\n}",
+      "problemStatement": "<p>Write <code>buildQueryUrl(baseUrl, params)</code> to build a URL with properly encoded query parameters.</p>\n      <ul>\n        <li>Loop over <code>Object.entries(params || {})</code> and skip entries where value is <code>null</code>, <code>undefined</code>, or <code>''</code>.</li>\n        <li>Encode each key and value with <code>encodeURIComponent</code> as <code>key=value</code>, joined by <code>'&amp;'</code>.</li>\n        <li>If no query pairs remain, return <code>baseUrl</code>; otherwise return <code>`${baseUrl}?${queryString}`</code>.</li>\n      </ul>",
+      "functionName": "buildQueryUrl",
+      "starterCode": "/**\n * Appends URL-encoded query parameters to a base URL, skipping empty values.\n * @param {string} baseUrl\n * @param {Object} params\n * @returns {string}\n */\nfunction buildQueryUrl(baseUrl, params) {\n  // Implement here\n}",
+      "referenceSolution": "function buildQueryUrl(baseUrl, params) {\n  const pairs = [];\n\n  // Build encoded key=value pairs, skipping empty/null/undefined values\n  for (const [key, value] of Object.entries(params || {})) {\n    if (value !== null && value !== undefined && value !== '') {\n      pairs.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);\n    }\n  }\n\n  // Only append '?' if there is at least one query parameter\n  return pairs.length > 0 ? `${baseUrl}?${pairs.join('&')}` : baseUrl;\n}",
       "hints": [
-        "Convert + to space before decodeURIComponent when reading existing query pairs.",
-        "Delete keys whose override is null or undefined, then sort remaining keys before rebuilding fullUrl."
+        "Filter out `null`, `undefined`, and `''` before calling `encodeURIComponent`.",
+        "Join the encoded pairs with `'&'` and attach after `'?'` only when `pairs.length > 0`."
       ],
       "tests": [
         {
-          "description": "Merges overrides, deletes null params, and encodes special characters",
+          "description": "Builds encoded query string and skips empty fields",
           "input": [
-            "/api/orders?symbol=AAPL&status=OPEN",
+            "/api/orders",
             {
-              "status": null,
-              "page": 2,
-              "note": "S&P 500"
-            }
-          ],
-          "expected": {
-            "basePath": "/api/orders",
-            "params": {
               "symbol": "AAPL",
-              "page": "2",
-              "note": "S&P 500"
-            },
-            "fullUrl": "/api/orders?note=S%26P%20500&page=2&symbol=AAPL"
-          }
-        },
-        {
-          "description": "Decodes + spaces from existing query string cleanly",
-          "input": [
-            "/search?q=blue+chip&limit=10",
-            {
-              "limit": 25
+              "status": "",
+              "page": 2
             }
           ],
-          "expected": {
-            "basePath": "/search",
-            "params": {
-              "q": "blue chip",
-              "limit": "25"
-            },
-            "fullUrl": "/search?limit=25&q=blue%20chip"
-          }
+          "expected": "/api/orders?symbol=AAPL&page=2"
         },
         {
-          "description": "Omits trailing ? when all query parameters are removed",
+          "description": "Encodes spaces safely with encodeURIComponent",
           "input": [
-            "/orders?filter=all",
+            "/search",
             {
-              "filter": null
+              "q": "tech stocks"
             }
           ],
-          "expected": {
-            "basePath": "/orders",
-            "params": {},
-            "fullUrl": "/orders"
-          }
+          "expected": "/search?q=tech%20stocks"
+        },
+        {
+          "description": "Returns baseUrl unchanged when all params are null or empty",
+          "input": [
+            "/api/health",
+            {
+              "filter": null,
+              "tag": ""
+            }
+          ],
+          "expected": "/api/health"
         }
       ]
     },
@@ -4510,75 +3369,62 @@
         "trapToAvoid": "Saying `NaN` serializes as `\"NaN\"` or throws an error.",
         "modelAnswer": "Object properties with `undefined` or function values are silently dropped (inside arrays they become `null`). `Date` instances call `.toJSON()` and become ISO strings. `NaN` and `Infinity` serialize as `null`."
       },
-      "problemStatement": "<p>Implement <code>safeJsonRoundTrip(rawJson, sensitiveKeys)</code> to safely parse raw JSON text and re-serialize it with sensitive fields redacted.</p>\n      <ul>\n        <li>Parse <code>rawJson</code> using <code>JSON.parse</code> inside <code>try/catch</code>. If parsing fails, return <code>{ ok: false, data: null, redactedJson: null, error: 'INVALID_JSON' }</code>.</li>\n        <li>Re-serialize the parsed object using <code>JSON.stringify</code> with a <code>replacer</code> function:\n          <ul>\n            <li>Match keys case-insensitively against <code>sensitiveKeys</code> (e.g., <code>'apiKey'</code> matches <code>'apiKey'</code> and <code>'apikey'</code>).</li>\n            <li>Replace any matching key's value (at top level or nested inside objects/arrays!) with <code>'[REDACTED]'</code>.</li>\n          </ul>\n        </li>\n        <li>Also return <code>data</code> as the redacted parsed object (<code>JSON.parse(redactedJson)</code>).</li>\n      </ul>\n      <p>Return <code>{ ok: true, data, redactedJson, error: null }</code>.</p>",
-      "functionName": "safeJsonRoundTrip",
-      "starterCode": "/**\n * Safely parses JSON and produces a secret-redacted JSON string + object.\n * @param {string} rawJson\n * @param {string[]} sensitiveKeys\n * @returns {{ ok: boolean, data: any, redactedJson: string|null, error: string|null }}\n */\nfunction safeJsonRoundTrip(rawJson, sensitiveKeys) {\n  // Implement here\n}",
-      "referenceSolution": "function safeJsonRoundTrip(rawJson, sensitiveKeys) {\n  let parsed;\n  try {\n    parsed = JSON.parse(rawJson);\n  } catch (e) {\n    return { ok: false, data: null, redactedJson: null, error: 'INVALID_JSON' };\n  }\n\n  const blocked = new Set((sensitiveKeys || []).map(function(k) {\n    return String(k).toLowerCase();\n  }));\n\n  const redactedJson = JSON.stringify(parsed, function(key, value) {\n    if (key && blocked.has(key.toLowerCase())) {\n      return '[REDACTED]';\n    }\n    return value;\n  });\n\n  return {\n    ok: true,\n    data: JSON.parse(redactedJson),\n    redactedJson,\n    error: null\n  };\n}",
+      "problemStatement": "<p>Write <code>redactSensitiveFields(record, secretKeys)</code> so passwords or API tokens are never leaked in logs.</p>\n      <ul>\n        <li>Return a new shallow copy of <code>record</code> where every key listed in <code>secretKeys</code> is replaced with <code>'[REDACTED]'</code>.</li>\n        <li>Do <strong>not</strong> mutate the original <code>record</code> object.</li>\n      </ul>",
+      "functionName": "redactSensitiveFields",
+      "starterCode": "/**\n * Returns a copy of record with any keys in secretKeys replaced by '[REDACTED]'.\n * @param {Object} record\n * @param {string[]} secretKeys\n * @returns {Object}\n */\nfunction redactSensitiveFields(record, secretKeys) {\n  // Implement here\n}",
+      "referenceSolution": "function redactSensitiveFields(record, secretKeys) {\n  // Copy the record first so the original object stays untouched\n  const safeCopy = { ...record };\n\n  // Replace each sensitive key (if present on the object) with '[REDACTED]'\n  for (const key of secretKeys) {\n    if (Object.prototype.hasOwnProperty.call(safeCopy, key)) {\n      safeCopy[key] = '[REDACTED]';\n    }\n  }\n\n  return safeCopy;\n}",
       "hints": [
-        "Normalize sensitiveKeys to lowercase inside a Set for fast case-insensitive lookup.",
-        "Check `if (key && blocked.has(key.toLowerCase()))` inside the JSON.stringify replacer so nested secrets are caught automatically."
+        "Start with `const safeCopy = { ...record };` so you never mutate `record`.",
+        "Check if each `key` in `secretKeys` exists on `safeCopy`, then set `safeCopy[key] = '[REDACTED]'`."
       ],
       "tests": [
         {
-          "description": "Parses valid JSON and redacts nested sensitive keys case-insensitively",
+          "description": "Redacts password and apiKey while keeping public fields",
           "input": [
-            "{\"user\":\"asha\",\"auth\":{\"apiKey\":\"secret123\",\"Token\":\"abc\"},\"qty\":5}",
+            {
+              "user": "asha",
+              "password": "123",
+              "apiKey": "xyz"
+            },
             [
-              "apikey",
+              "password",
+              "apiKey"
+            ]
+          ],
+          "expected": {
+            "user": "asha",
+            "password": "[REDACTED]",
+            "apiKey": "[REDACTED]"
+          }
+        },
+        {
+          "description": "Ignores secretKeys not present on the record",
+          "input": [
+            {
+              "user": "liam",
+              "role": "user"
+            },
+            [
               "token"
             ]
           ],
           "expected": {
-            "ok": true,
-            "data": {
-              "user": "asha",
-              "auth": {
-                "apiKey": "[REDACTED]",
-                "Token": "[REDACTED]"
-              },
-              "qty": 5
+            "user": "liam",
+            "role": "user"
+          }
+        },
+        {
+          "description": "Handles empty secretKeys array",
+          "input": [
+            {
+              "id": 1,
+              "name": "Order"
             },
-            "redactedJson": "{\"user\":\"asha\",\"auth\":{\"apiKey\":\"[REDACTED]\",\"Token\":\"[REDACTED]\"},\"qty\":5}",
-            "error": null
-          }
-        },
-        {
-          "description": "Returns clean INVALID_JSON error on malformed input",
-          "input": [
-            "{bad:",
-            [
-              "password"
-            ]
+            []
           ],
           "expected": {
-            "ok": false,
-            "data": null,
-            "redactedJson": null,
-            "error": "INVALID_JSON"
-          }
-        },
-        {
-          "description": "Redacts matching keys inside arrays of objects",
-          "input": [
-            "[{\"id\":1,\"password\":\"p1\"},{\"id\":2,\"password\":\"p2\"}]",
-            [
-              "password"
-            ]
-          ],
-          "expected": {
-            "ok": true,
-            "data": [
-              {
-                "id": 1,
-                "password": "[REDACTED]"
-              },
-              {
-                "id": 2,
-                "password": "[REDACTED]"
-              }
-            ],
-            "redactedJson": "[{\"id\":1,\"password\":\"[REDACTED]\"},{\"id\":2,\"password\":\"[REDACTED]\"}]",
-            "error": null
+            "id": 1,
+            "name": "Order"
           }
         }
       ]
@@ -4629,103 +3475,53 @@
         "trapToAvoid": "Thinking CORS protects the server from unauthorized scripts or `curl`.",
         "modelAnswer": "CORS is strictly a browser security policy protecting logged-in users from malicious websites making cross-origin requests on their behalf. `curl`, Postman, and backend servers do not enforce browser Same-Origin Policy. To protect an API from unauthorized callers, you still need authentication/authorization."
       },
-      "problemStatement": "<p>Implement <code>evaluateCorsPreflight(preflightReq, policy)</code> to validate a browser CORS preflight request.</p>\n      <ul>\n        <li><code>preflightReq = { origin: string, requestMethod: string, requestHeaders: string[] }</code></li>\n        <li><code>policy = { allowedOrigins: string[], allowedMethods: string[], allowedHeaders: string[] }</code></li>\n        <li>Check in order:\n          <ol>\n            <li>Origin allowed if <code>policy.allowedOrigins.includes('*')</code> or <code>policy.allowedOrigins.includes(preflightReq.origin)</code>. Else return <code>{ allowed: false, status: 403, reason: 'ORIGIN_NOT_ALLOWED', responseHeaders: {} }</code>.</li>\n            <li>Method allowed if <code>policy.allowedMethods</code> (case-insensitive) includes <code>preflightReq.requestMethod</code>. Else return <code>{ allowed: false, status: 405, reason: 'METHOD_NOT_ALLOWED', responseHeaders: {} }</code>.</li>\n            <li>Every header in <code>preflightReq.requestHeaders</code> (case-insensitive) must be in <code>policy.allowedHeaders</code> (case-insensitive). Else return <code>{ allowed: false, status: 403, reason: 'HEADER_NOT_ALLOWED', responseHeaders: {} }</code>.</li>\n          </ol>\n        </li>\n        <li>If all pass, return <code>{ allowed: true, status: 204, reason: 'OK', responseHeaders: { 'access-control-allow-origin': preflightReq.origin, 'access-control-allow-methods': policy.allowedMethods.join(', '), 'access-control-allow-headers': policy.allowedHeaders.join(', ') } }</code>.</li>\n      </ul>",
-      "functionName": "evaluateCorsPreflight",
-      "starterCode": "/**\n * Evaluates a browser CORS OPTIONS preflight request against server policy.\n * @param {{origin: string, requestMethod: string, requestHeaders: string[]}} preflightReq\n * @param {{allowedOrigins: string[], allowedMethods: string[], allowedHeaders: string[]}} policy\n * @returns {{ allowed: boolean, status: number, reason: string, responseHeaders: Object<string, string> }}\n */\nfunction evaluateCorsPreflight(preflightReq, policy) {\n  // Implement here\n}",
-      "referenceSolution": "function evaluateCorsPreflight(preflightReq, policy) {\n  const originOk = policy.allowedOrigins.includes('*') || policy.allowedOrigins.includes(preflightReq.origin);\n  if (!originOk) {\n    return { allowed: false, status: 403, reason: 'ORIGIN_NOT_ALLOWED', responseHeaders: {} };\n  }\n\n  const reqMethod = String(preflightReq.requestMethod || '').toUpperCase();\n  const allowedMethodsUpper = policy.allowedMethods.map(function(m) { return m.toUpperCase(); });\n  if (!allowedMethodsUpper.includes(reqMethod)) {\n    return { allowed: false, status: 405, reason: 'METHOD_NOT_ALLOWED', responseHeaders: {} };\n  }\n\n  const allowedHeadersLower = policy.allowedHeaders.map(function(h) { return h.toLowerCase(); });\n  const reqHeaders = preflightReq.requestHeaders || [];\n  for (let i = 0; i < reqHeaders.length; i++) {\n    if (!allowedHeadersLower.includes(String(reqHeaders[i]).toLowerCase())) {\n      return { allowed: false, status: 403, reason: 'HEADER_NOT_ALLOWED', responseHeaders: {} };\n    }\n  }\n\n  return {\n    allowed: true,\n    status: 204,\n    reason: 'OK',\n    responseHeaders: {\n      'access-control-allow-origin': preflightReq.origin,\n      'access-control-allow-methods': policy.allowedMethods.join(', '),\n      'access-control-allow-headers': policy.allowedHeaders.join(', ')\n    }\n  };\n}",
+      "problemStatement": "<p>Write <code>isCorsOriginAllowed(origin, allowedOrigins)</code> to evaluate a server CORS origin policy.</p>\n      <ul>\n        <li>If <code>allowedOrigins</code> includes <code>'*'</code> or includes <code>origin</code>, return <code>{ allowed: true, headerOrigin: origin }</code>.</li>\n        <li>Otherwise, return <code>{ allowed: false, headerOrigin: null }</code>.</li>\n      </ul>",
+      "functionName": "isCorsOriginAllowed",
+      "starterCode": "/**\n * Checks whether a request Origin is permitted by an allowlist.\n * @param {string} origin\n * @param {string[]} allowedOrigins\n * @returns {{ allowed: boolean, headerOrigin: string|null }}\n */\nfunction isCorsOriginAllowed(origin, allowedOrigins) {\n  // Implement here\n}",
+      "referenceSolution": "function isCorsOriginAllowed(origin, allowedOrigins) {\n  // Allow if wildcard '*' is configured or the exact origin is in the allowlist\n  const allowed = Boolean(origin) && (allowedOrigins.includes('*') || allowedOrigins.includes(origin));\n\n  // Return the decision and the Access-Control-Allow-Origin header value\n  return {\n    allowed,\n    headerOrigin: allowed ? origin : null\n  };\n}",
       "hints": [
-        "Normalize methods with .toUpperCase() and headers with .toLowerCase() during comparison.",
-        "Check Origin -> Method -> Headers in exact priority order."
+        "Use `allowedOrigins.includes('*') || allowedOrigins.includes(origin)`.",
+        "Set `headerOrigin` to `origin` when allowed, or `null` when blocked."
       ],
       "tests": [
         {
-          "description": "Approves valid cross-origin POST preflight with 204 and Access-Control headers",
+          "description": "Allows an origin listed in allowedOrigins",
           "input": [
-            {
-              "origin": "https://app.nexustrade.io",
-              "requestMethod": "post",
-              "requestHeaders": [
-                "Authorization",
-                "Content-Type"
-              ]
-            },
-            {
-              "allowedOrigins": [
-                "https://app.nexustrade.io"
-              ],
-              "allowedMethods": [
-                "GET",
-                "POST"
-              ],
-              "allowedHeaders": [
-                "authorization",
-                "content-type"
-              ]
-            }
+            "https://app.nexustrade.com",
+            [
+              "https://app.nexustrade.com",
+              "http://localhost:3000"
+            ]
           ],
           "expected": {
             "allowed": true,
-            "status": 204,
-            "reason": "OK",
-            "responseHeaders": {
-              "access-control-allow-origin": "https://app.nexustrade.io",
-              "access-control-allow-methods": "GET, POST",
-              "access-control-allow-headers": "authorization, content-type"
-            }
+            "headerOrigin": "https://app.nexustrade.com"
           }
         },
         {
-          "description": "Rejects unapproved origin with 403 ORIGIN_NOT_ALLOWED",
+          "description": "Allows any origin when wildcard * is present",
           "input": [
-            {
-              "origin": "https://evil.example",
-              "requestMethod": "GET",
-              "requestHeaders": []
-            },
-            {
-              "allowedOrigins": [
-                "https://app.nexustrade.io"
-              ],
-              "allowedMethods": [
-                "GET"
-              ],
-              "allowedHeaders": []
-            }
+            "http://localhost:5173",
+            [
+              "*"
+            ]
           ],
           "expected": {
-            "allowed": false,
-            "status": 403,
-            "reason": "ORIGIN_NOT_ALLOWED",
-            "responseHeaders": {}
+            "allowed": true,
+            "headerOrigin": "http://localhost:5173"
           }
         },
         {
-          "description": "Rejects disallowed custom header with 403 HEADER_NOT_ALLOWED",
+          "description": "Blocks an unlisted origin",
           "input": [
-            {
-              "origin": "https://app.nexustrade.io",
-              "requestMethod": "POST",
-              "requestHeaders": [
-                "X-Secret-Debug"
-              ]
-            },
-            {
-              "allowedOrigins": [
-                "*"
-              ],
-              "allowedMethods": [
-                "POST"
-              ],
-              "allowedHeaders": [
-                "content-type"
-              ]
-            }
+            "https://evil.example",
+            [
+              "https://app.nexustrade.com"
+            ]
           ],
           "expected": {
             "allowed": false,
-            "status": 403,
-            "reason": "HEADER_NOT_ALLOWED",
-            "responseHeaders": {}
+            "headerOrigin": null
           }
         }
       ]
@@ -4776,80 +3572,41 @@
         "trapToAvoid": "Saying deleting `.env` in a later commit removes the secret from Git.",
         "modelAnswer": "Secrets committed to Git remain permanently in Git commit history even if deleted later. Keep `.env` in `.gitignore`, commit a `.env.example` with empty/dummy values documenting required keys, and inject real secrets via CI/CD or a secret manager."
       },
-      "problemStatement": "<p>Implement <code>loadEnvConfig(envText, requiredKeys, defaults)</code> to parse a <code>.env</code> string and validate required environment variables.</p>\n      <ul>\n        <li>Split <code>envText</code> into lines. Trim each line; ignore blank lines and lines starting with <code>'#'</code>.</li>\n        <li>For each valid line containing <code>'='</code>:\n          <ul>\n            <li>Split at the <strong>first</strong> <code>'='</code> into <code>key</code> (trimmed) and <code>val</code> (trimmed).</li>\n            <li>If <code>val</code> starts and ends with matching <code>\"...\"</code> or <code>'...'</code> (length &gt;= 2), strip the outer quotes.</li>\n          </ul>\n        </li>\n        <li>Merge <code>defaults</code> (default <code>{}</code>) underneath parsed env values (parsed env overrides defaults).</li>\n        <li>Check every key in <code>requiredKeys</code>: if missing or empty string <code>''</code>, push to <code>missingKeys</code>.</li>\n      </ul>\n      <p>Return <code>{ valid: missingKeys.length === 0, config, missingKeys }</code>.</p>",
-      "functionName": "loadEnvConfig",
-      "starterCode": "/**\n * Parses .env text, applies defaults, and checks required keys.\n * @param {string} envText\n * @param {string[]} requiredKeys\n * @param {Object<string, string>} defaults\n * @returns {{ valid: boolean, config: Object<string, string>, missingKeys: string[] }}\n */\nfunction loadEnvConfig(envText, requiredKeys = [], defaults = {}) {\n  // Implement here\n}",
-      "referenceSolution": "function loadEnvConfig(envText, requiredKeys = [], defaults = {}) {\n  const parsed = {};\n  const lines = String(envText || '').split(/\\r?\\n/);\n\n  for (let i = 0; i < lines.length; i++) {\n    const line = lines[i].trim();\n    if (!line || line.startsWith('#')) continue;\n    const eqIdx = line.indexOf('=');\n    if (eqIdx === -1) continue;\n\n    const key = line.slice(0, eqIdx).trim();\n    let val = line.slice(eqIdx + 1).trim();\n    if (val.length >= 2) {\n      const first = val[0];\n      const last = val[val.length - 1];\n      if ((first === '\"' && last === '\"') || (first === \"'\" && last === \"'\")) {\n        val = val.slice(1, -1);\n      }\n    }\n    if (key) {\n      parsed[key] = val;\n    }\n  }\n\n  const config = { ...(defaults || {}), ...parsed };\n  const missingKeys = [];\n  for (let i = 0; i < requiredKeys.length; i++) {\n    const req = requiredKeys[i];\n    if (!Object.prototype.hasOwnProperty.call(config, req) || config[req] === '') {\n      missingKeys.push(req);\n    }\n  }\n\n  return {\n    valid: missingKeys.length === 0,\n    config,\n    missingKeys\n  };\n}",
+      "problemStatement": "<p>Write <code>parseEnvLines(envText)</code> to parse a <code>.env</code> configuration file into a key-value object.</p>\n      <ul>\n        <li>Split <code>envText</code> by newline (<code>'\\n'</code>) and trim each line.</li>\n        <li>Skip blank lines and comment lines starting with <code>'#'</code>.</li>\n        <li>Split on the <strong>first</strong> <code>'='</code> (so values containing <code>'='</code> stay intact) and store <code>config[key] = value</code> (trimmed).</li>\n      </ul>",
+      "functionName": "parseEnvLines",
+      "starterCode": "/**\n * Parses .env file text into a plain key-value configuration object.\n * @param {string} envText\n * @returns {Object<string, string>}\n */\nfunction parseEnvLines(envText) {\n  // Implement here\n}",
+      "referenceSolution": "function parseEnvLines(envText) {\n  const config = {};\n  const lines = envText.split('\\n');\n\n  for (const rawLine of lines) {\n    const line = rawLine.trim();\n    // Skip empty lines and # comments\n    if (!line || line.startsWith('#')) continue;\n\n    // Split only at the first '=' in case the value itself contains '='\n    const eqIndex = line.indexOf('=');\n    if (eqIndex > 0) {\n      const key = line.slice(0, eqIndex).trim();\n      const value = line.slice(eqIndex + 1).trim();\n      config[key] = value;\n    }\n  }\n\n  return config;\n}",
       "hints": [
-        "Use line.indexOf(\"=\") so values like secret=abc== keep their trailing == characters.",
-        "Merge { ...defaults, ...parsed } before checking requiredKeys so defaults can satisfy optional-override keys."
+        "Skip lines where `!line || line.startsWith('#')`.",
+        "Use `line.indexOf('=')` with `.slice()` instead of `.split('=')` so Base64 secrets containing `=` are not cut off."
       ],
       "tests": [
         {
-          "description": "Parses comments, quotes, and = inside values while applying defaults",
+          "description": "Parses keys and skips comments and blank lines",
           "input": [
-            "# NexusTrade config\n\nPORT=8080\nAPP_NAME=\"Nexus Trade\"\nTOKEN=abc==\n",
-            [
-              "PORT",
-              "TOKEN",
-              "ENV"
-            ],
-            {
-              "ENV": "development",
-              "PORT": "3000"
-            }
+            "# App config\nPORT=3000\n\nNODE_ENV=production"
           ],
           "expected": {
-            "valid": true,
-            "config": {
-              "ENV": "development",
-              "PORT": "8080",
-              "APP_NAME": "Nexus Trade",
-              "TOKEN": "abc=="
-            },
-            "missingKeys": []
+            "PORT": "3000",
+            "NODE_ENV": "production"
           }
         },
         {
-          "description": "Detects missing or blank required keys cleanly",
+          "description": "Preserves equals signs inside secret values",
           "input": [
-            "DB_URL=\nPORT=9000",
-            [
-              "DB_URL",
-              "JWT_SECRET"
-            ],
-            {}
+            "API_TOKEN=abc==xyz\nHOST=localhost"
           ],
           "expected": {
-            "valid": false,
-            "config": {
-              "DB_URL": "",
-              "PORT": "9000"
-            },
-            "missingKeys": [
-              "DB_URL",
-              "JWT_SECRET"
-            ]
+            "API_TOKEN": "abc==xyz",
+            "HOST": "localhost"
           }
         },
         {
-          "description": "Handles empty .env with defaults",
+          "description": "Returns empty object when only comments exist",
           "input": [
-            "",
-            [
-              "NODE_ENV"
-            ],
-            {
-              "NODE_ENV": "test"
-            }
+            "# nothing set yet\n   "
           ],
-          "expected": {
-            "valid": true,
-            "config": {
-              "NODE_ENV": "test"
-            },
-            "missingKeys": []
-          }
+          "expected": {}
         }
       ]
     },
@@ -4899,62 +3656,38 @@
         "trapToAvoid": "Saying `package-lock.json` should be gitignored.",
         "modelAnswer": "`package.json` declares allowed SemVer ranges (`^18.2.0`), whereas `package-lock.json` records the exact resolved version and integrity SHA hash of every direct and transitive package. Applications must commit `package-lock.json` and run `npm ci` in CI for deterministic builds."
       },
-      "problemStatement": "<p>Implement <code>satisfiesSemverRange(version, range)</code> to check whether a <code>MAJOR.MINOR.PATCH</code> version satisfies a SemVer constraint.</p>\n      <ul>\n        <li>Support <code>range</code> formats:\n          <ul>\n            <li>Exact: <code>\"1.4.2\"</code> (operator <code>'='</code>)</li>\n            <li>Tilde: <code>\"~1.4.2\"</code> (operator <code>'~'</code>: <code>&gt;= M.m.p</code> and <code>&lt; M.(m+1).0</code>)</li>\n            <li>Caret: <code>\"^1.4.2\"</code> (operator <code>'^'</code>: if <code>M &gt; 0</code>, <code>&gt;= M.m.p</code> and <code>&lt; (M+1).0.0</code>; if <code>M === 0 && m &gt; 0</code>, <code>&gt;= 0.m.p</code> and <code>&lt; 0.(m+1).0</code>; if <code>M === 0 && m === 0</code>, exact <code>0.0.p</code>)</li>\n            <li>GTE: <code>\"&gt;=1.4.2\"</code> (operator <code>'&gt;='</code>)</li>\n          </ul>\n        </li>\n      </ul>\n      <p>Return <code>{ satisfied: boolean, operator: string, parsedVersion: number[] }</code>.</p>",
-      "functionName": "satisfiesSemverRange",
-      "starterCode": "/**\n * Checks whether a MAJOR.MINOR.PATCH version satisfies =, ~, ^, or >= SemVer range.\n * @param {string} version\n * @param {string} range\n * @returns {{ satisfied: boolean, operator: string, parsedVersion: number[] }}\n */\nfunction satisfiesSemverRange(version, range) {\n  // Implement here\n}",
-      "referenceSolution": "function satisfiesSemverRange(version, range) {\n  function parseTuple(v) {\n    return String(v).trim().split('.').map(function(n) { return parseInt(n, 10); });\n  }\n  function cmp(a, b) {\n    for (let i = 0; i < 3; i++) {\n      if (a[i] !== b[i]) return a[i] - b[i];\n    }\n    return 0;\n  }\n\n  const parsedVersion = parseTuple(version);\n  const r = String(range).trim();\n  let operator = '=';\n  let baseStr = r;\n\n  if (r.startsWith('>=')) {\n    operator = '>=';\n    baseStr = r.slice(2);\n  } else if (r.startsWith('^')) {\n    operator = '^';\n    baseStr = r.slice(1);\n  } else if (r.startsWith('~')) {\n    operator = '~';\n    baseStr = r.slice(1);\n  }\n\n  const base = parseTuple(baseStr);\n  let satisfied = false;\n\n  if (operator === '=') {\n    satisfied = cmp(parsedVersion, base) === 0;\n  } else if (operator === '>=') {\n    satisfied = cmp(parsedVersion, base) >= 0;\n  } else if (operator === '~') {\n    const upper = [base[0], base[1] + 1, 0];\n    satisfied = cmp(parsedVersion, base) >= 0 && cmp(parsedVersion, upper) < 0;\n  } else if (operator === '^') {\n    let upper;\n    if (base[0] > 0) {\n      upper = [base[0] + 1, 0, 0];\n    } else if (base[1] > 0) {\n      upper = [0, base[1] + 1, 0];\n    } else {\n      upper = [0, 0, base[2] + 1];\n    }\n    satisfied = cmp(parsedVersion, base) >= 0 && cmp(parsedVersion, upper) < 0;\n  }\n\n  return { satisfied, operator, parsedVersion };\n}",
+      "problemStatement": "<p>Write <code>compareSemver(versionA, versionB)</code> to compare two <code>major.minor.patch</code> semantic versions.</p>\n      <ul>\n        <li>Split both strings by <code>'.'</code> and convert parts to numbers.</li>\n        <li>Compare <code>major</code>, then <code>minor</code>, then <code>patch</code>.</li>\n        <li>Return <code>1</code> if <code>versionA &gt; versionB</code>, <code>-1</code> if <code>versionA &lt; versionB</code>, or <code>0</code> if equal.</li>\n      </ul>",
+      "functionName": "compareSemver",
+      "starterCode": "/**\n * Compares two SemVer strings (\"major.minor.patch\") returning 1, -1, or 0.\n * @param {string} versionA\n * @param {string} versionB\n * @returns {number}\n */\nfunction compareSemver(versionA, versionB) {\n  // Implement here\n}",
+      "referenceSolution": "function compareSemver(versionA, versionB) {\n  // Convert \"1.10.2\" into [1, 10, 2] so we compare numerically, not alphabetically\n  const partsA = versionA.split('.').map(Number);\n  const partsB = versionB.split('.').map(Number);\n\n  // Compare major (0), then minor (1), then patch (2)\n  for (let i = 0; i < 3; i++) {\n    if (partsA[i] > partsB[i]) return 1;\n    if (partsA[i] < partsB[i]) return -1;\n  }\n\n  // All three parts matched\n  return 0;\n}",
       "hints": [
-        "Write a helper cmp(tupleA, tupleB) comparing major, then minor, then patch.",
-        "Express ~ and ^ as [lowerInclusive, upperExclusive) bounds using cmp(v, base) >= 0 && cmp(v, upper) < 0."
+        "Use `.split('.').map(Number)` so `1.10.0` is compared numerically as `10 > 2` rather than as strings.",
+        "Loop `i` from `0` to `2` and return `1` or `-1` on the first difference."
       ],
       "tests": [
         {
-          "description": "Accepts minor bump under caret ^1.2.0 and rejects major bump",
+          "description": "Compares minor versions numerically (1.10.0 > 1.2.0)",
           "input": [
-            "1.9.4",
-            "^1.2.0"
+            "1.10.0",
+            "1.2.0"
           ],
-          "expected": {
-            "satisfied": true,
-            "operator": "^",
-            "parsedVersion": [
-              1,
-              9,
-              4
-            ]
-          }
+          "expected": 1
         },
         {
-          "description": "Enforces strict 0.x.y caret rule rejecting 0.5.0 for ^0.4.2",
+          "description": "Detects older major version",
           "input": [
-            "0.5.0",
-            "^0.4.2"
+            "1.9.9",
+            "2.0.0"
           ],
-          "expected": {
-            "satisfied": false,
-            "operator": "^",
-            "parsedVersion": [
-              0,
-              5,
-              0
-            ]
-          }
+          "expected": -1
         },
         {
-          "description": "Enforces tilde ~1.4.2 allowing patch 1.4.9 while rejecting >= 1.5.0",
+          "description": "Returns 0 for identical versions",
           "input": [
-            "1.4.9",
-            "~1.4.2"
+            "3.4.1",
+            "3.4.1"
           ],
-          "expected": {
-            "satisfied": true,
-            "operator": "~",
-            "parsedVersion": [
-              1,
-              4,
-              9
-            ]
-          }
+          "expected": 0
         }
       ]
     },
@@ -5004,113 +3737,35 @@
         "trapToAvoid": "Saying ESM is just newer syntax with identical bundler behavior.",
         "modelAnswer": "ES Module `import` and `export` statements are statically analyzable at parse time—the bundler knows the exact dependency graph without executing code and can safely strip unused exports (tree-shaking). CommonJS `require()` is a normal runtime function call that can be conditional or dynamic, making static dead-code elimination unreliable."
       },
-      "problemStatement": "<p>Implement <code>analyzeModuleGraph(modules)</code> to validate a project's module dependency graph.</p>\n      <p><code>modules</code> is an array of <code>{ file: string, style: 'esm'|'cjs', imports: string[] }</code>.</p>\n      <ul>\n        <li><code>missingImports</code>: array of <code>{ from: string, target: string }</code> for any imported target not present in <code>modules</code>.</li>\n        <li><code>mixedBoundaryWarnings</code>: array of <code>{ from: string, target: string }</code> when an existing module with <code>style: 'cjs'</code> imports an existing module with <code>style: 'esm'</code> (since legacy <code>require()</code> of ESM fails in older Node runtimes).</li>\n        <li><code>hasCycle</code>: boolean—true if the directed graph contains any circular dependency (including self-import <code>a -&gt; a</code>).</li>\n      </ul>\n      <p>Return <code>{ moduleCount: modules.length, missingImports, mixedBoundaryWarnings, hasCycle, healthy: missingImports.length === 0 && !hasCycle }</code>.</p>",
-      "functionName": "analyzeModuleGraph",
-      "starterCode": "/**\n * Detects missing imports, CJS->ESM boundary warnings, and circular dependency cycles.\n * @param {Array<{file: string, style: 'esm'|'cjs', imports: string[]}>} modules\n * @returns {{ moduleCount: number, missingImports: Array<Object>, mixedBoundaryWarnings: Array<Object>, hasCycle: boolean, healthy: boolean }}\n */\nfunction analyzeModuleGraph(modules) {\n  // Implement here\n}",
-      "referenceSolution": "function analyzeModuleGraph(modules) {\n  const byFile = new Map();\n  for (let i = 0; i < modules.length; i++) {\n    byFile.set(modules[i].file, modules[i]);\n  }\n\n  const missingImports = [];\n  const mixedBoundaryWarnings = [];\n\n  for (let i = 0; i < modules.length; i++) {\n    const mod = modules[i];\n    const imps = mod.imports || [];\n    for (let j = 0; j < imps.length; j++) {\n      const target = imps[j];\n      if (!byFile.has(target)) {\n        missingImports.push({ from: mod.file, target });\n      } else {\n        const targetMod = byFile.get(target);\n        if (mod.style === 'cjs' && targetMod.style === 'esm') {\n          mixedBoundaryWarnings.push({ from: mod.file, target });\n        }\n      }\n    }\n  }\n\n  // 3-state DFS: 0 = unvisited, 1 = visiting, 2 = visited\n  const state = new Map();\n  let hasCycle = false;\n\n  function dfs(file) {\n    if (hasCycle) return;\n    state.set(file, 1);\n    const mod = byFile.get(file);\n    const imps = mod ? (mod.imports || []) : [];\n    for (let i = 0; i < imps.length; i++) {\n      const next = imps[i];\n      if (!byFile.has(next)) continue;\n      const s = state.get(next) || 0;\n      if (s === 1) {\n        hasCycle = true;\n        return;\n      }\n      if (s === 0) {\n        dfs(next);\n      }\n    }\n    state.set(file, 2);\n  }\n\n  for (let i = 0; i < modules.length; i++) {\n    if ((state.get(modules[i].file) || 0) === 0) {\n      dfs(modules[i].file);\n    }\n  }\n\n  return {\n    moduleCount: modules.length,\n    missingImports,\n    mixedBoundaryWarnings,\n    hasCycle,\n    healthy: missingImports.length === 0 && !hasCycle\n  };\n}",
+      "problemStatement": "<p>Write <code>detectModuleStyle(codeSnippet)</code> to identify whether a JavaScript file uses <strong>ES Modules (ESM)</strong> or <strong>CommonJS (CJS)</strong>.</p>\n      <ul>\n        <li>Return <code>'ESM'</code> if <code>codeSnippet</code> contains <code>'import '</code> or <code>'export '</code>.</li>\n        <li>Else return <code>'CJS'</code> if it contains <code>'require('</code> or <code>'module.exports'</code>.</li>\n        <li>Otherwise return <code>'UNKNOWN'</code>.</li>\n      </ul>",
+      "functionName": "detectModuleStyle",
+      "starterCode": "/**\n * Detects whether a JS code snippet uses ESM (import/export) or CommonJS (require/module.exports).\n * @param {string} codeSnippet\n * @returns {'ESM'|'CJS'|'UNKNOWN'}\n */\nfunction detectModuleStyle(codeSnippet) {\n  // Implement here\n}",
+      "referenceSolution": "function detectModuleStyle(codeSnippet) {\n  // Check for modern ES Module syntax first\n  if (codeSnippet.includes('import ') || codeSnippet.includes('export ')) {\n    return 'ESM';\n  }\n  // Check for Node CommonJS syntax\n  if (codeSnippet.includes('require(') || codeSnippet.includes('module.exports')) {\n    return 'CJS';\n  }\n  // Plain script with no module keywords\n  return 'UNKNOWN';\n}",
       "hints": [
-        "Index modules into a Map by file first so lookups and missing-target checks are O(1).",
-        "Use 3-color DFS (0=unvisited, 1=currently on recursion stack, 2=done) to detect directed cycles accurately."
+        "Use `.includes(...)` to check for `import ` / `export ` first, then `require(` / `module.exports`.",
+        "Return `'UNKNOWN'` when none of those patterns appear."
       ],
       "tests": [
         {
-          "description": "Validates clean acyclic ESM dependency graph",
+          "description": "Detects ES Module import/export syntax",
           "input": [
-            [
-              {
-                "file": "index.js",
-                "style": "esm",
-                "imports": [
-                  "orders.js",
-                  "utils.js"
-                ]
-              },
-              {
-                "file": "orders.js",
-                "style": "esm",
-                "imports": [
-                  "utils.js"
-                ]
-              },
-              {
-                "file": "utils.js",
-                "style": "esm",
-                "imports": []
-              }
-            ]
+            "import express from 'express';\nexport default express;"
           ],
-          "expected": {
-            "moduleCount": 3,
-            "missingImports": [],
-            "mixedBoundaryWarnings": [],
-            "hasCycle": false,
-            "healthy": true
-          }
+          "expected": "ESM"
         },
         {
-          "description": "Detects circular dependency cycle cleanly",
+          "description": "Detects CommonJS require/module.exports syntax",
           "input": [
-            [
-              {
-                "file": "orders.js",
-                "style": "esm",
-                "imports": [
-                  "risk.js"
-                ]
-              },
-              {
-                "file": "risk.js",
-                "style": "esm",
-                "imports": [
-                  "orders.js"
-                ]
-              }
-            ]
+            "const fs = require('fs');\nmodule.exports = fs;"
           ],
-          "expected": {
-            "moduleCount": 2,
-            "missingImports": [],
-            "mixedBoundaryWarnings": [],
-            "hasCycle": true,
-            "healthy": false
-          }
+          "expected": "CJS"
         },
         {
-          "description": "Flags missing import and CJS->ESM boundary warning",
+          "description": "Returns UNKNOWN for plain code without module syntax",
           "input": [
-            [
-              {
-                "file": "legacy.cjs",
-                "style": "cjs",
-                "imports": [
-                  "modern.mjs",
-                  "ghost.js"
-                ]
-              },
-              {
-                "file": "modern.mjs",
-                "style": "esm",
-                "imports": []
-              }
-            ]
+            "const x = 42; console.log(x);"
           ],
-          "expected": {
-            "moduleCount": 2,
-            "missingImports": [
-              {
-                "from": "legacy.cjs",
-                "target": "ghost.js"
-              }
-            ],
-            "mixedBoundaryWarnings": [
-              {
-                "from": "legacy.cjs",
-                "target": "modern.mjs"
-              }
-            ],
-            "hasCycle": false,
-            "healthy": false
-          }
+          "expected": "UNKNOWN"
         }
       ]
     },
@@ -5160,164 +3815,41 @@
         "trapToAvoid": "Saying `git rebase` should be run on shared `main` branches already pulled by teammates.",
         "modelAnswer": "A fast-forward merge happens when the target branch has no new commits since branching—Git simply moves the pointer forward. A 3-way merge creates a new merge commit combining two diverged histories using their common ancestor. `git rebase` rewrites commits onto a new tip for a clean linear history, but must never be used on shared public branches because it rewrites commit hashes."
       },
-      "problemStatement": "<p>Implement <code>simulateGitWorkflow(commands)</code> starting with a single branch <code>'main'</code> at commit <code>'c0'</code> (parent <code>null</code>, changedFiles <code>[]</code>) and <code>currentBranch = 'main'</code>.</p>\n      <p>Process each command in <code>commands</code>:</p>\n      <ul>\n        <li><code>{ op: 'branch', name }</code>: creates branch <code>name</code> pointing to current branch's tip commit (if it doesn't already exist).</li>\n        <li><code>{ op: 'checkout', name }</code>: switches <code>currentBranch = name</code>.</li>\n        <li><code>{ op: 'commit', id, files }</code>: creates commit <code>id</code> with parent = current branch's tip, <code>files</code> = array of modified file names, and advances <code>currentBranch</code> to <code>id</code>.</li>\n        <li><code>{ op: 'merge', from }</code>: merges branch <code>from</code> into <code>currentBranch</code>:\n          <ul>\n            <li>Find Lowest Common Ancestor (LCA) of <code>oursTip</code> and <code>theirsTip</code>.</li>\n            <li>If <code>oursTip === lca</code> (current branch hasn't diverged ahead): <strong>fast-forward</strong>! Move <code>currentBranch</code> tip to <code>theirsTip</code>, record <code>{ type: 'fast-forward', into: currentBranch, from }</code>.</li>\n            <li>Else if <code>theirsTip === lca</code>: already up-to-date (no-op).</li>\n            <li>Else (diverged): collect all files modified after <code>lca</code> up to <code>oursTip</code> and after <code>lca</code> up to <code>theirsTip</code>. Any file in BOTH sets is a conflict!\n              <ul>\n                <li>If conflicts exist (sorted alphabetically): record <code>{ type: 'conflict', into: currentBranch, from, files: sortedConflicts }</code> (do NOT advance branch).</li>\n                <li>If zero conflicts: create merge commit <code>'merge-' + from + '-into-' + currentBranch</code> and record <code>{ type: '3-way', into: currentBranch, from }</code>.</li>\n              </ul>\n            </li>\n          </ul>\n        </li>\n      </ul>\n      <p>Return <code>{ currentBranch, branchTips, mergeResults }</code>.</p>",
-      "functionName": "simulateGitWorkflow",
-      "starterCode": "/**\n * Simulates Git commit DAG, branching, fast-forward vs 3-way merges, and file conflicts.\n * @param {Array<Object>} commands\n * @returns {{ currentBranch: string, branchTips: Object<string, string>, mergeResults: Array<Object> }}\n */\nfunction simulateGitWorkflow(commands) {\n  // Implement here\n}",
-      "referenceSolution": "function simulateGitWorkflow(commands) {\n  const commits = { c0: { id: 'c0', parent: null, parent2: null, files: [] } };\n  const branchTips = { main: 'c0' };\n  let currentBranch = 'main';\n  const mergeResults = [];\n\n  function getAncestors(startId) {\n    const visited = new Set();\n    const queue = [startId];\n    while (queue.length > 0) {\n      const cur = queue.shift();\n      if (!cur || visited.has(cur)) continue;\n      visited.add(cur);\n      const node = commits[cur];\n      if (node.parent) queue.push(node.parent);\n      if (node.parent2) queue.push(node.parent2);\n    }\n    return visited;\n  }\n\n  function findLca(aId, bId) {\n    const aAnc = getAncestors(aId);\n    const queue = [bId];\n    const seen = new Set();\n    while (queue.length > 0) {\n      const cur = queue.shift();\n      if (!cur || seen.has(cur)) continue;\n      seen.add(cur);\n      if (aAnc.has(cur)) return cur;\n      const node = commits[cur];\n      if (node.parent) queue.push(node.parent);\n      if (node.parent2) queue.push(node.parent2);\n    }\n    return 'c0';\n  }\n\n  function filesSince(tipId, lcaId) {\n    const set = new Set();\n    let cur = tipId;\n    while (cur && cur !== lcaId) {\n      const node = commits[cur];\n      for (let i = 0; i < node.files.length; i++) {\n        set.add(node.files[i]);\n      }\n      cur = node.parent;\n    }\n    return set;\n  }\n\n  for (let i = 0; i < commands.length; i++) {\n    const cmd = commands[i];\n    if (cmd.op === 'branch') {\n      if (!branchTips[cmd.name]) {\n        branchTips[cmd.name] = branchTips[currentBranch];\n      }\n    } else if (cmd.op === 'checkout') {\n      if (branchTips[cmd.name]) {\n        currentBranch = cmd.name;\n      }\n    } else if (cmd.op === 'commit') {\n      commits[cmd.id] = {\n        id: cmd.id,\n        parent: branchTips[currentBranch],\n        parent2: null,\n        files: cmd.files || []\n      };\n      branchTips[currentBranch] = cmd.id;\n    } else if (cmd.op === 'merge') {\n      const ours = branchTips[currentBranch];\n      const theirs = branchTips[cmd.from];\n      if (!theirs || ours === theirs) continue;\n      const lca = findLca(ours, theirs);\n      if (ours === lca) {\n        branchTips[currentBranch] = theirs;\n        mergeResults.push({ type: 'fast-forward', into: currentBranch, from: cmd.from });\n      } else if (theirs !== lca) {\n        const ourFiles = filesSince(ours, lca);\n        const theirFiles = filesSince(theirs, lca);\n        const conflicts = [];\n        ourFiles.forEach(function(f) {\n          if (theirFiles.has(f)) conflicts.push(f);\n        });\n        conflicts.sort();\n        if (conflicts.length > 0) {\n          mergeResults.push({ type: 'conflict', into: currentBranch, from: cmd.from, files: conflicts });\n        } else {\n          const mergeId = 'merge-' + cmd.from + '-into-' + currentBranch;\n          commits[mergeId] = { id: mergeId, parent: ours, parent2: theirs, files: [] };\n          branchTips[currentBranch] = mergeId;\n          mergeResults.push({ type: '3-way', into: currentBranch, from: cmd.from });\n        }\n      }\n    }\n  }\n\n  return { currentBranch, branchTips, mergeResults };\n}",
+      "problemStatement": "<p>Write <code>formatConventionalCommit(type, scope, message)</code> to generate clean Git Conventional Commit titles.</p>\n      <ul>\n        <li>Trim <code>type</code>, <code>scope</code> (optional), and <code>message</code>.</li>\n        <li>If <code>scope</code> is non-empty, return <code>`${type}(${scope}): ${message}`</code>.</li>\n        <li>If <code>scope</code> is empty or null, return <code>`${type}: ${message}`</code>.</li>\n      </ul>",
+      "functionName": "formatConventionalCommit",
+      "starterCode": "/**\n * Formats a Git Conventional Commit message with optional scope.\n * @param {string} type\n * @param {string} scope\n * @param {string} message\n * @returns {string}\n */\nfunction formatConventionalCommit(type, scope, message) {\n  // Implement here\n}",
+      "referenceSolution": "function formatConventionalCommit(type, scope, message) {\n  const cleanType = type.trim();\n  const cleanScope = (scope || '').trim();\n  const cleanMsg = message.trim();\n\n  // Include (scope) only when a non-empty scope was provided\n  if (cleanScope) {\n    return `${cleanType}(${cleanScope}): ${cleanMsg}`;\n  }\n  return `${cleanType}: ${cleanMsg}`;\n}",
       "hints": [
-        "Track each commit with { id, parent, files } and branchTips mapping branchName -> commitId.",
-        "If currentBranch tip equals the LCA of ours and theirs, perform a fast-forward by setting branchTips[currentBranch] = theirs."
+        "Trim `type`, `scope`, and `message` first (guard `scope` with `(scope || '').trim()`).",
+        "Format as `type(scope): message` when scope exists, or `type: message` otherwise."
       ],
       "tests": [
         {
-          "description": "Performs clean fast-forward merge when main has no new commits",
+          "description": "Formats scoped feat commit",
           "input": [
-            [
-              {
-                "op": "branch",
-                "name": "feat"
-              },
-              {
-                "op": "checkout",
-                "name": "feat"
-              },
-              {
-                "op": "commit",
-                "id": "c1",
-                "files": [
-                  "chart.js"
-                ]
-              },
-              {
-                "op": "checkout",
-                "name": "main"
-              },
-              {
-                "op": "merge",
-                "from": "feat"
-              }
-            ]
+            "feat",
+            "orders",
+            "add order fee preview"
           ],
-          "expected": {
-            "currentBranch": "main",
-            "branchTips": {
-              "main": "c1",
-              "feat": "c1"
-            },
-            "mergeResults": [
-              {
-                "type": "fast-forward",
-                "into": "main",
-                "from": "feat"
-              }
-            ]
-          }
+          "expected": "feat(orders): add order fee preview"
         },
         {
-          "description": "Performs 3-way merge when diverged branches edit disjoint files",
+          "description": "Omits parentheses when scope is empty",
           "input": [
-            [
-              {
-                "op": "branch",
-                "name": "feat"
-              },
-              {
-                "op": "commit",
-                "id": "c1",
-                "files": [
-                  "config.js"
-                ]
-              },
-              {
-                "op": "checkout",
-                "name": "feat"
-              },
-              {
-                "op": "commit",
-                "id": "c2",
-                "files": [
-                  "chart.js"
-                ]
-              },
-              {
-                "op": "checkout",
-                "name": "main"
-              },
-              {
-                "op": "merge",
-                "from": "feat"
-              }
-            ]
+            "fix",
+            "",
+            "handle empty watchlist"
           ],
-          "expected": {
-            "currentBranch": "main",
-            "branchTips": {
-              "main": "merge-feat-into-main",
-              "feat": "c2"
-            },
-            "mergeResults": [
-              {
-                "type": "3-way",
-                "into": "main",
-                "from": "feat"
-              }
-            ]
-          }
+          "expected": "fix: handle empty watchlist"
         },
         {
-          "description": "Detects merge conflict when both diverged branches edit same file",
+          "description": "Trims extra whitespace around inputs",
           "input": [
-            [
-              {
-                "op": "branch",
-                "name": "feat"
-              },
-              {
-                "op": "commit",
-                "id": "c1",
-                "files": [
-                  "orders.js",
-                  "readme.md"
-                ]
-              },
-              {
-                "op": "checkout",
-                "name": "feat"
-              },
-              {
-                "op": "commit",
-                "id": "c2",
-                "files": [
-                  "orders.js"
-                ]
-              },
-              {
-                "op": "checkout",
-                "name": "main"
-              },
-              {
-                "op": "merge",
-                "from": "feat"
-              }
-            ]
+            " docs ",
+            " readme ",
+            "  update setup steps  "
           ],
-          "expected": {
-            "currentBranch": "main",
-            "branchTips": {
-              "main": "c1",
-              "feat": "c2"
-            },
-            "mergeResults": [
-              {
-                "type": "conflict",
-                "into": "main",
-                "from": "feat",
-                "files": [
-                  "orders.js"
-                ]
-              }
-            ]
-          }
+          "expected": "docs(readme): update setup steps"
         }
       ]
     },
@@ -5367,78 +3899,58 @@
         "trapToAvoid": "Assuming `process.argv[0]` is the first user argument.",
         "modelAnswer": "In Node.js, `process.argv[0]` is the path to the `node` binary, and `process.argv[1]` is the path to the executed `.js` file. All user-supplied commands and flags start at index 2, so CLI parsers slice `process.argv.slice(2)`."
       },
-      "problemStatement": "<p>Implement <code>parseCliInvocation(tokens, booleanFlags = [])</code> to parse an array of CLI string tokens into <code>{ command, positionals, flags }</code>.</p>\n      <ul>\n        <li><code>--key=val</code>: always sets <code>flags[key] = val</code> (split on the first <code>'='</code>).</li>\n        <li><code>--key</code> (without <code>'='</code>): if <code>booleanFlags.includes(key)</code>, or there is no next token, or the next token starts with <code>'-'</code>, set <code>flags[key] = true</code>. Otherwise consume the next token as <code>flags[key] = nextToken</code>.</li>\n        <li>Short flag or cluster <code>-abc</code> (starts with single <code>'-'</code>, length &gt;= 2): sets <code>flags[ch] = true</code> for each character <code>ch</code>.</li>\n        <li>All remaining tokens are positional: the first positional becomes <code>command</code> (or <code>null</code> if none), and the rest go into <code>positionals</code>.</li>\n      </ul>\n      <p>Return <code>{ command, positionals, flags }</code>.</p>",
-      "functionName": "parseCliInvocation",
-      "starterCode": "/**\n * Parses CLI tokens into command, positional arguments, and flags.\n * @param {string[]} tokens\n * @param {string[]} booleanFlags\n * @returns {{ command: string|null, positionals: string[], flags: Object<string, string|boolean> }}\n */\nfunction parseCliInvocation(tokens, booleanFlags = []) {\n  // Implement here\n}",
-      "referenceSolution": "function parseCliInvocation(tokens, booleanFlags = []) {\n  const boolSet = new Set(booleanFlags || []);\n  const allPositionals = [];\n  const flags = {};\n\n  for (let i = 0; i < tokens.length; i++) {\n    const tok = tokens[i];\n    if (tok.startsWith('--') && tok.length > 2) {\n      const body = tok.slice(2);\n      const eqIdx = body.indexOf('=');\n      if (eqIdx !== -1) {\n        const key = body.slice(0, eqIdx);\n        const val = body.slice(eqIdx + 1);\n        flags[key] = val;\n      } else if (boolSet.has(body) || i + 1 >= tokens.length || tokens[i + 1].startsWith('-')) {\n        flags[body] = true;\n      } else {\n        flags[body] = tokens[i + 1];\n        i += 1;\n      }\n    } else if (tok.startsWith('-') && tok.length > 1) {\n      for (let c = 1; c < tok.length; c++) {\n        flags[tok[c]] = true;\n      }\n    } else {\n      allPositionals.push(tok);\n    }\n  }\n\n  return {\n    command: allPositionals.length > 0 ? allPositionals[0] : null,\n    positionals: allPositionals.slice(1),\n    flags\n  };\n}",
+      "problemStatement": "<p>Write <code>parseCliFlags(args)</code> to parse CLI arguments like <code>['--port=3000', '--verbose', 'start']</code>.</p>\n      <ul>\n        <li>Tokens starting with <code>'--'</code> go into <code>flags</code>:\n          <ul>\n            <li>If the token contains <code>'='</code> (e.g. <code>'--port=3000'</code>), set <code>flags.port = '3000'</code>.</li>\n            <li>Otherwise (e.g. <code>'--verbose'</code>), set <code>flags.verbose = true</code>.</li>\n          </ul>\n        </li>\n        <li>All other tokens go into the <code>positional</code> array in order.</li>\n        <li>Return <code>{ flags, positional }</code>.</li>\n      </ul>",
+      "functionName": "parseCliFlags",
+      "starterCode": "/**\n * Parses CLI argument tokens into { flags, positional }.\n * @param {string[]} args\n * @returns {{ flags: Object, positional: string[] }}\n */\nfunction parseCliFlags(args) {\n  // Implement here\n}",
+      "referenceSolution": "function parseCliFlags(args) {\n  const flags = {};\n  const positional = [];\n\n  for (const token of args) {\n    if (token.startsWith('--')) {\n      // Strip leading '--' and split on '=' if present\n      const body = token.slice(2);\n      const eqIndex = body.indexOf('=');\n      if (eqIndex !== -1) {\n        flags[body.slice(0, eqIndex)] = body.slice(eqIndex + 1);\n      } else {\n        flags[body] = true;\n      }\n    } else {\n      // Non-flag tokens are positional arguments\n      positional.push(token);\n    }\n  }\n\n  return { flags, positional };\n}",
       "hints": [
-        "Check tok.startsWith(\"--\") before tok.startsWith(\"-\") so --port is not treated as short flags.",
-        "Advance i += 1 whenever a non-boolean --key consumes the next token as its value."
+        "Check `token.startsWith('--')` and strip the first 2 characters with `token.slice(2)`.",
+        "If `=` is present, assign the string value; otherwise assign boolean `true`."
       ],
       "tests": [
         {
-          "description": "Parses command, positionals, = flags, space-separated flags, and boolean flags",
+          "description": "Parses key=value flags, boolean flags, and positional args",
           "input": [
             [
-              "deploy",
-              "--env",
-              "prod",
-              "--dry-run",
-              "us-east",
-              "--port=8080",
-              "-vf"
-            ],
-            [
-              "dry-run"
+              "--port=3000",
+              "--verbose",
+              "start"
             ]
           ],
           "expected": {
-            "command": "deploy",
-            "positionals": [
-              "us-east"
-            ],
             "flags": {
-              "env": "prod",
-              "dry-run": true,
-              "port": "8080",
-              "v": true,
-              "f": true
-            }
+              "port": "3000",
+              "verbose": true
+            },
+            "positional": [
+              "start"
+            ]
           }
         },
         {
-          "description": "Handles trailing boolean flag at end of argv without a value",
+          "description": "Handles positional args only",
           "input": [
             [
-              "status",
-              "--watch"
-            ],
+              "build",
+              "dist"
+            ]
+          ],
+          "expected": {
+            "flags": {},
+            "positional": [
+              "build",
+              "dist"
+            ]
+          }
+        },
+        {
+          "description": "Handles empty args array",
+          "input": [
             []
           ],
           "expected": {
-            "command": "status",
-            "positionals": [],
-            "flags": {
-              "watch": true
-            }
-          }
-        },
-        {
-          "description": "Returns command: null when only flags are passed",
-          "input": [
-            [
-              "--help"
-            ],
-            [
-              "help"
-            ]
-          ],
-          "expected": {
-            "command": null,
-            "positionals": [],
-            "flags": {
-              "help": true
-            }
+            "flags": {},
+            "positional": []
           }
         }
       ]
@@ -5489,97 +4001,77 @@
         "trapToAvoid": "Saying a table can have multiple Primary Keys (instead of one composite PK).",
         "modelAnswer": "A table has at most one `PRIMARY KEY` (single or composite columns) which uniquely identifies each row and forbids `NULL`. A `UNIQUE` constraint also prevents duplicates (e.g., `email`), though you can have several per table and most SQL engines allow `NULL`. A `FOREIGN KEY` links a column to a parent table’s primary/unique key, rejecting orphan child rows."
       },
-      "problemStatement": "<p>Implement <code>validateRelationalIntegrity(accounts, orders)</code> to enforce Primary Key and Foreign Key rules across two relational tables.</p>\n      <ul>\n        <li><code>accounts</code> rows have <code>{ id }</code> (Primary Key = <code>id</code>).</li>\n        <li><code>orders</code> rows have <code>{ orderId, accountId }</code> (Primary Key = <code>orderId</code>, Foreign Key = <code>accountId -&gt; accounts.id</code>).</li>\n        <li>Collect violations in order:\n          <ol>\n            <li>Scan <code>accounts</code>: if <code>id == null</code> push <code>'NULL_PK:accounts'</code>; else if duplicate <code>id</code> push <code>'DUPLICATE_PK:accounts:' + id</code>; else register valid account ID.</li>\n            <li>Scan <code>orders</code>: if <code>orderId == null</code> push <code>'NULL_PK:orders'</code>; else if duplicate <code>orderId</code> push <code>'DUPLICATE_PK:orders:' + orderId</code>.</li>\n            <li>For each order: if <code>accountId == null</code> or not in valid account IDs, push <code>'ORPHAN_FK:orders:' + orderId + '-&gt;' + accountId</code>.</li>\n          </ol>\n        </li>\n      </ul>\n      <p>Return <code>{ valid: violations.length === 0, violations, validAccountIdsCount }</code>.</p>",
-      "functionName": "validateRelationalIntegrity",
-      "starterCode": "/**\n * Validates Primary Key uniqueness/non-null and Foreign Key references across tables.\n * @param {Array<{id: any}>} accounts\n * @param {Array<{orderId: any, accountId: any}>} orders\n * @returns {{ valid: boolean, violations: string[], validAccountIdsCount: number }}\n */\nfunction validateRelationalIntegrity(accounts, orders) {\n  // Implement here\n}",
-      "referenceSolution": "function validateRelationalIntegrity(accounts, orders) {\n  const violations = [];\n  const accountIds = new Set();\n\n  for (let i = 0; i < accounts.length; i++) {\n    const id = accounts[i].id;\n    if (id === null || id === undefined) {\n      violations.push('NULL_PK:accounts');\n    } else if (accountIds.has(id)) {\n      violations.push('DUPLICATE_PK:accounts:' + id);\n    } else {\n      accountIds.add(id);\n    }\n  }\n\n  const orderIds = new Set();\n  for (let i = 0; i < orders.length; i++) {\n    const ord = orders[i];\n    if (ord.orderId === null || ord.orderId === undefined) {\n      violations.push('NULL_PK:orders');\n    } else if (orderIds.has(ord.orderId)) {\n      violations.push('DUPLICATE_PK:orders:' + ord.orderId);\n    } else {\n      orderIds.add(ord.orderId);\n    }\n\n    if (ord.accountId === null || ord.accountId === undefined || !accountIds.has(ord.accountId)) {\n      violations.push('ORPHAN_FK:orders:' + ord.orderId + '->' + ord.accountId);\n    }\n  }\n\n  return {\n    valid: violations.length === 0,\n    violations,\n    validAccountIdsCount: accountIds.size\n  };\n}",
+      "problemStatement": "<p>Write <code>findOrphanOrders(orders, validUserIds)</code> to check SQL foreign-key referential integrity.</p>\n      <ul>\n        <li>Each order has <code>{ id, userId }</code>.</li>\n        <li>Return an array of all orders whose <code>userId</code> does <strong>not</strong> exist in <code>validUserIds</code>.</li>\n      </ul>",
+      "functionName": "findOrphanOrders",
+      "starterCode": "/**\n * Finds orders whose userId foreign key does not exist in validUserIds.\n * @param {Array<{id: string, userId: number}>} orders\n * @param {number[]} validUserIds\n * @returns {Array<{id: string, userId: number}>}\n */\nfunction findOrphanOrders(orders, validUserIds) {\n  // Implement here\n}",
+      "referenceSolution": "function findOrphanOrders(orders, validUserIds) {\n  // Put valid user IDs in a Set for fast lookup\n  const validSet = new Set(validUserIds);\n\n  // Keep orders whose userId foreign key is missing from validSet\n  return orders.filter((order) => !validSet.has(order.userId));\n}",
       "hints": [
-        "Use two Sets (accountIds and orderIds) to detect duplicate PKs in O(1) time.",
-        "An order with a missing or null accountId still gets checked for orphan FK after checking its own orderId PK."
+        "Convert `validUserIds` to `new Set(validUserIds)` or use `validUserIds.includes(...)`.",
+        "Use `.filter()` to return orders where `!validSet.has(order.userId)`."
       ],
       "tests": [
         {
-          "description": "Passes valid relational accounts and orders tables",
+          "description": "Detects orders referencing non-existent user IDs",
           "input": [
             [
               {
-                "id": 1
+                "id": "O1",
+                "userId": 1
               },
               {
-                "id": 2
+                "id": "O2",
+                "userId": 99
+              },
+              {
+                "id": "O3",
+                "userId": 2
               }
             ],
             [
-              {
-                "orderId": "O1",
-                "accountId": 1
-              },
-              {
-                "orderId": "O2",
-                "accountId": 2
-              }
+              1,
+              2
             ]
           ],
-          "expected": {
-            "valid": true,
-            "violations": [],
-            "validAccountIdsCount": 2
-          }
+          "expected": [
+            {
+              "id": "O2",
+              "userId": 99
+            }
+          ]
         },
         {
-          "description": "Catches duplicate account PK, null order PK, and orphan FK",
+          "description": "Returns empty array when all foreign keys are valid",
           "input": [
             [
               {
-                "id": 1
-              },
-              {
-                "id": 1
+                "id": "O1",
+                "userId": 1
               }
             ],
             [
-              {
-                "orderId": null,
-                "accountId": 99
-              }
+              1,
+              2
             ]
           ],
-          "expected": {
-            "valid": false,
-            "violations": [
-              "DUPLICATE_PK:accounts:1",
-              "NULL_PK:orders",
-              "ORPHAN_FK:orders:null->99"
-            ],
-            "validAccountIdsCount": 1
-          }
+          "expected": []
         },
         {
-          "description": "Catches duplicate order PK while FK is valid",
+          "description": "Marks all orders as orphans when validUserIds is empty",
           "input": [
             [
               {
-                "id": 10
+                "id": "O1",
+                "userId": 1
               }
             ],
-            [
-              {
-                "orderId": "O1",
-                "accountId": 10
-              },
-              {
-                "orderId": "O1",
-                "accountId": 10
-              }
-            ]
+            []
           ],
-          "expected": {
-            "valid": false,
-            "violations": [
-              "DUPLICATE_PK:orders:O1"
-            ],
-            "validAccountIdsCount": 1
-          }
+          "expected": [
+            {
+              "id": "O1",
+              "userId": 1
+            }
+          ]
         }
       ]
     },
@@ -5629,136 +4121,57 @@
         "trapToAvoid": "Thinking `SELECT` executes first because it is written first.",
         "modelAnswer": "SQL executes logically in this order: 1. `FROM` (and `JOIN`s), 2. `WHERE` (filters raw rows), 3. `GROUP BY`, 4. `HAVING` (filters groups), 5. `SELECT` (projects columns/aliases), 6. `ORDER BY`, 7. `LIMIT`/`OFFSET`. That is why `WHERE` cannot see column aliases created in `SELECT`."
       },
-      "problemStatement": "<p>Implement <code>executeSqlSelectWhere(rows, selectColumns, whereConditions)</code> to simulate SQL <code>WHERE</code> filtering and <code>SELECT</code> column projection.</p>\n      <ul>\n        <li><code>whereConditions</code> is an array of <code>{ field, op, value }</code> combined with logical <code>AND</code>. Supported <code>op</code>: <code>'='</code>, <code>'!='</code>, <code>'&gt;'</code>, <code>'&lt;'</code>, <code>'&gt;='</code>, <code>'&lt;='</code>, <code>'IN'</code> (where <code>value</code> is an array).</li>\n        <li>If <code>selectColumns</code> is <code>['*']</code>, project all keys of each matching row (as a shallow copy). Otherwise project only the listed columns in <code>selectColumns</code>.</li>\n      </ul>\n      <p>Return the array of projected row objects.</p>",
-      "functionName": "executeSqlSelectWhere",
-      "starterCode": "/**\n * Executes SQL WHERE filtering (AND conditions) followed by SELECT projection.\n * @param {Array<Object>} rows\n * @param {string[]} selectColumns\n * @param {Array<{field: string, op: string, value: any}>} whereConditions\n * @returns {Array<Object>}\n */\nfunction executeSqlSelectWhere(rows, selectColumns, whereConditions) {\n  // Implement here\n}",
-      "referenceSolution": "function executeSqlSelectWhere(rows, selectColumns, whereConditions) {\n  function matchesCondition(row, cond) {\n    const val = row[cond.field];\n    switch (cond.op) {\n      case '=': return val === cond.value;\n      case '!=': return val !== cond.value;\n      case '>': return val > cond.value;\n      case '<': return val < cond.value;\n      case '>=': return val >= cond.value;\n      case '<=': return val <= cond.value;\n      case 'IN': return Array.isArray(cond.value) && cond.value.includes(val);\n      default: return false;\n    }\n  }\n\n  const filtered = rows.filter(function(row) {\n    for (let i = 0; i < whereConditions.length; i++) {\n      if (!matchesCondition(row, whereConditions[i])) return false;\n    }\n    return true;\n  });\n\n  const selectAll = selectColumns.length === 1 && selectColumns[0] === '*';\n  return filtered.map(function(row) {\n    if (selectAll) return { ...row };\n    const projected = {};\n    for (let i = 0; i < selectColumns.length; i++) {\n      const col = selectColumns[i];\n      projected[col] = row[col] !== undefined ? row[col] : null;\n    }\n    return projected;\n  });\n}",
+      "problemStatement": "<p>Write <code>selectActiveUserEmails(users)</code> to mirror the SQL query: <code>SELECT id, email FROM users WHERE active = true</code>.</p>\n      <ul>\n        <li>Filter <code>users</code> to keep only those with <code>user.active === true</code>.</li>\n        <li>Map each matching user to <code>{ id: user.id, email: user.email }</code>.</li>\n      </ul>",
+      "functionName": "selectActiveUserEmails",
+      "starterCode": "/**\n * Mirrors SELECT id, email FROM users WHERE active = true.\n * @param {Array<{id: number, email: string, active: boolean}>} users\n * @returns {Array<{id: number, email: string}>}\n */\nfunction selectActiveUserEmails(users) {\n  // Implement here\n}",
+      "referenceSolution": "function selectActiveUserEmails(users) {\n  // Step 1 (WHERE): filter down to active users only\n  // Step 2 (SELECT): project only the id and email columns\n  return users\n    .filter((user) => user.active === true)\n    .map((user) => ({ id: user.id, email: user.email }));\n}",
       "hints": [
-        "Filter rows against ALL whereConditions first, then project columns onto new objects.",
-        "Handle selectColumns = [\"*\"] by returning { ...row } so caller rows are never mutated."
+        "Chain `.filter((user) => user.active === true)` followed by `.map(...)`.",
+        "In `.map()`, return `{ id: user.id, email: user.email }`."
       ],
       "tests": [
         {
-          "description": "Filters with =, >=, and IN then projects specific columns",
+          "description": "Filters active users and projects id and email",
           "input": [
             [
               {
                 "id": 1,
-                "symbol": "AAPL",
-                "side": "BUY",
-                "qty": 20,
-                "status": "OPEN",
-                "secretNote": "vip"
+                "email": "a@x.com",
+                "active": true,
+                "role": "ADMIN"
               },
               {
                 "id": 2,
-                "symbol": "MSFT",
-                "side": "SELL",
-                "qty": 5,
-                "status": "OPEN",
-                "secretNote": "x"
-              },
-              {
-                "id": 3,
-                "symbol": "NVDA",
-                "side": "BUY",
-                "qty": 15,
-                "status": "CANCELLED",
-                "secretNote": "y"
-              }
-            ],
-            [
-              "id",
-              "symbol",
-              "qty"
-            ],
-            [
-              {
-                "field": "status",
-                "op": "=",
-                "value": "OPEN"
-              },
-              {
-                "field": "qty",
-                "op": ">=",
-                "value": 10
-              },
-              {
-                "field": "symbol",
-                "op": "IN",
-                "value": [
-                  "AAPL",
-                  "NVDA"
-                ]
+                "email": "b@x.com",
+                "active": false,
+                "role": "USER"
               }
             ]
           ],
           "expected": [
             {
               "id": 1,
-              "symbol": "AAPL",
-              "qty": 20
+              "email": "a@x.com"
             }
           ]
         },
         {
-          "description": "Supports wildcard [\"*\"] projection with != and < conditions",
+          "description": "Returns empty array when no users are active",
           "input": [
             [
               {
                 "id": 1,
-                "price": 50,
-                "status": "OPEN"
-              },
-              {
-                "id": 2,
-                "price": 200,
-                "status": "OPEN"
-              }
-            ],
-            [
-              "*"
-            ],
-            [
-              {
-                "field": "status",
-                "op": "!=",
-                "value": "CLOSED"
-              },
-              {
-                "field": "price",
-                "op": "<",
-                "value": 100
+                "email": "a@x.com",
+                "active": false
               }
             ]
           ],
-          "expected": [
-            {
-              "id": 1,
-              "price": 50,
-              "status": "OPEN"
-            }
-          ]
+          "expected": []
         },
         {
-          "description": "Returns empty array when no rows satisfy WHERE clause",
+          "description": "Handles empty users array",
           "input": [
-            [
-              {
-                "id": 1,
-                "qty": 2
-              }
-            ],
-            [
-              "id"
-            ],
-            [
-              {
-                "field": "qty",
-                "op": ">",
-                "value": 100
-              }
-            ]
+            []
           ],
           "expected": []
         }
@@ -5810,111 +4223,90 @@
         "trapToAvoid": "Saying `OFFSET` jumps directly to row 100,000 in O(1) time.",
         "modelAnswer": "SQL `OFFSET 100000` still forces the engine to fetch, sort, and discard the first 100,000 matching rows before returning 20—getting linearly slower on deep pages. At high scale, replace `OFFSET` with **Cursor/Keyset Pagination** (`WHERE (created_at, id) < ($lastTs, $lastId) ORDER BY created_at DESC, id DESC LIMIT 20`), which seeks straight to the cursor via an index."
       },
-      "problemStatement": "<p>Implement <code>paginateQueryRows(rows, sortBy, direction, page, pageSize)</code> simulating SQL <code>ORDER BY ... LIMIT ... OFFSET ...</code>.</p>\n      <ul>\n        <li>Clone <code>rows</code> and sort by <code>row[sortBy]</code> in <code>direction</code> (<code>'ASC'</code> or <code>'DESC'</code>):\n          <ul>\n            <li>Compare numbers numerically; compare strings via <code>localeCompare</code> (or standard <code>&lt; / &gt;</code>). Preserve original order on ties.</li>\n          </ul>\n        </li>\n        <li>Clamp <code>safePage = Math.max(1, page)</code> and <code>safeSize = Math.max(1, pageSize)</code>.</li>\n        <li>Compute <code>offset = (safePage - 1) * safeSize</code> and <code>limit = safeSize</code>.</li>\n        <li>Compute <code>totalRows = rows.length</code> and <code>totalPages = totalRows === 0 ? 0 : Math.ceil(totalRows / safeSize)</code>.</li>\n      </ul>\n      <p>Return <code>{ rows: sorted.slice(offset, offset + limit), totalRows, page: safePage, limit, offset, totalPages }</code>.</p>",
-      "functionName": "paginateQueryRows",
-      "starterCode": "/**\n * Simulates SQL ORDER BY + LIMIT/OFFSET pagination without mutating input rows.\n * @param {Array<Object>} rows\n * @param {string} sortBy\n * @param {'ASC'|'DESC'} direction\n * @param {number} page\n * @param {number} pageSize\n * @returns {{ rows: Array<Object>, totalRows: number, page: number, limit: number, offset: number, totalPages: number }}\n */\nfunction paginateQueryRows(rows, sortBy, direction, page, pageSize) {\n  // Implement here\n}",
-      "referenceSolution": "function paginateQueryRows(rows, sortBy, direction, page, pageSize) {\n  const dir = String(direction || 'ASC').toUpperCase() === 'DESC' ? -1 : 1;\n  const sorted = rows\n    .map(function(r, idx) { return { r, idx }; })\n    .sort(function(a, b) {\n      const va = a.r[sortBy];\n      const vb = b.r[sortBy];\n      if (va === vb) return a.idx - b.idx;\n      if (typeof va === 'number' && typeof vb === 'number') {\n        return (va - vb) * dir;\n      }\n      return String(va) < String(vb) ? -1 * dir : 1 * dir;\n    })\n    .map(function(item) { return item.r; });\n\n  const safePage = Math.max(1, page);\n  const limit = Math.max(1, pageSize);\n  const offset = (safePage - 1) * limit;\n  const totalRows = rows.length;\n  const totalPages = totalRows === 0 ? 0 : Math.ceil(totalRows / limit);\n\n  return {\n    rows: sorted.slice(offset, offset + limit),\n    totalRows,\n    page: safePage,\n    limit,\n    offset,\n    totalPages\n  };\n}",
+      "problemStatement": "<p>Write <code>sortAndLimitRows(rows, limit, offset)</code> to mirror <code>ORDER BY score DESC LIMIT &lt;limit&gt; OFFSET &lt;offset&gt;</code>.</p>\n      <ul>\n        <li>Sort a copy of <code>rows</code> in <strong>descending</strong> order by <code>row.score</code> without mutating <code>rows</code>.</li>\n        <li>Slice from <code>offset</code> to <code>offset + limit</code> and return the resulting array.</li>\n      </ul>",
+      "functionName": "sortAndLimitRows",
+      "starterCode": "/**\n * Immutably sorts rows by score descending and applies offset/limit pagination.\n * @param {Array<{id: string, score: number}>} rows\n * @param {number} limit\n * @param {number} offset\n * @returns {Array<{id: string, score: number}>}\n */\nfunction sortAndLimitRows(rows, limit, offset) {\n  // Implement here\n}",
+      "referenceSolution": "function sortAndLimitRows(rows, limit, offset) {\n  // Copy with [...rows] first because .sort() mutates arrays in place\n  const sorted = [...rows].sort((a, b) => b.score - a.score);\n\n  // Apply OFFSET and LIMIT using Array.slice(start, end)\n  return sorted.slice(offset, offset + limit);\n}",
       "hints": [
-        "Wrap rows with their original index before sorting so ties preserve input order deterministically.",
-        "Use (va - vb) * dir for numeric columns and < / > for strings."
+        "Use `[...rows].sort((a, b) => b.score - a.score)` so you don't mutate the input array.",
+        "Use `.slice(offset, offset + limit)` for pagination."
       ],
       "tests": [
         {
-          "description": "Sorts numerically DESC and slices page 2 with LIMIT/OFFSET",
+          "description": "Sorts descending and returns top 2 rows from offset 0",
           "input": [
             [
               {
                 "id": "A",
-                "price": 10
+                "score": 10
               },
               {
                 "id": "B",
-                "price": 100
+                "score": 30
               },
               {
                 "id": "C",
-                "price": 25
-              },
-              {
-                "id": "D",
-                "price": 50
+                "score": 20
               }
             ],
-            "price",
-            "DESC",
             2,
-            2
+            0
           ],
-          "expected": {
-            "rows": [
-              {
-                "id": "C",
-                "price": 25
-              },
-              {
-                "id": "A",
-                "price": 10
-              }
-            ],
-            "totalRows": 4,
-            "page": 2,
-            "limit": 2,
-            "offset": 2,
-            "totalPages": 2
-          }
+          "expected": [
+            {
+              "id": "B",
+              "score": 30
+            },
+            {
+              "id": "C",
+              "score": 20
+            }
+          ]
         },
         {
-          "description": "Sorts string column ASC cleanly",
+          "description": "Skips offset rows cleanly",
           "input": [
             [
               {
-                "symbol": "TSLA"
+                "id": "A",
+                "score": 10
               },
               {
-                "symbol": "AAPL"
+                "id": "B",
+                "score": 30
               },
               {
-                "symbol": "MSFT"
+                "id": "C",
+                "score": 20
               }
             ],
-            "symbol",
-            "ASC",
-            1,
-            2
+            2,
+            1
           ],
-          "expected": {
-            "rows": [
-              {
-                "symbol": "AAPL"
-              },
-              {
-                "symbol": "MSFT"
-              }
-            ],
-            "totalRows": 3,
-            "page": 1,
-            "limit": 2,
-            "offset": 0,
-            "totalPages": 2
-          }
+          "expected": [
+            {
+              "id": "C",
+              "score": 20
+            },
+            {
+              "id": "A",
+              "score": 10
+            }
+          ]
         },
         {
-          "description": "Handles empty table gracefully",
+          "description": "Returns empty array when offset is past the end",
           "input": [
-            [],
-            "id",
-            "ASC",
-            1,
-            10
+            [
+              {
+                "id": "A",
+                "score": 10
+              }
+            ],
+            5,
+            3
           ],
-          "expected": {
-            "rows": [],
-            "totalRows": 0,
-            "page": 1,
-            "limit": 10,
-            "offset": 0,
-            "totalPages": 0
-          }
+          "expected": []
         }
       ]
     },
@@ -5964,107 +4356,91 @@
         "trapToAvoid": "Thinking SQL always uses nested `for` loops for every `JOIN`.",
         "modelAnswer": "1. **Nested Loop Join:** Scans outer table and probes inner (fast when outer is tiny and inner join column is indexed). 2. **Hash Join:** Builds an in-memory hash map of the smaller table and streams the larger table through it in O(N + M)—great for large equality joins without indexes. 3. **Sort-Merge Join:** Walks two already-sorted/indexed inputs in a single linear pass."
       },
-      "problemStatement": "<p>Implement <code>executeInnerJoin(leftRows, rightRows, leftKey, rightKey)</code> using an O(N + M) hash index.</p>\n      <ul>\n        <li>Only join rows where <code>left[leftKey] != null</code> and <code>left[leftKey] === right[rightKey]</code>.</li>\n        <li>For each matching pair <code>(left, right)</code>, emit a merged object combining <code>{ ...left, ...right }</code> (right fields overwrite colliding keys if any).</li>\n        <li>Preserve <code>leftRows</code> order, and within each left row preserve <code>rightRows</code> match order.</li>\n      </ul>\n      <p>Return the array of joined objects.</p>",
-      "functionName": "executeInnerJoin",
-      "starterCode": "/**\n * Executes a SQL INNER JOIN on leftKey === rightKey (excluding null keys).\n * @param {Array<Object>} leftRows\n * @param {Array<Object>} rightRows\n * @param {string} leftKey\n * @param {string} rightKey\n * @returns {Array<Object>}\n */\nfunction executeInnerJoin(leftRows, rightRows, leftKey, rightKey) {\n  // Implement here\n}",
-      "referenceSolution": "function executeInnerJoin(leftRows, rightRows, leftKey, rightKey) {\n  const rightIndex = new Map();\n  for (let i = 0; i < rightRows.length; i++) {\n    const r = rightRows[i];\n    const key = r[rightKey];\n    if (key === null || key === undefined) continue;\n    if (!rightIndex.has(key)) {\n      rightIndex.set(key, []);\n    }\n    rightIndex.get(key).push(r);\n  }\n\n  const results = [];\n  for (let i = 0; i < leftRows.length; i++) {\n    const l = leftRows[i];\n    const key = l[leftKey];\n    if (key === null || key === undefined) continue;\n    const matches = rightIndex.get(key);\n    if (!matches) continue;\n    for (let j = 0; j < matches.length; j++) {\n      results.push({ ...l, ...matches[j] });\n    }\n  }\n  return results;\n}",
+      "problemStatement": "<p>Write <code>innerJoinOrdersWithUsers(orders, users)</code> to simulate a SQL <code>INNER JOIN</code> on <code>orders.userId = users.id</code>.</p>\n      <ul>\n        <li>For each order <code>{ id, userId, total }</code>, find the matching user <code>{ id, name }</code> in <code>users</code>.</li>\n        <li>If a matching user exists, include <code>{ orderId: order.id, userName: user.name, total: order.total }</code>.</li>\n        <li>Orders with no matching user are excluded (just like <code>INNER JOIN</code>!).</li>\n      </ul>",
+      "functionName": "innerJoinOrdersWithUsers",
+      "starterCode": "/**\n * Performs an INNER JOIN between orders and users on order.userId === user.id.\n * @param {Array<{id: string, userId: number, total: number}>} orders\n * @param {Array<{id: number, name: string}>} users\n * @returns {Array<{orderId: string, userName: string, total: number}>}\n */\nfunction innerJoinOrdersWithUsers(orders, users) {\n  // Implement here\n}",
+      "referenceSolution": "function innerJoinOrdersWithUsers(orders, users) {\n  // Build a fast id -> name map from users\n  const userById = {};\n  for (const u of users) {\n    userById[u.id] = u.name;\n  }\n\n  // Keep only orders that match a valid user (INNER JOIN)\n  const joined = [];\n  for (const order of orders) {\n    if (userById[order.userId] !== undefined) {\n      joined.push({\n        orderId: order.id,\n        userName: userById[order.userId],\n        total: order.total\n      });\n    }\n  }\n  return joined;\n}",
       "hints": [
-        "Build a Map from rightKey -> array of matching right rows first (skipping null/undefined keys).",
-        "Iterate leftRows and push { ...l, ...r } for each match in rightIndex.get(l[leftKey])."
+        "Index `users` by `id` (or use `users.find((u) => u.id === order.userId)`).",
+        "Only push to the result array when a matching user is found."
       ],
       "tests": [
         {
-          "description": "Joins matching orders and accounts while excluding unmatched rows",
+          "description": "Joins matching orders with user names and excludes unmatched orders",
           "input": [
             [
               {
-                "orderId": "O1",
-                "accountId": 1,
-                "symbol": "AAPL"
+                "id": "O1",
+                "userId": 1,
+                "total": 100
               },
               {
-                "orderId": "O2",
-                "accountId": 99,
-                "symbol": "MSFT"
+                "id": "O2",
+                "userId": 99,
+                "total": 50
               }
             ],
             [
               {
                 "id": 1,
-                "owner": "Asha"
+                "name": "Asha"
+              }
+            ]
+          ],
+          "expected": [
+            {
+              "orderId": "O1",
+              "userName": "Asha",
+              "total": 100
+            }
+          ]
+        },
+        {
+          "description": "Joins multiple orders for the same user",
+          "input": [
+            [
+              {
+                "id": "O1",
+                "userId": 2,
+                "total": 40
               },
+              {
+                "id": "O2",
+                "userId": 2,
+                "total": 60
+              }
+            ],
+            [
               {
                 "id": 2,
-                "owner": "Ravi"
+                "name": "Liam"
               }
-            ],
-            "accountId",
-            "id"
+            ]
           ],
           "expected": [
             {
               "orderId": "O1",
-              "accountId": 1,
-              "symbol": "AAPL",
-              "id": 1,
-              "owner": "Asha"
-            }
-          ]
-        },
-        {
-          "description": "Emits multiple joined rows for 1-to-many matches",
-          "input": [
-            [
-              {
-                "id": 1,
-                "owner": "Asha"
-              }
-            ],
-            [
-              {
-                "orderId": "O1",
-                "accountId": 1
-              },
-              {
-                "orderId": "O2",
-                "accountId": 1
-              }
-            ],
-            "id",
-            "accountId"
-          ],
-          "expected": [
-            {
-              "id": 1,
-              "owner": "Asha",
-              "orderId": "O1",
-              "accountId": 1
+              "userName": "Liam",
+              "total": 40
             },
             {
-              "id": 1,
-              "owner": "Asha",
               "orderId": "O2",
-              "accountId": 1
+              "userName": "Liam",
+              "total": 60
             }
           ]
         },
         {
-          "description": "Never joins NULL keys together",
+          "description": "Returns empty array when no orders match",
           "input": [
             [
               {
-                "orderId": "O1",
-                "accountId": null
+                "id": "O1",
+                "userId": 5,
+                "total": 10
               }
             ],
-            [
-              {
-                "id": null,
-                "owner": "Ghost"
-              }
-            ],
-            "accountId",
-            "id"
+            []
           ],
           "expected": []
         }
@@ -6116,127 +4492,86 @@
         "trapToAvoid": "Saying `LEFT JOIN` always preserves unmatched left rows regardless of `WHERE` clauses.",
         "modelAnswer": "Because `WHERE` executes AFTER `LEFT JOIN`, any user with zero orders has `o.status = NULL`. Evaluating `WHERE o.status = \"OPEN\"` discards those `NULL` rows, collapsing the `LEFT JOIN` into an `INNER JOIN`. Move right-table filters into the `ON` clause: `LEFT JOIN orders o ON u.id = o.user_id AND o.status = \"OPEN\"`."
       },
-      "problemStatement": "<p>Implement <code>executeLeftJoin(leftRows, rightRows, leftKey, rightKey, rightColumns)</code> simulating a SQL <code>LEFT JOIN</code>.</p>\n      <ul>\n        <li>For every row in <code>leftRows</code>:\n          <ul>\n            <li>If <code>left[leftKey] != null</code> and matching rows exist in <code>rightRows</code> (<code>right[rightKey] === left[leftKey]</code>), emit one object per match containing <code>{ ...left }</code> plus each column in <code>rightColumns</code> from the matching right row.</li>\n            <li>If zero matches exist, still emit one object containing <code>{ ...left }</code> plus each column in <code>rightColumns</code> set to <code>null</code>!</li>\n          </ul>\n        </li>\n      </ul>\n      <p>Return the resulting array of rows.</p>",
-      "functionName": "executeLeftJoin",
-      "starterCode": "/**\n * Executes a SQL LEFT JOIN preserving all left rows and padding missing rightColumns with null.\n * @param {Array<Object>} leftRows\n * @param {Array<Object>} rightRows\n * @param {string} leftKey\n * @param {string} rightKey\n * @param {string[]} rightColumns\n * @returns {Array<Object>}\n */\nfunction executeLeftJoin(leftRows, rightRows, leftKey, rightKey, rightColumns) {\n  // Implement here\n}",
-      "referenceSolution": "function executeLeftJoin(leftRows, rightRows, leftKey, rightKey, rightColumns) {\n  const rightIndex = new Map();\n  for (let i = 0; i < rightRows.length; i++) {\n    const r = rightRows[i];\n    const key = r[rightKey];\n    if (key === null || key === undefined) continue;\n    if (!rightIndex.has(key)) {\n      rightIndex.set(key, []);\n    }\n    rightIndex.get(key).push(r);\n  }\n\n  const results = [];\n  for (let i = 0; i < leftRows.length; i++) {\n    const l = leftRows[i];\n    const key = l[leftKey];\n    const matches = (key !== null && key !== undefined) ? rightIndex.get(key) : null;\n\n    if (!matches || matches.length === 0) {\n      const padded = { ...l };\n      for (let c = 0; c < rightColumns.length; c++) {\n        padded[rightColumns[c]] = null;\n      }\n      results.push(padded);\n    } else {\n      for (let j = 0; j < matches.length; j++) {\n        const merged = { ...l };\n        for (let c = 0; c < rightColumns.length; c++) {\n          const col = rightColumns[c];\n          merged[col] = matches[j][col] !== undefined ? matches[j][col] : null;\n        }\n        results.push(merged);\n      }\n    }\n  }\n  return results;\n}",
+      "problemStatement": "<p>Write <code>leftJoinUsersWithOrders(users, orders)</code> to simulate a SQL <code>LEFT JOIN</code> keeping every user.</p>\n      <ul>\n        <li>Every user <code>{ id, name }</code> in <code>users</code> must appear in the returned array.</li>\n        <li>For each user, compute <code>orderCount</code> (number of orders with <code>order.userId === user.id</code>) and <code>firstOrderId</code> (the first matching order's <code>id</code>, or <code>null</code> if the user has 0 orders).</li>\n        <li>Return <code>{ userId: user.id, name: user.name, orderCount, firstOrderId }</code> for each user.</li>\n      </ul>",
+      "functionName": "leftJoinUsersWithOrders",
+      "starterCode": "/**\n * Performs a LEFT JOIN keeping all users and attaching orderCount and firstOrderId (or null).\n * @param {Array<{id: number, name: string}>} users\n * @param {Array<{id: string, userId: number}>} orders\n * @returns {Array<{userId: number, name: string, orderCount: number, firstOrderId: string|null}>}\n */\nfunction leftJoinUsersWithOrders(users, orders) {\n  // Implement here\n}",
+      "referenceSolution": "function leftJoinUsersWithOrders(users, orders) {\n  // Keep every user from the left table, even if they have zero orders\n  return users.map((user) => {\n    const userOrders = orders.filter((o) => o.userId === user.id);\n    return {\n      userId: user.id,\n      name: user.name,\n      orderCount: userOrders.length,\n      // Use null when no right-table row matches (SQL LEFT JOIN NULL behavior)\n      firstOrderId: userOrders.length > 0 ? userOrders[0].id : null\n    };\n  });\n}",
       "hints": [
-        "When no matches exist for a left row, copy { ...left } and explicitly set every key in rightColumns to null.",
-        "When matches exist, project only the requested rightColumns onto { ...left } for each match."
+        "Use `users.map(...)` so every user stays in the output.",
+        "Filter `orders` for `o.userId === user.id` and set `firstOrderId` to `null` when none exist."
       ],
       "tests": [
         {
-          "description": "Preserves account with zero orders and pads rightColumns with null",
+          "description": "Preserves users with 0 orders alongside users with orders",
           "input": [
             [
               {
                 "id": 1,
-                "owner": "Asha"
+                "name": "Asha"
               },
               {
                 "id": 2,
-                "owner": "Ravi"
+                "name": "Liam"
               }
             ],
             [
               {
-                "orderId": "O1",
-                "accountId": 1,
-                "symbol": "AAPL"
+                "id": "O1",
+                "userId": 1
+              },
+              {
+                "id": "O2",
+                "userId": 1
               }
-            ],
-            "id",
-            "accountId",
-            [
-              "orderId",
-              "symbol"
             ]
           ],
           "expected": [
             {
-              "id": 1,
-              "owner": "Asha",
-              "orderId": "O1",
-              "symbol": "AAPL"
+              "userId": 1,
+              "name": "Asha",
+              "orderCount": 2,
+              "firstOrderId": "O1"
             },
             {
-              "id": 2,
-              "owner": "Ravi",
-              "orderId": null,
-              "symbol": null
+              "userId": 2,
+              "name": "Liam",
+              "orderCount": 0,
+              "firstOrderId": null
             }
           ]
         },
         {
-          "description": "Handles 1-to-many matches alongside unmatched left row",
+          "description": "Sets null firstOrderId for all users when orders is empty",
           "input": [
             [
               {
                 "id": 1,
-                "owner": "Asha"
-              },
-              {
-                "id": 3,
-                "owner": "Maya"
+                "name": "Maya"
               }
             ],
-            [
-              {
-                "orderId": "O1",
-                "accountId": 1
-              },
-              {
-                "orderId": "O2",
-                "accountId": 1
-              }
-            ],
-            "id",
-            "accountId",
-            [
-              "orderId"
-            ]
+            []
           ],
           "expected": [
             {
-              "id": 1,
-              "owner": "Asha",
-              "orderId": "O1"
-            },
-            {
-              "id": 1,
-              "owner": "Asha",
-              "orderId": "O2"
-            },
-            {
-              "id": 3,
-              "owner": "Maya",
-              "orderId": null
+              "userId": 1,
+              "name": "Maya",
+              "orderCount": 0,
+              "firstOrderId": null
             }
           ]
         },
         {
-          "description": "Handles empty right table by preserving all left rows with nulls",
+          "description": "Returns empty array when users is empty",
           "input": [
+            [],
             [
               {
-                "id": 10,
-                "owner": "Sam"
+                "id": "O1",
+                "userId": 1
               }
-            ],
-            [],
-            "id",
-            "accountId",
-            [
-              "orderId"
             ]
           ],
-          "expected": [
-            {
-              "id": 10,
-              "owner": "Sam",
-              "orderId": null
-            }
-          ]
+          "expected": []
         }
       ]
     },
@@ -6286,103 +4621,67 @@
         "trapToAvoid": "Saying `COUNT(*)` and `COUNT(col)` always return the same number.",
         "modelAnswer": "`COUNT(*)` counts every row in the group even if columns are `NULL`. `COUNT(col)` skips rows where `col IS NULL`. `COUNT(DISTINCT col)` counts how many unique non-NULL values appear in `col`."
       },
-      "problemStatement": "<p>Implement <code>executeGroupByAggregate(rows, groupByField, metricField)</code> simulating SQL <code>GROUP BY</code> with <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code>.</p>\n      <ul>\n        <li>Group rows by <code>row[groupByField]</code>.</li>\n        <li>For each group, compute:\n          <ul>\n            <li><code>count</code>: total rows in that group.</li>\n            <li>Over non-null numeric values of <code>row[metricField]</code>:\n              <ul>\n                <li><code>sum</code> (rounded to 2 decimals; <code>0</code> if no numeric values)</li>\n                <li><code>avg</code> (<code>sum / numericCount</code> rounded to 2 decimals; <code>null</code> if no numeric values)</li>\n                <li><code>min</code> (minimum numeric value; <code>null</code> if none)</li>\n                <li><code>max</code> (maximum numeric value; <code>null</code> if none)</li>\n              </ul>\n            </li>\n          </ul>\n        </li>\n      </ul>\n      <p>Return an object keyed by group key: <code>{ [groupKey]: { count, sum, avg, min, max } }</code>.</p>",
-      "functionName": "executeGroupByAggregate",
-      "starterCode": "/**\n * Simulates SQL GROUP BY with COUNT(*), SUM, AVG, MIN, and MAX per group.\n * @param {Array<Object>} rows\n * @param {string} groupByField\n * @param {string} metricField\n * @returns {Object<string, { count: number, sum: number, avg: number|null, min: number|null, max: number|null }>}\n */\nfunction executeGroupByAggregate(rows, groupByField, metricField) {\n  // Implement here\n}",
-      "referenceSolution": "function executeGroupByAggregate(rows, groupByField, metricField) {\n  const buckets = new Map();\n\n  for (let i = 0; i < rows.length; i++) {\n    const row = rows[i];\n    const key = String(row[groupByField]);\n    if (!buckets.has(key)) {\n      buckets.set(key, { count: 0, numCount: 0, sum: 0, min: null, max: null });\n    }\n    const b = buckets.get(key);\n    b.count += 1;\n    const val = row[metricField];\n    if (typeof val === 'number' && Number.isFinite(val)) {\n      b.numCount += 1;\n      b.sum += val;\n      if (b.min === null || val < b.min) b.min = val;\n      if (b.max === null || val > b.max) b.max = val;\n    }\n  }\n\n  const out = {};\n  buckets.forEach(function(b, key) {\n    out[key] = {\n      count: b.count,\n      sum: Number(b.sum.toFixed(2)),\n      avg: b.numCount > 0 ? Number((b.sum / b.numCount).toFixed(2)) : null,\n      min: b.min,\n      max: b.max\n    };\n  });\n  return out;\n}",
+      "problemStatement": "<p>Write <code>groupTotalsByCategory(items)</code> to simulate <code>SELECT category, COUNT(*), SUM(amount) FROM items GROUP BY category</code>.</p>\n      <ul>\n        <li>Each item has <code>{ category, amount }</code>.</li>\n        <li>Return an object mapping each <code>category</code> to <code>{ count, total }</code> (where <code>total</code> is rounded to 2 decimals).</li>\n      </ul>",
+      "functionName": "groupTotalsByCategory",
+      "starterCode": "/**\n * Groups items by category and computes count and total sum for each group.\n * @param {Array<{category: string, amount: number}>} items\n * @returns {Object<string, {count: number, total: number}>}\n */\nfunction groupTotalsByCategory(items) {\n  // Implement here\n}",
+      "referenceSolution": "function groupTotalsByCategory(items) {\n  const groups = {};\n\n  for (const item of items) {\n    // Initialize the group bucket the first time we see a category\n    if (!groups[item.category]) {\n      groups[item.category] = { count: 0, total: 0 };\n    }\n    // Increment count and add to the group's running sum\n    groups[item.category].count += 1;\n    groups[item.category].total = Number((groups[item.category].total + item.amount).toFixed(2));\n  }\n\n  return groups;\n}",
       "hints": [
-        "Track count (all rows in group) separately from numCount (non-null finite numbers in metricField) so SQL-style AVG ignores NULLs.",
-        "Round sum and avg to 2 decimals with Number((...).toFixed(2))."
+        "Initialize `groups[item.category] = { count: 0, total: 0 }` when a category appears for the first time.",
+        "Increment `count` by `1` and add `item.amount` to `total`."
       ],
       "tests": [
         {
-          "description": "Aggregates count, sum, avg, min, and max per symbol",
+          "description": "Aggregates count and sum per category",
           "input": [
             [
               {
-                "symbol": "AAPL",
-                "notional": 100
+                "category": "TECH",
+                "amount": 100
               },
               {
-                "symbol": "AAPL",
-                "notional": 200
+                "category": "FOOD",
+                "amount": 25
               },
               {
-                "symbol": "MSFT",
-                "notional": 500
+                "category": "TECH",
+                "amount": 50.5
               }
-            ],
-            "symbol",
-            "notional"
+            ]
           ],
           "expected": {
-            "AAPL": {
+            "TECH": {
               "count": 2,
-              "sum": 300,
-              "avg": 150,
-              "min": 100,
-              "max": 200
+              "total": 150.5
             },
-            "MSFT": {
+            "FOOD": {
               "count": 1,
-              "sum": 500,
-              "avg": 500,
-              "min": 500,
-              "max": 500
+              "total": 25
             }
           }
         },
         {
-          "description": "Ignores NULL metric values in sum/avg/min/max while preserving COUNT(*)",
+          "description": "Handles single item",
           "input": [
             [
               {
-                "symbol": "NVDA",
-                "amount": 150
-              },
-              {
-                "symbol": "NVDA",
-                "amount": null
-              },
-              {
-                "symbol": "NVDA",
-                "amount": 300
+                "category": "BOOKS",
+                "amount": 19.99
               }
-            ],
-            "symbol",
-            "amount"
+            ]
           ],
           "expected": {
-            "NVDA": {
-              "count": 3,
-              "sum": 450,
-              "avg": 225,
-              "min": 150,
-              "max": 300
+            "BOOKS": {
+              "count": 1,
+              "total": 19.99
             }
           }
         },
         {
-          "description": "Handles group where all metric values are null",
+          "description": "Returns empty object for empty items",
           "input": [
-            [
-              {
-                "symbol": "CASH",
-                "amount": null
-              }
-            ],
-            "symbol",
-            "amount"
+            []
           ],
-          "expected": {
-            "CASH": {
-              "count": 1,
-              "sum": 0,
-              "avg": null,
-              "min": null,
-              "max": null
-            }
-          }
+          "expected": {}
         }
       ]
     },
@@ -6432,121 +4731,62 @@
         "trapToAvoid": "Saying putting `symbol = \"AAPL\"` in `HAVING` has identical performance.",
         "modelAnswer": "Always put non-aggregate conditions in `WHERE`. `WHERE` executes before `GROUP BY`, can utilize B-Tree indexes directly, and avoids hashing/sorting irrelevant rows into groups only to discard them later in `HAVING`."
       },
-      "problemStatement": "<p>Implement <code>filterGroupsWithHaving(rows, whereFilter, groupByField, aggField, havingRule)</code> executing the 3-stage pipeline: <code>WHERE -&gt; GROUP BY -&gt; HAVING</code>.</p>\n      <ul>\n        <li><code>whereFilter</code>: optional <code>{ field, op: '='|'!='|'&gt;'|'&lt;'|'&gt;='|'&lt;=', value }</code> (if <code>null</code>, keep all rows).</li>\n        <li>Group surviving rows by <code>groupByField</code> and compute <code>{ group, count, sum, avg }</code> over <code>aggField</code> (<code>sum</code> &amp; <code>avg</code> rounded to 2 decimals).</li>\n        <li><code>havingRule</code>: <code>{ metric: 'count'|'sum'|'avg', op: '='|'!='|'&gt;'|'&lt;'|'&gt;='|'&lt;=', value: number }</code>. Keep only groups satisfying <code>havingRule</code>.</li>\n      </ul>\n      <p>Return an array of surviving group objects <code>[{ group, count, sum, avg }]</code> sorted alphabetically by <code>group</code>.</p>",
-      "functionName": "filterGroupsWithHaving",
-      "starterCode": "/**\n * Executes SQL WHERE (pre-group) -> GROUP BY -> HAVING (post-group) pipeline.\n * @param {Array<Object>} rows\n * @param {{field: string, op: string, value: any}|null} whereFilter\n * @param {string} groupByField\n * @param {string} aggField\n * @param {{metric: 'count'|'sum'|'avg', op: string, value: number}} havingRule\n * @returns {Array<{ group: string, count: number, sum: number, avg: number }>}\n */\nfunction filterGroupsWithHaving(rows, whereFilter, groupByField, aggField, havingRule) {\n  // Implement here\n}",
-      "referenceSolution": "function filterGroupsWithHaving(rows, whereFilter, groupByField, aggField, havingRule) {\n  function evalOp(actual, op, target) {\n    switch (op) {\n      case '=': return actual === target;\n      case '!=': return actual !== target;\n      case '>': return actual > target;\n      case '<': return actual < target;\n      case '>=': return actual >= target;\n      case '<=': return actual <= target;\n      default: return false;\n    }\n  }\n\n  const preFiltered = whereFilter\n    ? rows.filter(function(r) { return evalOp(r[whereFilter.field], whereFilter.op, whereFilter.value); })\n    : rows;\n\n  const buckets = new Map();\n  for (let i = 0; i < preFiltered.length; i++) {\n    const r = preFiltered[i];\n    const g = String(r[groupByField]);\n    if (!buckets.has(g)) {\n      buckets.set(g, { count: 0, sum: 0 });\n    }\n    const b = buckets.get(g);\n    b.count += 1;\n    b.sum += Number(r[aggField] || 0);\n  }\n\n  const out = [];\n  buckets.forEach(function(b, group) {\n    const sum = Number(b.sum.toFixed(2));\n    const avg = Number((b.sum / b.count).toFixed(2));\n    const entry = { group, count: b.count, sum, avg };\n    if (evalOp(entry[havingRule.metric], havingRule.op, havingRule.value)) {\n      out.push(entry);\n    }\n  });\n\n  out.sort(function(a, b) {\n    return a.group < b.group ? -1 : (a.group > b.group ? 1 : 0);\n  });\n  return out;\n}",
+      "problemStatement": "<p>Write <code>filterHighVolumeCategories(groupedTotals, minTotal)</code> to mirror SQL <code>HAVING SUM(amount) &gt;= minTotal</code>.</p>\n      <ul>\n        <li>Given an object like <code>{ TECH: 500, FOOD: 80, ENERGY: 300 }</code>, keep only entries where <code>total &gt;= minTotal</code>.</li>\n        <li>Return an array of <code>{ category, total }</code> sorted alphabetically by <code>category</code>.</li>\n      </ul>",
+      "functionName": "filterHighVolumeCategories",
+      "starterCode": "/**\n * Filters grouped category totals using a HAVING-style threshold and sorts alphabetically.\n * @param {Object<string, number>} groupedTotals\n * @param {number} minTotal\n * @returns {Array<{category: string, total: number}>}\n */\nfunction filterHighVolumeCategories(groupedTotals, minTotal) {\n  // Implement here\n}",
+      "referenceSolution": "function filterHighVolumeCategories(groupedTotals, minTotal) {\n  // Convert object to [category, total] pairs, filter by HAVING threshold, and sort A-Z\n  return Object.entries(groupedTotals)\n    .filter(([, total]) => total >= minTotal)\n    .map(([category, total]) => ({ category, total }))\n    .sort((a, b) => a.category.localeCompare(b.category));\n}",
       "hints": [
-        "Apply whereFilter to raw rows BEFORE grouping into buckets so excluded rows never enter sum/count.",
-        "Evaluate havingRule against the computed { count, sum, avg } of each group, then sort surviving groups by group name."
+        "Use `Object.entries(groupedTotals)` to get `[category, total]` pairs.",
+        "Chain `.filter(...)`, `.map(...)`, and `.sort((a, b) => a.category.localeCompare(b.category))`."
       ],
       "tests": [
         {
-          "description": "Filters out CANCELLED rows in WHERE before grouping, then filters groups via HAVING sum >= 500",
+          "description": "Keeps categories meeting minTotal sorted alphabetically",
           "input": [
-            [
-              {
-                "symbol": "AAPL",
-                "status": "FILLED",
-                "notional": 300
-              },
-              {
-                "symbol": "AAPL",
-                "status": "FILLED",
-                "notional": 400
-              },
-              {
-                "symbol": "AAPL",
-                "status": "CANCELLED",
-                "notional": 9999
-              },
-              {
-                "symbol": "MSFT",
-                "status": "FILLED",
-                "notional": 200
-              },
-              {
-                "symbol": "MSFT",
-                "status": "CANCELLED",
-                "notional": 800
-              }
-            ],
             {
-              "field": "status",
-              "op": "=",
-              "value": "FILLED"
+              "TECH": 500,
+              "FOOD": 80,
+              "ENERGY": 300
             },
-            "symbol",
-            "notional",
-            {
-              "metric": "sum",
-              "op": ">=",
-              "value": 500
-            }
+            200
           ],
           "expected": [
             {
-              "group": "AAPL",
-              "count": 2,
-              "sum": 700,
-              "avg": 350
+              "category": "ENERGY",
+              "total": 300
+            },
+            {
+              "category": "TECH",
+              "total": 500
             }
           ]
         },
         {
-          "description": "Filters groups by HAVING count > 1 when whereFilter is null",
+          "description": "Returns empty array when no category meets minTotal",
           "input": [
-            [
-              {
-                "symbol": "NVDA",
-                "qty": 10
-              },
-              {
-                "symbol": "NVDA",
-                "qty": 20
-              },
-              {
-                "symbol": "TSLA",
-                "qty": 50
-              }
-            ],
-            null,
-            "symbol",
-            "qty",
             {
-              "metric": "count",
-              "op": ">",
-              "value": 1
-            }
-          ],
-          "expected": [
-            {
-              "group": "NVDA",
-              "count": 2,
-              "sum": 30,
-              "avg": 15
-            }
-          ]
-        },
-        {
-          "description": "Returns empty array when no group satisfies HAVING condition",
-          "input": [
-            [
-              {
-                "symbol": "AAPL",
-                "qty": 5
-              }
-            ],
-            null,
-            "symbol",
-            "qty",
-            {
-              "metric": "avg",
-              "op": ">",
-              "value": 100
-            }
+              "BOOKS": 50,
+              "GAMES": 40
+            },
+            100
           ],
           "expected": []
+        },
+        {
+          "description": "Includes exact boundary match when minTotal is 100",
+          "input": [
+            {
+              "BOOKS": 100,
+              "GAMES": 99
+            },
+            100
+          ],
+          "expected": [
+            {
+              "category": "BOOKS",
+              "total": 100
+            }
+          ]
         }
       ]
     },
@@ -6596,117 +4836,74 @@
         "trapToAvoid": "Thinking denormalization is always a bug (forgetting historical price snapshots on orders!).",
         "modelAnswer": "1NF requires atomic single values per cell. 2NF eliminates partial dependencies on part of a composite PK. 3NF eliminates transitive dependencies between non-key columns. In production, you intentionally denormalize for read-heavy dashboards or historical snapshots—for instance, storing `price_at_execution` on an `orders` row even though `stocks.current_price` lives in `stocks`, because historical receipts must not change when stock prices move!"
       },
-      "problemStatement": "<p>Implement <code>auditTableNormalization(schema)</code> to classify the highest normal form satisfied (<code>'UNNORMALIZED' | '1NF' | '2NF' | '3NF'</code>) and list violations.</p>\n      <p><code>schema</code> has:</p>\n      <ul>\n        <li><code>primaryKey: string[]</code> (1 column for simple PK, &gt;=2 columns for composite PK)</li>\n        <li><code>sampleRows: Array&lt;Object&gt;</code> (check 1NF: if any cell value is an Array OR a string containing a comma <code>','</code>, flag <code>'1NF_NON_ATOMIC:' + colName</code> once per offending column)</li>\n        <li><code>functionalDependencies: Array&lt;{ determinant: string[], dependent: string }&gt;</code>:\n          <ul>\n            <li>Ignore dependencies where <code>dependent</code> is already inside <code>primaryKey</code>.</li>\n            <li><strong>2NF check:</strong> If <code>primaryKey.length &gt; 1</code> and <code>determinant</code> is a strict non-empty proper subset of <code>primaryKey</code> (every key in <code>determinant</code> is in <code>primaryKey</code> and <code>determinant.length &lt; primaryKey.length</code>), flag <code>'2NF_PARTIAL_DEP:' + dependent</code>.</li>\n            <li><strong>3NF check:</strong> If <code>determinant</code> contains at least one non-PK column (not in <code>primaryKey</code>) and <code>dependent</code> is a non-PK column, flag <code>'3NF_TRANSITIVE_DEP:' + dependent</code>.</li>\n          </ul>\n        </li>\n      </ul>\n      <p>Determine <code>highestNormalForm</code>: if any 1NF violation -> <code>'UNNORMALIZED'</code>; else if any 2NF violation -> <code>'1NF'</code>; else if any 3NF violation -> <code>'2NF'</code>; else <code>'3NF'</code>. Return <code>{ highestNormalForm, violations }</code>.</p>",
-      "functionName": "auditTableNormalization",
-      "starterCode": "/**\n * Audits a table schema + sample rows for 1NF, 2NF, and 3NF violations.\n * @param {{ primaryKey: string[], sampleRows: Array<Object>, functionalDependencies: Array<{determinant: string[], dependent: string}> }} schema\n * @returns {{ highestNormalForm: 'UNNORMALIZED'|'1NF'|'2NF'|'3NF', violations: string[] }}\n */\nfunction auditTableNormalization(schema) {\n  // Implement here\n}",
-      "referenceSolution": "function auditTableNormalization(schema) {\n  const pkSet = new Set(schema.primaryKey || []);\n  const violations = [];\n  let has1NF = false;\n  let has2NF = false;\n  let has3NF = false;\n\n  const flagged1NF = new Set();\n  const rows = schema.sampleRows || [];\n  for (let i = 0; i < rows.length; i++) {\n    const row = rows[i];\n    const cols = Object.keys(row);\n    for (let c = 0; c < cols.length; c++) {\n      const col = cols[c];\n      if (flagged1NF.has(col)) continue;\n      const val = row[col];\n      if (Array.isArray(val) || (typeof val === 'string' && val.includes(','))) {\n        flagged1NF.add(col);\n        violations.push('1NF_NON_ATOMIC:' + col);\n        has1NF = true;\n      }\n    }\n  }\n\n  const fds = schema.functionalDependencies || [];\n  for (let i = 0; i < fds.length; i++) {\n    const fd = fds[i];\n    if (pkSet.has(fd.dependent)) continue;\n\n    const det = fd.determinant || [];\n    const allInPk = det.length > 0 && det.every(function(d) { return pkSet.has(d); });\n    const hasNonPkInDet = det.some(function(d) { return !pkSet.has(d); });\n\n    if (pkSet.size > 1 && allInPk && det.length < pkSet.size) {\n      violations.push('2NF_PARTIAL_DEP:' + fd.dependent);\n      has2NF = true;\n    } else if (hasNonPkInDet) {\n      violations.push('3NF_TRANSITIVE_DEP:' + fd.dependent);\n      has3NF = true;\n    }\n  }\n\n  let highestNormalForm = '3NF';\n  if (has1NF) highestNormalForm = 'UNNORMALIZED';\n  else if (has2NF) highestNormalForm = '1NF';\n  else if (has3NF) highestNormalForm = '2NF';\n\n  return { highestNormalForm, violations };\n}",
+      "problemStatement": "<p>Write <code>checkFirstNormalForm(rows, columnName)</code> to check First Normal Form (1NF): every cell must hold a single atomic value (no arrays or comma-separated lists).</p>\n      <ul>\n        <li>Inspect <code>row[columnName]</code> for each row <code>{ id, ... }</code>.</li>\n        <li>A row violates 1NF if <code>Array.isArray(val)</code> or if <code>typeof val === 'string' &amp;&amp; val.includes(',')</code>.</li>\n        <li>Return <code>{ is1NF: failingRowIds.length === 0, failingRowIds }</code>.</li>\n      </ul>",
+      "functionName": "checkFirstNormalForm",
+      "starterCode": "/**\n * Audits a table column for First Normal Form (1NF) atomicity violations.\n * @param {Array<Object>} rows\n * @param {string} columnName\n * @returns {{ is1NF: boolean, failingRowIds: Array<number|string> }}\n */\nfunction checkFirstNormalForm(rows, columnName) {\n  // Implement here\n}",
+      "referenceSolution": "function checkFirstNormalForm(rows, columnName) {\n  const failingRowIds = [];\n\n  for (const row of rows) {\n    const val = row[columnName];\n    // 1NF requires atomic values: arrays or comma-separated strings violate 1NF\n    const isMultiValued = Array.isArray(val) || (typeof val === 'string' && val.includes(','));\n    if (isMultiValued) {\n      failingRowIds.push(row.id);\n    }\n  }\n\n  return {\n    is1NF: failingRowIds.length === 0,\n    failingRowIds\n  };\n}",
       "hints": [
-        "Check 1NF first across sampleRows (arrays or comma-separated strings), then check functionalDependencies for 2NF and 3NF.",
-        "A table only reaches 2NF if it passes 1NF AND has zero 2NF partial dependencies."
+        "Check `Array.isArray(val) || (typeof val === 'string' && val.includes(','))`.",
+        "Push `row.id` to `failingRowIds` whenever a row fails the check."
       ],
       "tests": [
         {
-          "description": "Certifies clean normalized table as 3NF",
+          "description": "Flags arrays and comma-separated values as 1NF violations",
           "input": [
-            {
-              "primaryKey": [
-                "orderId"
-              ],
-              "sampleRows": [
-                {
-                  "orderId": "O1",
-                  "accountId": 7,
-                  "symbol": "AAPL",
-                  "qty": 10
-                }
-              ],
-              "functionalDependencies": [
-                {
-                  "determinant": [
-                    "orderId"
-                  ],
-                  "dependent": "accountId"
-                },
-                {
-                  "determinant": [
-                    "orderId"
-                  ],
-                  "dependent": "symbol"
-                }
-              ]
-            }
+            [
+              {
+                "id": 1,
+                "tags": "sql"
+              },
+              {
+                "id": 2,
+                "tags": "sql,js"
+              },
+              {
+                "id": 3,
+                "tags": [
+                  "a",
+                  "b"
+                ]
+              }
+            ],
+            "tags"
           ],
           "expected": {
-            "highestNormalForm": "3NF",
-            "violations": []
-          }
-        },
-        {
-          "description": "Detects 2NF partial dependency and 3NF transitive dependency",
-          "input": [
-            {
-              "primaryKey": [
-                "orderId",
-                "lineNo"
-              ],
-              "sampleRows": [
-                {
-                  "orderId": "O1",
-                  "lineNo": 1,
-                  "orderDate": "2026-01-01",
-                  "tier": "VIP",
-                  "feeBps": 0
-                }
-              ],
-              "functionalDependencies": [
-                {
-                  "determinant": [
-                    "orderId"
-                  ],
-                  "dependent": "orderDate"
-                },
-                {
-                  "determinant": [
-                    "tier"
-                  ],
-                  "dependent": "feeBps"
-                }
-              ]
-            }
-          ],
-          "expected": {
-            "highestNormalForm": "1NF",
-            "violations": [
-              "2NF_PARTIAL_DEP:orderDate",
-              "3NF_TRANSITIVE_DEP:feeBps"
+            "is1NF": false,
+            "failingRowIds": [
+              2,
+              3
             ]
           }
         },
         {
-          "description": "Flags UNNORMALIZED when comma-packed or array cells violate 1NF",
+          "description": "Passes when every row holds a single atomic value",
           "input": [
-            {
-              "primaryKey": [
-                "accountId"
-              ],
-              "sampleRows": [
-                {
-                  "accountId": 1,
-                  "watchlist": "AAPL,MSFT",
-                  "tags": [
-                    "pro"
-                  ]
-                }
-              ],
-              "functionalDependencies": []
-            }
+            [
+              {
+                "id": 1,
+                "tags": "sql"
+              },
+              {
+                "id": 2,
+                "tags": "react"
+              }
+            ],
+            "tags"
           ],
           "expected": {
-            "highestNormalForm": "UNNORMALIZED",
-            "violations": [
-              "1NF_NON_ATOMIC:watchlist",
-              "1NF_NON_ATOMIC:tags"
-            ]
+            "is1NF": true,
+            "failingRowIds": []
+          }
+        },
+        {
+          "description": "Passes on empty table",
+          "input": [
+            [],
+            "tags"
+          ],
+          "expected": {
+            "is1NF": true,
+            "failingRowIds": []
           }
         }
       ]
@@ -6757,75 +4954,64 @@
         "trapToAvoid": "Saying parameterized queries simply escape quotes with backslashes in JavaScript.",
         "modelAnswer": "With parameterized queries (prepared statements), the database parses and compiles the SQL AST structure (`WHERE id = $1`) separately from the bound parameter values. Because `$1` is treated strictly as a scalar data slot—never re-parsed as SQL grammar—injected quotes or `OR 1=1` payloads cannot alter query structure."
       },
-      "problemStatement": "<p>Implement <code>routeCrudToSqlPlan(method, path, body)</code> to map REST requests on <code>/api/orders</code> and <code>/api/orders/:id</code> into parameterized SQL plans.</p>\n      <ul>\n        <li>Normalize <code>method</code> uppercase and strip trailing slash from <code>path</code> (unless <code>'/'</code>).</li>\n        <li>Supported routes:\n          <ol>\n            <li><code>GET /api/orders</code>: <code>{ status: 200, operation: 'LIST', sql: 'SELECT id, symbol, side, qty, price FROM orders ORDER BY id ASC', params: [], error: null }</code></li>\n            <li><code>GET /api/orders/:id</code> (where <code>:id</code> is a single non-empty path segment after <code>/api/orders/</code>): <code>{ status: 200, operation: 'GET_ONE', sql: 'SELECT id, symbol, side, qty, price FROM orders WHERE id = $1', params: [id], error: null }</code></li>\n            <li><code>POST /api/orders</code>: validate <code>body</code> has non-empty string <code>symbol</code>, <code>side</code> in <code>['BUY', 'SELL']</code>, finite <code>qty &gt; 0</code>, and finite <code>price &gt; 0</code>. If invalid, return <code>{ status: 400, operation: 'VALIDATION_ERROR', sql: null, params: [], error: 'INVALID_ORDER_BODY' }</code>. If valid, return <code>{ status: 201, operation: 'CREATE', sql: 'INSERT INTO orders (symbol, side, qty, price) VALUES ($1, $2, $3, $4) RETURNING *', params: [body.symbol.trim().toUpperCase(), body.side, body.qty, body.price], error: null }</code>.</li>\n            <li><code>DELETE /api/orders/:id</code>: <code>{ status: 200, operation: 'DELETE', sql: 'DELETE FROM orders WHERE id = $1 RETURNING id', params: [id], error: null }</code></li>\n          </ol>\n        </li>\n        <li>Any other path/method returns <code>{ status: 404, operation: 'NOT_FOUND', sql: null, params: [], error: 'ROUTE_NOT_FOUND' }</code>.</li>\n      </ul>",
-      "functionName": "routeCrudToSqlPlan",
-      "starterCode": "/**\n * Maps REST CRUD requests on /api/orders to safe parameterized SQL plans.\n * @param {string} method\n * @param {string} path\n * @param {Object|null} body\n * @returns {{ status: number, operation: string, sql: string|null, params: Array<any>, error: string|null }}\n */\nfunction routeCrudToSqlPlan(method, path, body = null) {\n  // Implement here\n}",
-      "referenceSolution": "function routeCrudToSqlPlan(method, path, body = null) {\n  const m = String(method || '').toUpperCase();\n  const cleanPath = String(path || '').replace(/\\/+$/, '') || '/';\n\n  if (cleanPath === '/api/orders') {\n    if (m === 'GET') {\n      return {\n        status: 200,\n        operation: 'LIST',\n        sql: 'SELECT id, symbol, side, qty, price FROM orders ORDER BY id ASC',\n        params: [],\n        error: null\n      };\n    }\n    if (m === 'POST') {\n      const valid = body &&\n        typeof body.symbol === 'string' && body.symbol.trim().length > 0 &&\n        (body.side === 'BUY' || body.side === 'SELL') &&\n        typeof body.qty === 'number' && Number.isFinite(body.qty) && body.qty > 0 &&\n        typeof body.price === 'number' && Number.isFinite(body.price) && body.price > 0;\n      if (!valid) {\n        return {\n          status: 400,\n          operation: 'VALIDATION_ERROR',\n          sql: null,\n          params: [],\n          error: 'INVALID_ORDER_BODY'\n        };\n      }\n      return {\n        status: 201,\n        operation: 'CREATE',\n        sql: 'INSERT INTO orders (symbol, side, qty, price) VALUES ($1, $2, $3, $4) RETURNING *',\n        params: [body.symbol.trim().toUpperCase(), body.side, body.qty, body.price],\n        error: null\n      };\n    }\n  }\n\n  if (cleanPath.startsWith('/api/orders/')) {\n    const rest = cleanPath.slice('/api/orders/'.length);\n    if (rest && !rest.includes('/')) {\n      if (m === 'GET') {\n        return {\n          status: 200,\n          operation: 'GET_ONE',\n          sql: 'SELECT id, symbol, side, qty, price FROM orders WHERE id = $1',\n          params: [rest],\n          error: null\n        };\n      }\n      if (m === 'DELETE') {\n        return {\n          status: 200,\n          operation: 'DELETE',\n          sql: 'DELETE FROM orders WHERE id = $1 RETURNING id',\n          params: [rest],\n          error: null\n        };\n      }\n    }\n  }\n\n  return {\n    status: 404,\n    operation: 'NOT_FOUND',\n    sql: null,\n    params: [],\n    error: 'ROUTE_NOT_FOUND'\n  };\n}",
+      "problemStatement": "<p>Write <code>buildParameterizedInsert(tableName, data)</code> to generate a SQL-injection-safe parameterized <code>INSERT</code> query.</p>\n      <ul>\n        <li>Extract <code>keys = Object.keys(data)</code> and <code>values = Object.values(data)</code>.</li>\n        <li>Build placeholders <code>$1, $2, ...</code> matching the length of <code>keys</code>.</li>\n        <li>Return <code>{ sql: `INSERT INTO ${tableName} (${keys.join(', ')}) VALUES (${placeholders.join(', ')})`, values }</code>.</li>\n      </ul>",
+      "functionName": "buildParameterizedInsert",
+      "starterCode": "/**\n * Builds a parameterized SQL INSERT statement with $1, $2... placeholders.\n * @param {string} tableName\n * @param {Object} data\n * @returns {{ sql: string, values: Array<any> }}\n */\nfunction buildParameterizedInsert(tableName, data) {\n  // Implement here\n}",
+      "referenceSolution": "function buildParameterizedInsert(tableName, data) {\n  const keys = Object.keys(data);\n  const values = Object.values(data);\n  // Create $1, $2, ... placeholders instead of interpolating values directly into SQL\n  const placeholders = keys.map((_, idx) => `$${idx + 1}`);\n\n  const sql = `INSERT INTO ${tableName} (${keys.join(', ')}) VALUES (${placeholders.join(', ')})`;\n  return { sql, values };\n}",
       "hints": [
-        "Normalize trailing slashes so \"/api/orders/\" matches \"/api/orders\".",
-        "Always return parameter values inside params: [...] rather than interpolating them into the sql string."
+        "Use `Object.keys(data)` for columns and `Object.values(data)` for the bound `values` array.",
+        "Generate placeholders with `keys.map((_, idx) => `$${idx + 1}`)`."
       ],
       "tests": [
         {
-          "description": "Maps valid POST /api/orders to 201 CREATE parameterized INSERT",
+          "description": "Builds parameterized INSERT for users table",
           "input": [
-            "post",
-            "/api/orders",
+            "users",
             {
-              "symbol": " aapl ",
-              "side": "BUY",
-              "qty": 10,
-              "price": 185
+              "name": "Asha",
+              "role": "ADMIN"
             }
           ],
           "expected": {
-            "status": 201,
-            "operation": "CREATE",
-            "sql": "INSERT INTO orders (symbol, side, qty, price) VALUES ($1, $2, $3, $4) RETURNING *",
-            "params": [
-              "AAPL",
-              "BUY",
-              10,
-              185
-            ],
-            "error": null
+            "sql": "INSERT INTO users (name, role) VALUES ($1, $2)",
+            "values": [
+              "Asha",
+              "ADMIN"
+            ]
           }
         },
         {
-          "description": "Maps GET /api/orders/:id cleanly without interpolating id into SQL",
+          "description": "Safely keeps suspicious input inside values array instead of SQL string",
           "input": [
-            "GET",
-            "/api/orders/ORD-42",
-            null
-          ],
-          "expected": {
-            "status": 200,
-            "operation": "GET_ONE",
-            "sql": "SELECT id, symbol, side, qty, price FROM orders WHERE id = $1",
-            "params": [
-              "ORD-42"
-            ],
-            "error": null
-          }
-        },
-        {
-          "description": "Rejects invalid POST body with 400 VALIDATION_ERROR",
-          "input": [
-            "POST",
-            "/api/orders",
+            "orders",
             {
-              "symbol": "AAPL",
-              "side": "HOLD",
-              "qty": -1,
-              "price": 100
+              "symbol": "AAPL'); DROP TABLE orders;--"
             }
           ],
           "expected": {
-            "status": 400,
-            "operation": "VALIDATION_ERROR",
-            "sql": null,
-            "params": [],
-            "error": "INVALID_ORDER_BODY"
+            "sql": "INSERT INTO orders (symbol) VALUES ($1)",
+            "values": [
+              "AAPL'); DROP TABLE orders;--"
+            ]
+          }
+        },
+        {
+          "description": "Handles three columns cleanly",
+          "input": [
+            "holdings",
+            {
+              "user_id": 1,
+              "symbol": "MSFT",
+              "qty": 5
+            }
+          ],
+          "expected": {
+            "sql": "INSERT INTO holdings (user_id, symbol, qty) VALUES ($1, $2, $3)",
+            "values": [
+              1,
+              "MSFT",
+              5
+            ]
           }
         }
       ]
@@ -6876,192 +5062,69 @@
         "trapToAvoid": "Checking every order in `.filter()` against initial `cashBalance` before deducting.",
         "modelAnswer": "If an account has $1,000 and submits two $800 BUY orders simultaneously, checking both against the initial $1,000 allows both to pass validation and overdraws the account to -$600 (a TOCTOU race condition). Orders must be validated and applied sequentially against the updated state—or guarded by database transactions (`SELECT ... FOR UPDATE`) in production."
       },
-      "problemStatement": "<p>Implement <code>evaluateStarterPortfolioAndOrders(account, initialHoldings, orders, marketPrices)</code> for NexusTrade's Capstone 0 validator.</p>\n      <ul>\n        <li><code>account</code>: <code>{ cashBalance: number, feeBps?: number }</code> (default <code>feeBps ?? 10</code>).</li>\n        <li><code>initialHoldings</code>: <code>Array&lt;{ symbol: string, shares: number }&gt;</code>.</li>\n        <li><code>marketPrices</code>: <code>Object&lt;string, number&gt;</code> mapping uppercase symbol to current price.</li>\n        <li>Process each order <code>{ id, symbol, side, qty }</code> in <code>orders</code> sequentially:\n          <ol>\n            <li>Normalize <code>sym = typeof order.symbol === 'string' ? order.symbol.trim().toUpperCase() : ''</code>.</li>\n            <li>Validate: <code>id</code> non-empty string, <code>sym</code> non-empty, <code>side</code> is <code>'BUY'</code> or <code>'SELL'</code>, <code>qty</code> is finite number <code>&gt; 0</code>. Else reject with reason <code>'INVALID_ORDER'</code>.</li>\n            <li>Check <code>marketPrices[sym]</code> exists and is <code>&gt; 0</code>. Else reject with reason <code>'UNKNOWN_SYMBOL'</code>.</li>\n            <li>Compute <code>price = marketPrices[sym]</code>, <code>gross = Number((qty * price).toFixed(2))</code>, <code>fee = Number(((gross * feeBps) / 10000).toFixed(2))</code>.</li>\n            <li>If <code>side === 'BUY'</code>: <code>totalCost = Number((gross + fee).toFixed(2))</code>. If <code>cash &lt; totalCost</code> -> reject <code>'INSUFFICIENT_CASH'</code>; else deduct <code>totalCost</code> from <code>cash</code>, add <code>qty</code> shares to <code>sym</code>, and push <code>order.id</code> to <code>acceptedOrderIds</code>.</li>\n            <li>If <code>side === 'SELL'</code>: check current held shares for <code>sym</code> <code>&gt;= qty</code>. If not -> reject <code>'INSUFFICIENT_SHARES'</code>; else subtract <code>qty</code> shares, add <code>Number((gross - fee).toFixed(2))</code> to <code>cash</code>, and push <code>order.id</code> to <code>acceptedOrderIds</code>.</li>\n          </ol>\n        </li>\n        <li>Build <code>positions</code> for all symbols with final <code>shares &gt; 0</code>, sorted alphabetically by <code>symbol</code>: <code>{ symbol, shares, marketPrice, marketValue: Number((shares * marketPrice).toFixed(2)) }</code>.</li>\n        <li>Compute <code>holdingsValue</code> (sum of <code>marketValue</code>, 2 decimals) and <code>totalEquity = Number((cash + holdingsValue).toFixed(2))</code>.</li>\n      </ul>\n      <p>Return <code>{ cashBalance, holdingsValue, totalEquity, positions, acceptedOrderIds, rejectedOrders }</code> (where each rejected item is <code>{ id: order.id ?? null, reason }</code>).</p>",
-      "functionName": "evaluateStarterPortfolioAndOrders",
-      "starterCode": "/**\n * Capstone 0: Validates and settles sequential BUY/SELL orders and computes portfolio valuation.\n * @param {{cashBalance: number, feeBps?: number}} account\n * @param {Array<{symbol: string, shares: number}>} initialHoldings\n * @param {Array<{id: string, symbol: string, side: 'BUY'|'SELL', qty: number}>} orders\n * @param {Object<string, number>} marketPrices\n * @returns {{ cashBalance: number, holdingsValue: number, totalEquity: number, positions: Array<Object>, acceptedOrderIds: string[], rejectedOrders: Array<{id: string|null, reason: string}> }}\n */\nfunction evaluateStarterPortfolioAndOrders(account, initialHoldings, orders, marketPrices) {\n  // Implement here\n}",
-      "referenceSolution": "function evaluateStarterPortfolioAndOrders(account, initialHoldings, orders, marketPrices) {\n  let cash = Number((account.cashBalance ?? 0).toFixed(2));\n  const feeBps = account.feeBps ?? 10;\n\n  const holdingsMap = new Map();\n  for (let i = 0; i < initialHoldings.length; i++) {\n    const h = initialHoldings[i];\n    const sym = String(h.symbol || '').trim().toUpperCase();\n    if (sym && h.shares > 0) {\n      holdingsMap.set(sym, (holdingsMap.get(sym) || 0) + h.shares);\n    }\n  }\n\n  const acceptedOrderIds = [];\n  const rejectedOrders = [];\n\n  for (let i = 0; i < orders.length; i++) {\n    const ord = orders[i] || {};\n    const ordId = typeof ord.id === 'string' && ord.id.trim() ? ord.id : null;\n    const sym = typeof ord.symbol === 'string' ? ord.symbol.trim().toUpperCase() : '';\n\n    if (!ordId || !sym || (ord.side !== 'BUY' && ord.side !== 'SELL') || typeof ord.qty !== 'number' || !Number.isFinite(ord.qty) || ord.qty <= 0) {\n      rejectedOrders.push({ id: ordId, reason: 'INVALID_ORDER' });\n      continue;\n    }\n\n    const price = marketPrices && marketPrices[sym];\n    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {\n      rejectedOrders.push({ id: ordId, reason: 'UNKNOWN_SYMBOL' });\n      continue;\n    }\n\n    const gross = Number((ord.qty * price).toFixed(2));\n    const fee = Number(((gross * feeBps) / 10000).toFixed(2));\n\n    if (ord.side === 'BUY') {\n      const totalCost = Number((gross + fee).toFixed(2));\n      if (cash < totalCost) {\n        rejectedOrders.push({ id: ordId, reason: 'INSUFFICIENT_CASH' });\n        continue;\n      }\n      cash = Number((cash - totalCost).toFixed(2));\n      holdingsMap.set(sym, (holdingsMap.get(sym) || 0) + ord.qty);\n      acceptedOrderIds.push(ordId);\n    } else {\n      const currentShares = holdingsMap.get(sym) || 0;\n      if (currentShares < ord.qty) {\n        rejectedOrders.push({ id: ordId, reason: 'INSUFFICIENT_SHARES' });\n        continue;\n      }\n      const nextShares = currentShares - ord.qty;\n      if (nextShares > 0) holdingsMap.set(sym, nextShares);\n      else holdingsMap.delete(sym);\n      const proceeds = Number((gross - fee).toFixed(2));\n      cash = Number((cash + proceeds).toFixed(2));\n      acceptedOrderIds.push(ordId);\n    }\n  }\n\n  const positions = [];\n  let holdingsValue = 0;\n  Array.from(holdingsMap.keys()).sort().forEach(function(sym) {\n    const shares = holdingsMap.get(sym);\n    const marketPrice = (marketPrices && marketPrices[sym]) || 0;\n    const marketValue = Number((shares * marketPrice).toFixed(2));\n    holdingsValue = Number((holdingsValue + marketValue).toFixed(2));\n    positions.push({ symbol: sym, shares, marketPrice, marketValue });\n  });\n\n  return {\n    cashBalance: cash,\n    holdingsValue,\n    totalEquity: Number((cash + holdingsValue).toFixed(2)),\n    positions,\n    acceptedOrderIds,\n    rejectedOrders\n  };\n}",
+      "problemStatement": "<p><strong>Capstone 0:</strong> Write <code>validateAndExecuteOrder(account, order, price)</code> to validate and execute a single BUY or SELL trade.</p>\n      <ul>\n        <li><code>account</code> is <code>{ cashBalance, sharesHeld }</code>; <code>order</code> is <code>{ side: 'BUY'|'SELL', qty }</code>; <code>price</code> is a positive number.</li>\n        <li>If <code>order.qty &lt;= 0</code> or <code>price &lt;= 0</code>, return <code>{ ok: false, reason: 'INVALID_INPUT' }</code>.</li>\n        <li>Compute <code>orderCost = Number((order.qty * price).toFixed(2))</code>.</li>\n        <li>For <code>'BUY'</code>: if <code>account.cashBalance &lt; orderCost</code>, return <code>{ ok: false, reason: 'INSUFFICIENT_CASH' }</code>; else return <code>{ ok: true, cashBalance: Number((account.cashBalance - orderCost).toFixed(2)), sharesHeld: account.sharesHeld + order.qty }</code>.</li>\n        <li>For <code>'SELL'</code>: if <code>account.sharesHeld &lt; order.qty</code>, return <code>{ ok: false, reason: 'INSUFFICIENT_SHARES' }</code>; else return <code>{ ok: true, cashBalance: Number((account.cashBalance + orderCost).toFixed(2)), sharesHeld: account.sharesHeld - order.qty }</code>.</li>\n        <li>For any other <code>side</code>, return <code>{ ok: false, reason: 'INVALID_SIDE' }</code>.</li>\n      </ul>",
+      "functionName": "validateAndExecuteOrder",
+      "starterCode": "/**\n * Capstone 0: Validates and settles a single BUY or SELL order against account balances.\n * @param {{cashBalance: number, sharesHeld: number}} account\n * @param {{side: 'BUY'|'SELL', qty: number}} order\n * @param {number} price\n * @returns {Object}\n */\nfunction validateAndExecuteOrder(account, order, price) {\n  // Implement here\n}",
+      "referenceSolution": "function validateAndExecuteOrder(account, order, price) {\n  // Reject non-positive quantities or prices up front\n  if (order.qty <= 0 || price <= 0) {\n    return { ok: false, reason: 'INVALID_INPUT' };\n  }\n\n  const orderCost = Number((order.qty * price).toFixed(2));\n\n  // Handle BUY: ensure enough cash, then subtract cash and add shares\n  if (order.side === 'BUY') {\n    if (account.cashBalance < orderCost) {\n      return { ok: false, reason: 'INSUFFICIENT_CASH' };\n    }\n    return {\n      ok: true,\n      cashBalance: Number((account.cashBalance - orderCost).toFixed(2)),\n      sharesHeld: account.sharesHeld + order.qty\n    };\n  }\n\n  // Handle SELL: ensure enough shares, then add cash and subtract shares\n  if (order.side === 'SELL') {\n    if (account.sharesHeld < order.qty) {\n      return { ok: false, reason: 'INSUFFICIENT_SHARES' };\n    }\n    return {\n      ok: true,\n      cashBalance: Number((account.cashBalance + orderCost).toFixed(2)),\n      sharesHeld: account.sharesHeld - order.qty\n    };\n  }\n\n  return { ok: false, reason: 'INVALID_SIDE' };\n}",
       "hints": [
-        "Initialize holdingsMap from initialHoldings without mutating inputs, and update cash + holdingsMap sequentially as each order passes checks.",
-        "Check INVALID_ORDER -> UNKNOWN_SYMBOL -> INSUFFICIENT_CASH / INSUFFICIENT_SHARES in exact order, and sort final positions by symbol."
+        "Guard invalid `qty` or `price` first, then compute `orderCost = Number((order.qty * price).toFixed(2))`.",
+        "Branch on `order.side === 'BUY'` and `order.side === 'SELL'` without mutating `account`."
       ],
       "tests": [
         {
-          "description": "Executes valid BUY and SELL orders sequentially and rejects overdrafts/unknown symbols",
-          "input": [
-            {
-              "cashBalance": 2000,
-              "feeBps": 10
-            },
-            [
-              {
-                "symbol": "MSFT",
-                "shares": 5
-              }
-            ],
-            [
-              {
-                "id": "O1",
-                "symbol": "aapl",
-                "side": "BUY",
-                "qty": 10
-              },
-              {
-                "id": "O2",
-                "symbol": "AAPL",
-                "side": "BUY",
-                "qty": 50
-              },
-              {
-                "id": "O3",
-                "symbol": "MSFT",
-                "side": "SELL",
-                "qty": 2
-              },
-              {
-                "id": "O4",
-                "symbol": "ZZZZ",
-                "side": "BUY",
-                "qty": 1
-              }
-            ],
-            {
-              "AAPL": 100,
-              "MSFT": 400
-            }
-          ],
-          "expected": {
-            "cashBalance": 1798.2,
-            "holdingsValue": 2200,
-            "totalEquity": 3998.2,
-            "positions": [
-              {
-                "symbol": "AAPL",
-                "shares": 10,
-                "marketPrice": 100,
-                "marketValue": 1000
-              },
-              {
-                "symbol": "MSFT",
-                "shares": 3,
-                "marketPrice": 400,
-                "marketValue": 1200
-              }
-            ],
-            "acceptedOrderIds": [
-              "O1",
-              "O3"
-            ],
-            "rejectedOrders": [
-              {
-                "id": "O2",
-                "reason": "INSUFFICIENT_CASH"
-              },
-              {
-                "id": "O4",
-                "reason": "UNKNOWN_SYMBOL"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Rejects invalid order contracts and insufficient share sells cleanly",
-          "input": [
-            {
-              "cashBalance": 500
-            },
-            [
-              {
-                "symbol": "NVDA",
-                "shares": 1
-              }
-            ],
-            [
-              {
-                "id": "O1",
-                "symbol": "NVDA",
-                "side": "SELL",
-                "qty": 5
-              },
-              {
-                "id": "O2",
-                "symbol": "",
-                "side": "BUY",
-                "qty": 1
-              },
-              {
-                "id": "O3",
-                "symbol": "NVDA",
-                "side": "SELL",
-                "qty": 1
-              }
-            ],
-            {
-              "NVDA": 200
-            }
-          ],
-          "expected": {
-            "cashBalance": 699.8,
-            "holdingsValue": 0,
-            "totalEquity": 699.8,
-            "positions": [],
-            "acceptedOrderIds": [
-              "O3"
-            ],
-            "rejectedOrders": [
-              {
-                "id": "O1",
-                "reason": "INSUFFICIENT_SHARES"
-              },
-              {
-                "id": "O2",
-                "reason": "INVALID_ORDER"
-              }
-            ]
-          }
-        },
-        {
-          "description": "Computes clean mark-to-market valuation when zero orders are submitted",
+          "description": "Executes valid BUY order and updates cash and shares",
           "input": [
             {
               "cashBalance": 1000,
-              "feeBps": 0
+              "sharesHeld": 2
             },
-            [
-              {
-                "symbol": "TSLA",
-                "shares": 2
-              },
-              {
-                "symbol": "AAPL",
-                "shares": 4
-              }
-            ],
-            [],
             {
-              "AAPL": 150,
-              "TSLA": 250
-            }
+              "side": "BUY",
+              "qty": 3
+            },
+            150
           ],
           "expected": {
-            "cashBalance": 1000,
-            "holdingsValue": 1100,
-            "totalEquity": 2100,
-            "positions": [
-              {
-                "symbol": "AAPL",
-                "shares": 4,
-                "marketPrice": 150,
-                "marketValue": 600
-              },
-              {
-                "symbol": "TSLA",
-                "shares": 2,
-                "marketPrice": 250,
-                "marketValue": 500
-              }
-            ],
-            "acceptedOrderIds": [],
-            "rejectedOrders": []
+            "ok": true,
+            "cashBalance": 550,
+            "sharesHeld": 5
+          }
+        },
+        {
+          "description": "Rejects BUY order when cashBalance is too low",
+          "input": [
+            {
+              "cashBalance": 200,
+              "sharesHeld": 0
+            },
+            {
+              "side": "BUY",
+              "qty": 2
+            },
+            150
+          ],
+          "expected": {
+            "ok": false,
+            "reason": "INSUFFICIENT_CASH"
+          }
+        },
+        {
+          "description": "Executes valid SELL order and adds proceeds to cashBalance",
+          "input": [
+            {
+              "cashBalance": 500,
+              "sharesHeld": 4
+            },
+            {
+              "side": "SELL",
+              "qty": 3
+            },
+            100
+          ],
+          "expected": {
+            "ok": true,
+            "cashBalance": 800,
+            "sharesHeld": 1
           }
         }
       ]
