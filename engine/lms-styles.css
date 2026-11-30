@@ -1684,6 +1684,14 @@ body.focus-mode-active .goal-eta-banner {
 
 body.focus-mode-active {
   padding: 0 !important;
+  overflow: hidden !important;
+}
+
+body.focus-mode-active .browser-frame {
+  max-width: none !important;
+  min-height: 0 !important;
+  height: 100vh !important;
+  overflow: hidden !important;
 }
 
 body.focus-mode-active .app-body {
@@ -1693,6 +1701,11 @@ body.focus-mode-active .app-body {
 
 body.focus-mode-active .view-container {
   padding: 0 !important;
+  height: 100% !important;
+}
+
+body.focus-mode-active .arena-container {
+  height: 100% !important;
 }
 
 body.focus-mode-active .arena-slides-stage {
@@ -1701,7 +1714,7 @@ body.focus-mode-active .arena-slides-stage {
   box-sizing: border-box;
   border-radius: 0;
   border: none;
-  padding: 18px 36px 48px 36px;
+  padding: 18px 36px 52px 36px;
 }
 
 body.focus-mode-active .slide-viewport {
