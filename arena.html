@@ -3073,15 +3073,24 @@ flowchart LR
     }
 
     // Initialize Page
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       loadSavedState();
       if (typeof mermaid !== 'undefined') {
         mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
       }
 
+      // Initialize Cloud/Standalone Session first
+      if (window.LMSStorage && typeof window.LMSStorage.initSession === 'function') {
+        await window.LMSStorage.initSession();
+      }
+
       // Initialize Multi-Track LMS Core (active user, track selector, syllabus & user switcher pill)
       if (window.LMSCore && typeof window.LMSCore.init === 'function') {
         window.LMSCore.init();
+      }
+
+      if (window.LMSStorage && !window.LMSStorage.getCurrentUser() && window.LMSAdmin) {
+        window.LMSAdmin.openLoginModal();
       }
 
       // Render Workspace & SDLC Playbook

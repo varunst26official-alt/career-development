@@ -1,0 +1,16 @@
+{
+  "name": "techmatrix-learning",
+  "version": "2.0.0",
+  "description": "Techmatrix Full-Stack & Decoupled Mendix Learning Platform (Standalone Node + Vercel Postgres)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

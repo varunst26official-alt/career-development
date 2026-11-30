@@ -164,7 +164,7 @@
       }
 
       const currentUser = window.LMSStorage.getCurrentUser();
-      const userProgress = window.LMSStorage.getUserProgress(currentUser.id, this.activeTrackId);
+      const userProgress = currentUser ? window.LMSStorage.getUserProgress(currentUser.id, this.activeTrackId) : { solvedIds: [] };
       const solvedSet = new Set(userProgress.solvedIds || []);
 
       let html = '';
@@ -523,7 +523,7 @@
       if (solCode) solCode.innerText = ch.referenceSolution || '// Verified solution available upon request';
 
       // Restore User's Saved Code Draft or Clean Starter Skeleton
-      const savedCode = window.LMSStorage.getUserCode(currentUser.id, ch.id);
+      const savedCode = currentUser ? window.LMSStorage.getUserCode(currentUser.id, ch.id) : null;
       const editor = document.getElementById('codeEditor');
       if (editor) {
         editor.value = savedCode !== null ? savedCode : (ch.starterCode || '// Write your solution here\n');
@@ -551,7 +551,7 @@
       const ch = this.getActiveChallenge();
       if (!ch) return;
       const currentUser = window.LMSStorage.getCurrentUser();
-      window.LMSStorage.resetUserCode(currentUser.id, ch.id);
+      if (currentUser) window.LMSStorage.resetUserCode(currentUser.id, ch.id);
       const editor = document.getElementById('codeEditor');
       if (editor) {
         editor.value = ch.starterCode || '// Write your solution here\n';
@@ -636,7 +636,7 @@
         const ch = this.getActiveChallenge();
         if (ch) {
           const currentUser = window.LMSStorage.getCurrentUser();
-          window.LMSStorage.saveUserCode(currentUser.id, ch.id, editor.value);
+          if (currentUser) window.LMSStorage.saveUserCode(currentUser.id, ch.id, editor.value);
         }
       });
 
@@ -665,7 +665,7 @@
       const currentUser = window.LMSStorage.getCurrentUser();
 
       // Save latest code
-      window.LMSStorage.saveUserCode(currentUser.id, ch.id, userCode);
+      if (currentUser) window.LMSStorage.saveUserCode(currentUser.id, ch.id, userCode);
 
       this.consoleLogs = [];
       const testCases = runAll ? ch.tests : ch.tests.slice(0, 1);
@@ -751,18 +751,21 @@
       this.lastTestResults = results;
 
       // Log submission to audit trail
-      window.LMSStorage.logSubmission(currentUser.id, {
-        challengeId: ch.id,
-        trackId: this.activeTrackId,
-        code: userCode,
-        passed: allPassed && runAll,
-        totalTests: ch.tests.length,
-        passedTests: results.filter(r => r.passed).length
-      });
+      if (currentUser) {
+        window.LMSStorage.recordSubmission(
+          currentUser.id,
+          this.activeTrackId,
+          ch.id,
+          userCode,
+          allPassed && runAll,
+          ch.tests.length,
+          results.filter(r => r.passed).length
+        );
+      }
 
       // Handle Success
-      if (allPassed && runAll) {
-        window.LMSStorage.recordSolved(currentUser.id, this.activeTrackId, ch.id, ch.xp || 100);
+      if (allPassed && runAll && currentUser) {
+        window.LMSStorage.recordSolved(currentUser.id, this.activeTrackId, ch.id);
         this.triggerConfetti();
         this.updateTrackProgressBadges();
         this.renderSyllabus();

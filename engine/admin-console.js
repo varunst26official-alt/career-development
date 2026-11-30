@@ -1,184 +1,275 @@
 /**
- * Techmatrix Academy - Admin Management Console & User Switcher UI
- * Provides the interactive UI for Super Admin control, student inspection, and user account creation.
+ * Techmatrix Academy - Admin Management Console, Sign-In & Account UI
  */
 (function(window) {
   'use strict';
 
   class LMSAdminConsole {
     constructor() {
-      this.initEvents();
+      this.activeAdminTab = 'users';
+      this.inspectedUserId = null;
     }
 
-    initEvents() {
-      // Esc key closes any open modals
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          this.closeAllModals();
-        }
-      });
-    }
-
-    closeAllModals() {
-      const modals = document.querySelectorAll('.lms-modal-backdrop');
-      modals.forEach(m => m.style.display = 'none');
-    }
-
-    // --- User Switcher Bar Rendering ---
-    renderUserSwitcherPill(containerId = 'user-switcher-container') {
+    // --- Header User Pill ---
+    renderUserSwitcherPill(containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
 
       const currentUser = window.LMSStorage.getCurrentUser();
-      const isAdmin = currentUser.role === 'ADMIN';
+      if (!currentUser) {
+        container.innerHTML = `
+          <button class="btn-admin-panel" onclick="window.LMSAdmin.openLoginModal()">
+            🔐 Sign In
+          </button>
+        `;
+        return;
+      }
 
+      const isAdmin = currentUser.role === 'ADMIN';
       container.innerHTML = `
-        <div class="user-pill" onclick="window.LMSAdmin.openUserModal()" title="Current Profile: ${currentUser.name} (${currentUser.role})">
-          <span class="user-avatar">${currentUser.avatar}</span>
+        <div class="user-pill" onclick="window.LMSAdmin.openUserModal()" title="Account & Password Settings">
+          <span class="user-avatar">${currentUser.avatar || '👨‍💻'}</span>
           <div class="user-meta">
-            <span class="user-name">${currentUser.name}</span>
+            <span class="user-name">${this.escapeHtml(currentUser.name)}</span>
             <span class="user-role-badge ${isAdmin ? 'role-admin' : 'role-student'}">${currentUser.role}</span>
           </div>
           <span class="dropdown-chevron">▾</span>
         </div>
         ${isAdmin ? `
-          <button class="btn-admin-panel" onclick="window.LMSAdmin.openAdminModal()">
+          <button class="btn-admin-panel" onclick="window.LMSAdmin.openAdminDashboard()" title="Open Admin Center">
             🛡️ Admin Center
           </button>
         ` : ''}
       `;
     }
 
-    // --- Profile & User Switcher Modal ---
-    openUserModal() {
-      let modal = document.getElementById('lms-user-switch-modal');
+    // --- Sign-In Modal ---
+    openLoginModal() {
+      let modal = document.getElementById('lms-login-modal');
       if (!modal) {
-        modal = this.createUserSwitchModal();
+        modal = document.createElement('div');
+        modal.id = 'lms-login-modal';
+        modal.className = 'lms-modal-backdrop';
+        modal.style.zIndex = '10050';
+        modal.innerHTML = `
+          <div class="lms-modal-content" style="max-width: 440px;">
+            <div class="lms-modal-header">
+              <div>
+                <h3 style="margin: 0; font-size: 17px; color: #0F172A;">🔐 Sign In to Techmatrix</h3>
+                <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748B;">Your progress, code drafts &amp; Goal ETA sync to the cloud</p>
+              </div>
+            </div>
+            <div class="lms-modal-body">
+              <form id="lms-login-form" onsubmit="window.LMSAdmin.handleLoginSubmit(event)">
+                <div id="login-error-banner" style="display: none; background: #FEE2E2; border: 1px solid #FCA5A5; color: #B91C1C; font-size: 12px; font-weight: 600; padding: 9px 12px; border-radius: 8px; margin-bottom: 12px;"></div>
+                <div class="form-group">
+                  <label>Email Address</label>
+                  <input type="email" id="login-email" required placeholder="e.g., varun.st@techmatrix.io" class="form-input" autocomplete="email" />
+                </div>
+                <div class="form-group">
+                  <label>Password</label>
+                  <input type="password" id="login-password" required placeholder="Enter your password" class="form-input" autocomplete="current-password" />
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: #475569; margin-bottom: 14px;">
+                  <strong>New teammate?</strong> Ask your Admin to create your account in <strong>Admin Center</strong>.<br>
+                  <span style="color: #64748B;">Default Admin: <code>varun.st@techmatrix.io</code> / <code>Admin@123</code></span>
+                </div>
+                <button type="submit" id="btn-login-submit" class="btn-primary" style="width: 100%; padding: 10px;">
+                  Sign In to Techmatrix →
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
       }
-      this.refreshUserSwitchModalContent();
+      const errBanner = document.getElementById('login-error-banner');
+      if (errBanner) errBanner.style.display = 'none';
       modal.style.display = 'flex';
     }
 
-    createUserSwitchModal() {
-      const modal = document.createElement('div');
-      modal.id = 'lms-user-switch-modal';
-      modal.className = 'lms-modal-backdrop';
-      modal.innerHTML = `
-        <div class="lms-modal-content">
-          <div class="lms-modal-header">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 20px;">👥</span>
-              <div>
-                <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #1E293B;">Switch Account / Manage Profiles</h3>
-                <p style="margin: 0; font-size: 12px; color: #64748B;">Isolated progress, Goal ETA, and code drafts for each learner</p>
-              </div>
-            </div>
-            <button class="lms-modal-close" onclick="document.getElementById('lms-user-switch-modal').style.display='none'">&times;</button>
-          </div>
-          <div class="lms-modal-body" id="user-switch-modal-body"></div>
-          <div class="lms-modal-footer">
-            <button class="btn-secondary" onclick="window.LMSAdmin.openCreateUserForm()">+ Create New Learner Account</button>
-            <button class="btn-primary" onclick="document.getElementById('lms-user-switch-modal').style.display='none'">Close</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-      return modal;
-    }
+    async handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errBanner = document.getElementById('login-error-banner');
+      const btn = document.getElementById('btn-login-submit');
 
-    refreshUserSwitchModalContent() {
-      const body = document.getElementById('user-switch-modal-body');
-      if (!body) return;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
+      }
+      if (errBanner) errBanner.style.display = 'none';
 
-      const users = window.LMSStorage.getAllUsers();
-      const current = window.LMSStorage.getCurrentUser();
-
-      body.innerHTML = `
-        <div class="user-roster-list">
-          ${users.map(u => {
-            const isCurrent = u.id === current.id;
-            const progress = window.LMSStorage.getPlatformAnalytics().userStats.find(s => s.user.id === u.id) || { totalSolved: 0 };
-            const eta = window.LMSStorage.getUserGoalETA ? window.LMSStorage.getUserGoalETA(u.id, 350) : { etaDateStr: '—' };
-            return `
-              <div class="user-roster-item ${isCurrent ? 'active-user-item' : ''}">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                  <span style="font-size: 26px;">${u.avatar}</span>
-                  <div>
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                      <strong style="color: #1E293B; font-size: 14px;">${u.name}</strong>
-                      <span class="user-role-badge ${u.role === 'ADMIN' ? 'role-admin' : 'role-student'}">${u.role}</span>
-                      ${isCurrent ? '<span style="font-size: 11px; font-weight: 700; color: #10B981; background: #ECFDF5; padding: 1px 6px; border-radius: 4px;">ACTIVE</span>' : ''}
-                    </div>
-                    <div style="font-size: 11.5px; color: #64748B;">${u.email} • ${u.title || 'Engineer'}</div>
-                    <div style="font-size: 11px; color: #8B5CF6; font-weight: 600; margin-top: 3px;">
-                      🎯 ${progress.totalSolved}/350 Tasks Solved • 📅 ETA: ${eta.etaDateStr}
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  ${!isCurrent ? `
-                    <button class="btn-switch-user" onclick="window.LMSAdmin.selectUser('${u.id}')">
-                      Switch to Profile
-                    </button>
-                  ` : `
-                    <button class="btn-active-check" disabled>✓ Active</button>
-                  `}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    selectUser(userId) {
-      window.LMSStorage.setCurrentUser(userId);
-      this.closeAllModals();
-      if (window.LMSCore && typeof window.LMSCore.reloadActiveUserProfile === 'function') {
-        window.LMSCore.reloadActiveUserProfile();
-      } else {
-        window.location.reload();
+      try {
+        await window.LMSStorage.login(email, password);
+        const modal = document.getElementById('lms-login-modal');
+        if (modal) modal.style.display = 'none';
+        if (window.LMSCore) {
+          window.LMSCore.reloadActiveUserProfile();
+        }
+      } catch (err) {
+        if (errBanner) {
+          errBanner.textContent = err.message || 'Sign-in failed.';
+          errBanner.style.display = 'block';
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Sign In to Techmatrix →';
+        }
       }
     }
 
-    // --- Create User Form Modal ---
+    // --- Account & Session Modal ---
+    openUserModal() {
+      const currentUser = window.LMSStorage.getCurrentUser();
+      if (!currentUser) {
+        this.openLoginModal();
+        return;
+      }
+
+      let modal = document.getElementById('lms-user-switch-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'lms-user-switch-modal';
+        modal.className = 'lms-modal-backdrop';
+        modal.innerHTML = `
+          <div class="lms-modal-content" style="max-width: 500px;">
+            <div class="lms-modal-header">
+              <div>
+                <h3 style="margin: 0; font-size: 16px;">👤 Account &amp; Session</h3>
+                <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748B;">Manage your password or sign out</p>
+              </div>
+              <button class="lms-modal-close" onclick="document.getElementById('lms-user-switch-modal').style.display='none'">&times;</button>
+            </div>
+            <div class="lms-modal-body" id="user-modal-body"></div>
+            <div class="lms-modal-footer">
+              <button class="btn-secondary" style="color: #B91C1C; border-color: #FCA5A5;" onclick="window.LMSAdmin.handleLogout()">🚪 Sign Out</button>
+              <button class="btn-primary" onclick="document.getElementById('lms-user-switch-modal').style.display='none'">Close</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+
+      const body = document.getElementById('user-modal-body');
+      const totalSolved = window.LMSStorage.getUserTotalSolved(currentUser.id);
+      const eta = window.LMSStorage.getUserGoalETA(currentUser.id, 350);
+
+      body.innerHTML = `
+        <div class="user-roster-item active-user-item" style="margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 26px;">${currentUser.avatar || '👨‍💻'}</span>
+            <div>
+              <div style="font-weight: 800; color: #0F172A; font-size: 14px;">
+                ${this.escapeHtml(currentUser.name)}
+                <span class="user-role-badge ${currentUser.role === 'ADMIN' ? 'role-admin' : 'role-student'}" style="margin-left: 6px;">${currentUser.role}</span>
+              </div>
+              <div style="font-size: 11.5px; color: #64748B;">${this.escapeHtml(currentUser.email)}</div>
+              <div style="font-size: 11px; color: #059669; font-weight: 700; margin-top: 3px;">
+                🎯 ${totalSolved}/350 Units Solved • 📅 ETA: ${eta.etaDateStr}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="window.LMSAdmin.handleChangePassword(event)" style="border-top: 1px solid #E2E8F0; padding-top: 14px;">
+          <h4 style="margin: 0 0 10px 0; font-size: 13px; color: #0F172A;">🔑 Change Password</h4>
+          <div id="chg-pwd-msg" style="display: none; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;"></div>
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="chg-cur-pwd" required class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>New Password (min 6 chars)</label>
+            <input type="password" id="chg-new-pwd" required minlength="6" class="form-input" />
+          </div>
+          <button type="submit" class="btn-secondary">Update Password</button>
+        </form>
+      `;
+
+      modal.style.display = 'flex';
+    }
+
+    async handleChangePassword(e) {
+      e.preventDefault();
+      const cur = document.getElementById('chg-cur-pwd').value;
+      const next = document.getElementById('chg-new-pwd').value;
+      const msgEl = document.getElementById('chg-pwd-msg');
+      try {
+        await window.LMSStorage.changePassword(cur, next);
+        msgEl.style.display = 'block';
+        msgEl.style.background = '#DCFCE7';
+        msgEl.style.color = '#15803D';
+        msgEl.textContent = '✓ Password updated successfully!';
+        document.getElementById('chg-cur-pwd').value = '';
+        document.getElementById('chg-new-pwd').value = '';
+      } catch (err) {
+        msgEl.style.display = 'block';
+        msgEl.style.background = '#FEE2E2';
+        msgEl.style.color = '#B91C1C';
+        msgEl.textContent = err.message || 'Failed to update password.';
+      }
+    }
+
+    async handleLogout() {
+      await window.LMSStorage.logout();
+      const userModal = document.getElementById('lms-user-switch-modal');
+      if (userModal) userModal.style.display = 'none';
+      const adminModal = document.getElementById('lms-admin-modal');
+      if (adminModal) adminModal.style.display = 'none';
+      if (window.LMSCore) {
+        window.LMSCore.reloadActiveUserProfile();
+      }
+      this.openLoginModal();
+    }
+
+    // --- Create New Learner Account Modal (Admin Only) ---
     openCreateUserForm() {
+      if (!window.LMSStorage.isCurrentUserAdmin()) {
+        alert('Only Administrators can create new learner accounts.');
+        return;
+      }
+
       let modal = document.getElementById('lms-create-user-modal');
       if (!modal) {
         modal = document.createElement('div');
         modal.id = 'lms-create-user-modal';
         modal.className = 'lms-modal-backdrop';
+        modal.style.zIndex = '10020';
         modal.innerHTML = `
-          <div class="lms-modal-content" style="max-width: 520px;">
+          <div class="lms-modal-content" style="max-width: 500px;">
             <div class="lms-modal-header">
-              <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #1E293B;">Add New Learner Account</h3>
+              <h3 style="margin: 0; font-size: 16px;">➕ Create New Learner Account</h3>
               <button class="lms-modal-close" onclick="document.getElementById('lms-create-user-modal').style.display='none'">&times;</button>
             </div>
             <div class="lms-modal-body">
               <form id="create-user-form" onsubmit="window.LMSAdmin.handleCreateUserSubmit(event)">
+                <div id="create-user-error" style="display: none; background: #FEE2E2; color: #B91C1C; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;"></div>
                 <div class="form-group">
                   <label>Full Name</label>
-                  <input type="text" id="new-user-name" required placeholder="e.g. Priya Sharma" class="form-input" />
+                  <input type="text" id="new-user-name" required placeholder="e.g., Priya Sharma" class="form-input" />
                 </div>
                 <div class="form-group">
                   <label>Email Address</label>
-                  <input type="email" id="new-user-email" required placeholder="priya@company.com" class="form-input" />
+                  <input type="email" id="new-user-email" required placeholder="e.g., priya@techmatrix.io" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label>Initial Password (min 6 characters)</label>
+                  <input type="password" id="new-user-password" required minlength="6" placeholder="Set initial password for teammate" class="form-input" />
                 </div>
                 <div class="form-group">
                   <label>Role</label>
                   <select id="new-user-role" class="form-input">
-                    <option value="STUDENT">Student / Learner (Code & Progress Tracked)</option>
-                    <option value="ADMIN">Super Admin (Can inspect code, reset users & manage roster)</option>
+                    <option value="STUDENT">Student / Learner</option>
+                    <option value="ADMIN">Administrator (Can Manage Accounts)</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Current Title / Target Goal</label>
-                  <input type="text" id="new-user-title" placeholder="e.g. Associate React Developer" class="form-input" />
-                </div>
-                <div class="form-group">
-                  <label>Profile Avatar</label>
+                  <label>Select Avatar</label>
                   <div class="avatar-picker">
-                    ${['👨‍💻', '👩‍💻', '🚀', '👑', '⚡', '🧠', '💡', '🛡️', '🎯', '🔥'].map((av, idx) => `
+                    ${['👨‍💻', '👩‍💻', '🧑‍🚀', '🧙‍♂️', '🦊', '🚀', '⚡', '🛡️'].map((av, idx) => `
                       <label class="avatar-option">
                         <input type="radio" name="new-user-avatar" value="${av}" ${idx === 0 ? 'checked' : ''} />
                         <span class="avatar-icon">${av}</span>
@@ -186,9 +277,9 @@
                     `).join('')}
                   </div>
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <div class="lms-modal-footer" style="padding: 12px 0 0 0; border: none; background: transparent;">
                   <button type="button" class="btn-secondary" onclick="document.getElementById('lms-create-user-modal').style.display='none'">Cancel</button>
-                  <button type="submit" class="btn-primary">Create Account</button>
+                  <button type="submit" id="btn-create-user-submit" class="btn-primary">Create Account</button>
                 </div>
               </form>
             </div>
@@ -196,98 +287,168 @@
         `;
         document.body.appendChild(modal);
       }
+
+      const errEl = document.getElementById('create-user-error');
+      if (errEl) errEl.style.display = 'none';
+      const form = document.getElementById('create-user-form');
+      if (form) form.reset();
       modal.style.display = 'flex';
     }
 
-    handleCreateUserSubmit(e) {
+    async handleCreateUserSubmit(e) {
       e.preventDefault();
-      const name = document.getElementById('new-user-name').value;
-      const email = document.getElementById('new-user-email').value;
+      const name = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim();
+      const password = document.getElementById('new-user-password').value;
       const role = document.getElementById('new-user-role').value;
-      const title = document.getElementById('new-user-title').value;
       const avatarEl = document.querySelector('input[name="new-user-avatar"]:checked');
       const avatar = avatarEl ? avatarEl.value : '👨‍💻';
+      const errEl = document.getElementById('create-user-error');
+      const btn = document.getElementById('btn-create-user-submit');
 
-      const newUser = window.LMSStorage.createUser({ name, email, role, avatar, title });
-      document.getElementById('lms-create-user-modal').style.display = 'none';
+      if (!name || !email || password.length < 6) return;
 
-      // Auto-switch to newly created user
-      this.selectUser(newUser.id);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Creating...';
+      }
+      if (errEl) errEl.style.display = 'none';
+
+      try {
+        await window.LMSStorage.createUser({ name, email, role, avatar, password });
+        document.getElementById('lms-create-user-modal').style.display = 'none';
+        await this.refreshAdminModalContent();
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Failed to create user.';
+          errEl.style.display = 'block';
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Create Account';
+        }
+      }
     }
 
-    // --- Admin Management Center Modal ---
-    openAdminModal() {
-      if (!window.LMSStorage.isAdmin()) {
-        alert('Access Denied: You must be signed in as an Admin to access the Admin Control Center.');
+    // --- Admin Center Dashboard ---
+    async openAdminDashboard() {
+      if (!window.LMSStorage.isCurrentUserAdmin()) {
+        alert('Access Denied: Admin privileges required.');
         return;
       }
 
       let modal = document.getElementById('lms-admin-modal');
       if (!modal) {
-        modal = this.createAdminModal();
-      }
-      this.refreshAdminModalContent();
-      modal.style.display = 'flex';
-    }
-
-    createAdminModal() {
-      const modal = document.createElement('div');
-      modal.id = 'lms-admin-modal';
-      modal.className = 'lms-modal-backdrop';
-      modal.innerHTML = `
-        <div class="lms-modal-content lms-modal-lg">
-          <div class="lms-modal-header" style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%); color: #FFF; border-radius: 12px 12px 0 0;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 24px;">🛡️</span>
+        modal = document.createElement('div');
+        modal.id = 'lms-admin-modal';
+        modal.className = 'lms-modal-backdrop';
+        modal.innerHTML = `
+          <div class="lms-modal-content lms-modal-lg">
+            <div class="lms-modal-header">
               <div>
-                <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #FFF;">Super Admin Control Center</h3>
-                <p style="margin: 0; font-size: 12px; color: #C7D2FE;">Manage learners, inspect submitted code solutions, and track academy analytics</p>
+                <h2 style="margin: 0; font-size: 18px;">🛡️ Techmatrix Admin Center</h2>
+                <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748B;">Manage teammate accounts, passwords, progress &amp; code submissions</p>
               </div>
+              <button class="lms-modal-close" onclick="document.getElementById('lms-admin-modal').style.display='none'">&times;</button>
             </div>
-            <button class="lms-modal-close" style="color: #FFF;" onclick="document.getElementById('lms-admin-modal').style.display='none'">&times;</button>
+            <div class="lms-modal-body" id="admin-modal-body">
+              <div style="padding: 24px; text-align: center; color: #64748B;">Loading team analytics...</div>
+            </div>
+            <div class="lms-modal-footer">
+              <button class="btn-primary" onclick="document.getElementById('lms-admin-modal').style.display='none'">Close Admin Center</button>
+            </div>
           </div>
-          <div class="lms-modal-body" id="admin-modal-body"></div>
-          <div class="lms-modal-footer">
-            <button class="btn-secondary" onclick="window.LMSAdmin.exportEntirePlatformData()">💾 Export Full Platform Backup (JSON)</button>
-            <button class="btn-primary" onclick="document.getElementById('lms-admin-modal').style.display='none'">Close Admin Center</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-      return modal;
+        `;
+        document.body.appendChild(modal);
+      }
+
+      this.inspectedUserId = null;
+      modal.style.display = 'flex';
+      await this.refreshAdminModalContent();
     }
 
-    refreshAdminModalContent() {
+    async refreshAdminModalContent() {
       const body = document.getElementById('admin-modal-body');
       if (!body) return;
 
-      const analytics = window.LMSStorage.getPlatformAnalytics();
-      const current = window.LMSStorage.getCurrentUser();
+      let analytics;
+      try {
+        analytics = await window.LMSStorage.fetchAdminAnalytics();
+      } catch (err) {
+        body.innerHTML = `<div style="padding: 20px; color: #B91C1C;">Error loading admin data: ${this.escapeHtml(err.message)}</div>`;
+        return;
+      }
+
+      const currentUser = window.LMSStorage.getCurrentUser();
+
+      if (this.inspectedUserId) {
+        const stat = analytics.userStats.find(s => s.user.id === this.inspectedUserId);
+        if (!stat) {
+          this.inspectedUserId = null;
+          return this.refreshAdminModalContent();
+        }
+        const subs = stat.submissions || [];
+        body.innerHTML = `
+          <div style="margin-bottom: 16px;">
+            <button class="btn-secondary" onclick="window.LMSAdmin.exitUserInspection()">← Back to All Users</button>
+          </div>
+          <div class="inspector-header" style="display: flex; align-items: center; gap: 14px; background: #F8FAFC; padding: 14px; border-radius: 10px; border: 1px solid #E2E8F0; margin-bottom: 16px;">
+            <span style="font-size: 32px;">${stat.user.avatar}</span>
+            <div>
+              <h3 style="margin: 0; font-size: 16px;">${this.escapeHtml(stat.user.name)} (${this.escapeHtml(stat.user.email)})</h3>
+              <span style="font-size: 12px; color: #64748B;">Solved: ${stat.totalSolved}/350 • Submissions: ${subs.length}</span>
+            </div>
+          </div>
+          <h4 style="margin-bottom: 10px; font-size: 14px;">Recent Code Submissions</h4>
+          ${subs.length === 0 ? '<p style="color: #64748B; font-size: 13px;">No code submissions recorded yet.</p>' : `
+            <div class="submissions-list">
+              ${subs.map(s => `
+                <div class="submission-card ${s.passed ? 'sub-pass' : 'sub-fail'}">
+                  <div class="sub-header">
+                    <div>
+                      <strong>${this.escapeHtml(s.trackId)}</strong> / <code>${this.escapeHtml(s.challengeId)}</code>
+                      <span class="sub-badge ${s.passed ? 'badge-pass' : 'badge-fail'}">${s.passed ? 'PASSED' : 'FAILED'} (${s.passedTests}/${s.totalTests})</span>
+                    </div>
+                    <span style="font-size: 11px; color: #64748B;">${new Date(s.timestamp).toLocaleString()}</span>
+                  </div>
+                  <div class="sub-code-wrapper">
+                    <pre class="sub-code">${this.escapeHtml(s.code)}</pre>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+        return;
+      }
+
+      const avgCompletion = analytics.totalUsers
+        ? Math.round((analytics.userStats.reduce((sum, u) => sum + u.totalSolved, 0) / (analytics.totalUsers * 350)) * 100)
+        : 0;
 
       body.innerHTML = `
-        <!-- Top Metrics Cards -->
         <div class="admin-metrics-grid">
           <div class="metric-card">
-            <span class="metric-label">Total Registered Accounts</span>
+            <span class="metric-label">Total Accounts</span>
             <span class="metric-value">${analytics.totalUsers}</span>
-            <span class="metric-sub">${analytics.studentCount} Students • ${analytics.adminCount} Admins</span>
+            <span class="metric-sub">${analytics.adminCount} Admin · ${analytics.studentCount} Learners</span>
           </div>
           <div class="metric-card">
             <span class="metric-label">Total Challenges Solved</span>
             <span class="metric-value">${analytics.userStats.reduce((sum, u) => sum + u.totalSolved, 0)}</span>
-            <span class="metric-sub">Across All Tracks</span>
+            <span class="metric-sub">Across All 7 Tracks</span>
           </div>
           <div class="metric-card">
             <span class="metric-label">Avg Completion Rate</span>
-            <span class="metric-value">${analytics.totalUsers ? Math.round((analytics.userStats.reduce((sum, u) => sum + u.totalSolved, 0) / (analytics.totalUsers * 350)) * 100) : 0}%</span>
+            <span class="metric-value">${avgCompletion}%</span>
             <span class="metric-sub">Across 350 academy units</span>
           </div>
         </div>
 
-        <!-- User Management Table -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px 0;">
           <h4 style="margin: 0; font-size: 14px; font-weight: 700; color: #1E293B;">Registered Learners &amp; Administrators</h4>
-          <button class="btn-secondary" style="font-size: 12px; padding: 5px 12px;" onclick="window.LMSAdmin.openCreateUserForm()">+ Add New User</button>
+          <button class="btn-primary" style="font-size: 12px; padding: 6px 14px;" onclick="window.LMSAdmin.openCreateUserForm()">+ Add New User</button>
         </div>
 
         <div class="admin-table-wrapper">
@@ -296,7 +457,7 @@
               <tr>
                 <th>Learner</th>
                 <th>Role</th>
-                <th>Solved Tasks</th>
+                <th>Solved</th>
                 <th>Goal ETA</th>
                 <th>Submissions</th>
                 <th>Actions</th>
@@ -305,46 +466,33 @@
             <tbody>
               ${analytics.userStats.map(stat => {
                 const u = stat.user;
-                const isCurrent = u.id === current.id;
+                const isSelf = currentUser && u.id === currentUser.id;
+                const eta = window.LMSStorage.getUserGoalETA(u.id, 350);
                 return `
                   <tr>
                     <td>
                       <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 20px;">${u.avatar}</span>
+                        <span style="font-size: 18px;">${u.avatar}</span>
                         <div>
-                          <div style="font-weight: 700; color: #1E293B;">${u.name} ${isCurrent ? '<span style="font-size: 10px; color: #10B981;">(You)</span>' : ''}</div>
-                          <div style="font-size: 11px; color: #64748B;">${u.email}</div>
+                          <div style="font-weight: 600; color: #1E293B;">${this.escapeHtml(u.name)} ${isSelf ? '<small style="color: #059669;">(You)</small>' : ''}</div>
+                          <div style="font-size: 11px; color: #64748B;">${this.escapeHtml(u.email)}</div>
                         </div>
                       </div>
                     </td>
+                    <td><span class="user-role-badge ${u.role === 'ADMIN' ? 'role-admin' : 'role-student'}">${u.role}</span></td>
+                    <td><strong>${stat.totalSolved}</strong> / 350</td>
+                    <td><span style="color: #059669; font-weight: 600;">📅 ${eta.etaDateStr}</span></td>
                     <td>
-                      <span class="user-role-badge ${u.role === 'ADMIN' ? 'role-admin' : 'role-student'}">${u.role}</span>
-                    </td>
-                    <td><strong style="color: #4F46E5;">${stat.totalSolved}</strong></td>
-                    <td><span style="color: #059669; font-weight: 600;">📅 ${(window.LMSStorage.getUserGoalETA ? window.LMSStorage.getUserGoalETA(u.id, 350).etaDateStr : '—')}</span></td>
-                    <td>
-                      <button class="btn-inspect-code" onclick="window.LMSAdmin.inspectUserSubmissions('${u.id}')" title="Inspect user submissions">
-                        🔍 View Logs (${stat.submissionsCount})
+                      <button class="btn-inspect-code" onclick="window.LMSAdmin.inspectUser('${u.id}')">
+                        🔍 Inspect (${stat.submissionsCount})
                       </button>
                     </td>
                     <td>
                       <div style="display: flex; gap: 6px;">
-                        ${!isCurrent ? `
-                          <button class="action-icon-btn" onclick="window.LMSAdmin.selectUser('${u.id}')" title="Switch to user">
-                            🔄
-                          </button>
-                        ` : ''}
-                        <button class="action-icon-btn" onclick="window.LMSAdmin.exportSingleUserData('${u.id}')" title="Export User Data JSON">
-                          📥
-                        </button>
-                        <button class="action-icon-btn" onclick="window.LMSAdmin.confirmResetUserProgress('${u.id}', '${u.name}')" title="Reset Progress">
-                          ⚠️
-                        </button>
-                        ${u.id !== 'user_admin_varun' ? `
-                          <button class="action-icon-btn btn-danger" onclick="window.LMSAdmin.confirmDeleteUser('${u.id}', '${u.name}')" title="Delete User">
-                            🗑️
-                          </button>
-                        ` : ''}
+                        <button class="action-icon-btn" onclick="window.LMSAdmin.promptResetPassword('${u.id}', '${this.escapeHtml(u.name)}')" title="Reset User Password">🔑</button>
+                        <button class="action-icon-btn" onclick="window.LMSAdmin.exportSingleUserData('${u.id}')" title="Export User JSON">⬇️</button>
+                        <button class="action-icon-btn" onclick="window.LMSAdmin.confirmResetProgress('${u.id}', '${this.escapeHtml(u.name)}')" title="Reset User Progress">🔄</button>
+                        ${!isSelf ? `<button class="action-icon-btn btn-danger" onclick="window.LMSAdmin.confirmDeleteUser('${u.id}', '${this.escapeHtml(u.name)}')" title="Delete User">🗑️</button>` : ''}
                       </div>
                     </td>
                   </tr>
@@ -356,91 +504,41 @@
       `;
     }
 
-    // --- Submissions Inspection Modal ---
-    inspectUserSubmissions(userId) {
-      const users = window.LMSStorage.getAllUsers();
-      const user = users.find(u => u.id === userId);
-      if (!user) return;
-
-      const submissions = window.LMSStorage.getUserSubmissions(userId);
-
-      let modal = document.getElementById('lms-inspect-submissions-modal');
-      if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'lms-inspect-submissions-modal';
-        modal.className = 'lms-modal-backdrop';
-        modal.innerHTML = `
-          <div class="lms-modal-content lms-modal-lg">
-            <div class="lms-modal-header">
-              <h3 id="inspect-submissions-title" style="margin: 0; font-size: 16px; font-weight: 700; color: #1E293B;">Code Submission History</h3>
-              <button class="lms-modal-close" onclick="document.getElementById('lms-inspect-submissions-modal').style.display='none'">&times;</button>
-            </div>
-            <div class="lms-modal-body" id="inspect-submissions-body"></div>
-            <div class="lms-modal-footer">
-              <button class="btn-primary" onclick="document.getElementById('lms-inspect-submissions-modal').style.display='none'">Close</button>
-            </div>
-          </div>
-        `;
-        document.body.appendChild(modal);
-      }
-
-      document.getElementById('inspect-submissions-title').innerText = `Code Submissions: ${user.name} (${user.role})`;
-      const body = document.getElementById('inspect-submissions-body');
-
-      if (!submissions || submissions.length === 0) {
-        body.innerHTML = `
-          <div style="text-align: center; padding: 40px; color: #64748B;">
-            <span style="font-size: 32px; display: block; margin-bottom: 8px;">📂</span>
-            <p>No code submissions logged for ${user.name} yet.</p>
-          </div>
-        `;
-      } else {
-        body.innerHTML = `
-          <div class="submissions-list">
-            ${submissions.map((sub, index) => `
-              <div class="submission-card ${sub.passed ? 'sub-pass' : 'sub-fail'}">
-                <div class="sub-header">
-                  <div>
-                    <span class="sub-badge ${sub.passed ? 'badge-pass' : 'badge-fail'}">
-                      ${sub.passed ? 'PASSED 100%' : 'FAILED'}
-                    </span>
-                    <strong style="margin-left: 8px; color: #1E293B;">Challenge: ${sub.challengeId}</strong>
-                    <span style="color: #64748B; font-size: 11px; margin-left: 8px;">(${sub.trackId || 'General'})</span>
-                  </div>
-                  <div style="font-size: 11.5px; color: #64748B;">
-                    ${new Date(sub.timestamp).toLocaleString()} • ${sub.passedTests}/${sub.totalTests} Tests
-                  </div>
-                </div>
-                <div class="sub-code-wrapper">
-                  <pre class="sub-code"><code>${this.escapeHtml(sub.code || '// Empty submission')}</code></pre>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      modal.style.display = 'flex';
+    inspectUser(userId) {
+      this.inspectedUserId = userId;
+      this.refreshAdminModalContent();
     }
 
-    confirmResetUserProgress(userId, userName) {
-      if (confirm(`Are you sure you want to reset all solved tasks and progress for ${userName}? This cannot be undone.`)) {
-        window.LMSStorage.resetUserProgress(userId);
-        this.refreshAdminModalContent();
-        alert(`Progress for ${userName} has been reset.`);
-      }
+    exitUserInspection() {
+      this.inspectedUserId = null;
+      this.refreshAdminModalContent();
     }
 
-    confirmDeleteUser(userId, userName) {
-      if (confirm(`Are you sure you want to completely delete ${userName}'s account? All isolated code and progress will be purged.`)) {
-        try {
-          window.LMSStorage.deleteUser(userId);
-          this.refreshAdminModalContent();
-          this.refreshUserSwitchModalContent();
-          alert(`Account for ${userName} removed.`);
-        } catch (e) {
-          alert(e.message);
+    async promptResetPassword(userId, userName) {
+      const nextPwd = prompt(`Enter a new password for ${userName} (min 6 characters):`);
+      if (!nextPwd) return;
+      if (nextPwd.length < 6) {
+        alert('Password must be at least 6 characters.');
+        return;
+      }
+      await window.LMSStorage.resetUserPassword(userId, nextPwd);
+      alert(`Password updated for ${userName}.`);
+    }
+
+    async confirmResetProgress(userId, userName) {
+      if (confirm(`Are you sure you want to reset all solved tasks and progress for ${userName}?`)) {
+        await window.LMSStorage.resetUserProgress(userId);
+        await this.refreshAdminModalContent();
+        if (window.LMSCore && window.LMSStorage.getCurrentUser()?.id === userId) {
+          window.LMSCore.reloadActiveUserProfile();
         }
+      }
+    }
+
+    async confirmDeleteUser(userId, userName) {
+      if (confirm(`Permanently delete account "${userName}"?`)) {
+        await window.LMSStorage.deleteUser(userId);
+        await this.refreshAdminModalContent();
       }
     }
 
@@ -448,17 +546,6 @@
       const dump = window.LMSStorage.exportUserData(userId);
       if (!dump) return;
       this.triggerDownload(`techmatrix-user-${userId}-backup.json`, dump);
-    }
-
-    exportEntirePlatformData() {
-      const users = window.LMSStorage.getAllUsers();
-      const allData = {
-        platform: 'Techmatrix Full-Stack Academy',
-        exportedAt: new Date().toISOString(),
-        analytics: window.LMSStorage.getPlatformAnalytics(),
-        usersData: users.map(u => JSON.parse(window.LMSStorage.exportUserData(u.id)))
-      };
-      this.triggerDownload(`techmatrix-full-academy-backup-${new Date().toISOString().split('T')[0]}.json`, JSON.stringify(allData, null, 2));
     }
 
     triggerDownload(filename, text) {
@@ -472,18 +559,11 @@
     }
 
     escapeHtml(str) {
-      return (str || '').replace(/[&<>"']/g, function(m) {
-        return ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        })[m];
-      });
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
     }
   }
 
-  // Export singleton to global scope
   window.LMSAdmin = new LMSAdminConsole();
 })(window);
