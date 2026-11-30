@@ -1670,15 +1670,32 @@ body.focus-mode-active .goal-eta-banner {
 /* SLIDE DECK IN FOCUS MODE                                            */
 /* =================================================================== */
 
+body.focus-mode-active {
+  padding: 0 !important;
+}
+
+body.focus-mode-active .app-body {
+  height: 100vh !important;
+  min-height: 0 !important;
+}
+
+body.focus-mode-active .view-container {
+  padding: 0 !important;
+}
+
 body.focus-mode-active .arena-slides-stage {
-  min-height: calc(100vh - 16px);
+  height: 100vh;
+  min-height: 0;
+  box-sizing: border-box;
   border-radius: 0;
   border: none;
-  padding: 20px 36px;
+  padding: 18px 36px 48px 36px;
 }
 
 body.focus-mode-active .slide-viewport {
-  max-height: calc(100vh - 205px);
+  flex: 1;
+  max-height: none;
+  min-height: 0;
 }
 
 /* =================================================================== */
