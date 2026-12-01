@@ -1066,6 +1066,33 @@ body.dark-mode .arena-nav-bar .btn-review-slides:hover {
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
 }
 
+.btn-explain-slide {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-explain-slide:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.btn-explain-slide.speaking {
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
+}
+
 .slide-stepper {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

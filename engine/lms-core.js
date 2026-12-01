@@ -211,6 +211,7 @@
     }
 
     exitSlidesMode() {
+      this.stopSlideSpeech();
       if (typeof window.toggleFocusMode === 'function' && document.body.classList.contains('focus-mode-active')) {
         window.toggleFocusMode(false);
       }
@@ -222,34 +223,115 @@
     }
 
     startHandsOnPractice() {
+      this.stopSlideSpeech();
       this.enterCodingMode();
     }
 
     reviewSlides() {
+      this.stopSlideSpeech();
       this.activeSlideIndex = 0;
       this.enterSlidesMode();
       this.renderActiveSlide();
     }
 
     goToSlide(slideIndex) {
+      this.stopSlideSpeech();
       this.activeSlideIndex = Math.max(0, Math.min(2, slideIndex));
       this.renderActiveSlide();
     }
 
     prevSlide() {
       if (this.activeSlideIndex > 0) {
+        this.stopSlideSpeech();
         this.activeSlideIndex--;
         this.renderActiveSlide();
       }
     }
 
     nextSlide() {
+      this.stopSlideSpeech();
       if (this.activeSlideIndex < 2) {
         this.activeSlideIndex++;
         this.renderActiveSlide();
       } else {
         this.startHandsOnPractice();
       }
+    }
+
+    // --- Slide Voice Narration ("Explain Me") ---
+    updateExplainButton(isSpeaking) {
+      const btn = document.getElementById('btn-explain-slide');
+      if (!btn) return;
+      btn.classList.toggle('speaking', Boolean(isSpeaking));
+      btn.textContent = isSpeaking ? '⏹️ Stop Explaining' : '🔊 Explain Me';
+    }
+
+    stopSlideSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      this._isSpeakingSlide = false;
+      this.updateExplainButton(false);
+    }
+
+    extractSlideSpeechText() {
+      const viewport = document.getElementById('slide-viewport');
+      const titleEl = document.getElementById('slide-unit-title');
+      if (!viewport) return '';
+
+      const clone = viewport.cloneNode(true);
+      // Replace bulky <pre> code blocks with a brief spoken cue so voice narration stays natural
+      clone.querySelectorAll('pre').forEach(pre => {
+        const cue = document.createElement('p');
+        cue.textContent = 'Refer to the code example shown on screen.';
+        pre.replaceWith(cue);
+      });
+
+      const rawText = (clone.innerText || clone.textContent || '')
+        .replace(/[📘🏛️🔷⚡💡🏭📄🔍🎙️🚀]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const heading = titleEl ? `${titleEl.textContent}. ` : '';
+      return heading + rawText;
+    }
+
+    toggleSlideSpeech() {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        alert('Voice narration is not supported in this browser.');
+        return;
+      }
+
+      if (this._isSpeakingSlide || window.speechSynthesis.speaking) {
+        this.stopSlideSpeech();
+        return;
+      }
+
+      const text = this.extractSlideSpeechText();
+      if (!text) return;
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const preferredVoice = voices.find(v => /en/i.test(v.lang) && /natural|google|microsoft|aria|jenny|guy/i.test(v.name))
+        || voices.find(v => /en/i.test(v.lang));
+      if (preferredVoice) utterance.voice = preferredVoice;
+
+      utterance.onend = () => {
+        this._isSpeakingSlide = false;
+        this.updateExplainButton(false);
+      };
+      utterance.onerror = () => {
+        this._isSpeakingSlide = false;
+        this.updateExplainButton(false);
+      };
+
+      this._isSpeakingSlide = true;
+      this.updateExplainButton(true);
+      window.speechSynthesis.speak(utterance);
     }
 
     renderActiveSlide() {
