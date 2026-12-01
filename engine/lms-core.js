@@ -267,6 +267,8 @@
     }
 
     stopSlideSpeech() {
+      this._speechRunId = (this._speechRunId || 0) + 1;
+      clearTimeout(this._speechPauseTimer);
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -274,26 +276,100 @@
       this.updateExplainButton(false);
     }
 
-    extractSlideSpeechText() {
-      const viewport = document.getElementById('slide-viewport');
-      const titleEl = document.getElementById('slide-unit-title');
-      if (!viewport) return '';
-
-      const clone = viewport.cloneNode(true);
-      // Replace bulky <pre> code blocks with a brief spoken cue so voice narration stays natural
-      clone.querySelectorAll('pre').forEach(pre => {
-        const cue = document.createElement('p');
-        cue.textContent = 'Refer to the code example shown on screen.';
-        pre.replaceWith(cue);
-      });
-
-      const rawText = (clone.innerText || clone.textContent || '')
-        .replace(/[📘🏛️🔷⚡💡🏭📄🔍🎙️🚀]/g, ' ')
+    humanizeForSpeech(text) {
+      return String(text || '')
+        .replace(/[📘🏛️🔷⚡💡🏭📄🔍🎙️🚀🎯⏹️🔊✓▶○]/g, ' ')
+        .replace(/===/g, ' strictly equals ')
+        .replace(/!==/g, ' is not equal to ')
+        .replace(/=>/g, ' arrow ')
+        .replace(/->|→/g, ' to ')
+        .replace(/&&/g, ' and ')
+        .replace(/\|\|/g, ' or ')
+        .replace(/\be\.g\.,?/gi, 'for example,')
+        .replace(/\bi\.e\.,?/gi, 'that is,')
+        .replace(/\bvs\.?/gi, 'versus')
+        .replace(/[{}\[\]();`<>]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+    }
 
-      const heading = titleEl ? `${titleEl.textContent}. ` : '';
-      return heading + rawText;
+    buildNaturalSpeechChunks() {
+      const ch = this.getActiveChallenge();
+      if (!ch) return [];
+
+      const chunks = [];
+      const pushClean = (raw) => {
+        const cleaned = this.humanizeForSpeech(raw);
+        if (!cleaned) return;
+        // Split long blocks into natural sentence-sized chunks (< 200 chars) so TTS never clips
+        const sentences = cleaned.match(/[^.!?]+[.!?]?/g) || [cleaned];
+        let buf = '';
+        sentences.forEach(s => {
+          const part = s.trim();
+          if (!part) return;
+          if ((buf + ' ' + part).trim().length > 190 && buf) {
+            chunks.push(buf.trim());
+            buf = part;
+          } else {
+            buf = (buf ? buf + ' ' : '') + part;
+          }
+        });
+        if (buf.trim()) chunks.push(buf.trim());
+      };
+
+      if (this.activeSlideIndex === 0) {
+        pushClean(`Let's understand ${ch.title}.`);
+        const viewport = document.getElementById('slide-viewport');
+        const proseEl = viewport ? viewport.querySelector('.slide-prose') : null;
+        if (proseEl) {
+          const clone = proseEl.cloneNode(true);
+          clone.querySelectorAll('pre').forEach(pre => {
+            const cue = document.createElement('p');
+            cue.textContent = 'Take a look at the code snippet shown on screen.';
+            pre.replaceWith(cue);
+          });
+          pushClean(clone.innerText || clone.textContent);
+        }
+        const mendix = ch.mendixComparison || {};
+        const rosetta = ch.mendixRosetta || {};
+        const inMendix = mendix.inMendix || rosetta.explanation;
+        const inFullStack = mendix.inFullStack;
+        const bridge = mendix.mentalBridge || rosetta.title;
+        if (inMendix) pushClean(`How this works in Mendix: ${inMendix}`);
+        if (inFullStack) pushClean(`And in Full-Stack: ${inFullStack}`);
+        if (bridge) pushClean(`Key mental model takeaway: ${bridge}`);
+      } else if (this.activeSlideIndex === 1) {
+        const rt = ch.realtimeExample || {};
+        pushClean(`Let's look at a real-time production example for ${ch.title}.`);
+        if (rt.title) pushClean(rt.title);
+        if (rt.scenario) pushClean(rt.scenario);
+        pushClean('You can review the production code example on your screen.');
+        if (rt.walkthrough) pushClean(`Here is how the code works: ${rt.walkthrough}`);
+      } else {
+        const questions = Array.isArray(ch.interviewQuestions) && ch.interviewQuestions.length > 0
+          ? ch.interviewQuestions
+          : (ch.interviewQuestion ? [ch.interviewQuestion] : []);
+        pushClean(`Let's review the top interview questions for ${ch.title}.`);
+        questions.forEach((iq, idx) => {
+          const firms = iq.targetFirms ? `commonly asked at ${iq.targetFirms}` : '';
+          pushClean(`Question ${idx + 1}, ${firms}: ${iq.question || ''}`);
+          if (iq.whatInterviewerExpects) pushClean(`What the interviewer expects: ${iq.whatInterviewerExpects}`);
+          if (iq.trapToAvoid) pushClean(`Common trap to avoid: ${iq.trapToAvoid}`);
+          if (iq.modelAnswer) pushClean(`Model answer: ${iq.modelAnswer}`);
+        });
+      }
+
+      return chunks;
+    }
+
+    pickNaturalVoice() {
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      if (!voices.length) return null;
+      return voices.find(v => /en/i.test(v.lang) && /natural/i.test(v.name))
+        || voices.find(v => /en/i.test(v.lang) && /google us english|google uk english|aria|jenny|guy|samantha|daniel/i.test(v.name))
+        || voices.find(v => /en-US|en-GB|en-IN/i.test(v.lang))
+        || voices.find(v => /en/i.test(v.lang))
+        || null;
     }
 
     toggleSlideSpeech() {
@@ -307,31 +383,43 @@
         return;
       }
 
-      const text = this.extractSlideSpeechText();
-      if (!text) return;
+      const chunks = this.buildNaturalSpeechChunks();
+      if (!chunks.length) return;
 
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.0;
-      utterance.pitch = 1.0;
-
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const preferredVoice = voices.find(v => /en/i.test(v.lang) && /natural|google|microsoft|aria|jenny|guy/i.test(v.name))
-        || voices.find(v => /en/i.test(v.lang));
-      if (preferredVoice) utterance.voice = preferredVoice;
-
-      utterance.onend = () => {
-        this._isSpeakingSlide = false;
-        this.updateExplainButton(false);
-      };
-      utterance.onerror = () => {
-        this._isSpeakingSlide = false;
-        this.updateExplainButton(false);
-      };
+      const runId = (this._speechRunId = (this._speechRunId || 0) + 1);
+      const voice = this.pickNaturalVoice();
 
       this._isSpeakingSlide = true;
       this.updateExplainButton(true);
-      window.speechSynthesis.speak(utterance);
+
+      const speakIndex = (idx) => {
+        if (this._speechRunId !== runId) return;
+        if (idx >= chunks.length) {
+          this._isSpeakingSlide = false;
+          this.updateExplainButton(false);
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(chunks[idx]);
+        utterance.rate = 0.96;
+        utterance.pitch = 1.0;
+        if (voice) utterance.voice = voice;
+
+        utterance.onend = () => {
+          if (this._speechRunId !== runId) return;
+          this._speechPauseTimer = setTimeout(() => speakIndex(idx + 1), 130);
+        };
+        utterance.onerror = () => {
+          if (this._speechRunId !== runId) return;
+          this._isSpeakingSlide = false;
+          this.updateExplainButton(false);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      };
+
+      speakIndex(0);
     }
 
     renderActiveSlide() {
