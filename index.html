@@ -1572,14 +1572,17 @@
               <!-- Right Pane: Code Editor + Dual Tab Output Console -->
               <div class="arena-pane-right">
                 <div class="editor-card">
-                  <div class="editor-header">
-                    <span>JavaScript / TypeScript Solution (Clean Starter Skeleton)</span>
-                    <button onclick="window.LMSCore.resetCurrentStarterCode()" style="background: transparent; border: none; color: var(--text-light); font-size: 11px; cursor: pointer; text-decoration: underline;">
-                      Reset Starter Skeleton
-                    </button>
+                    <div class="editor-header">
+                      <span>JavaScript / TypeScript Solution (Clean Starter Skeleton)</span>
+                      <button onclick="window.LMSCore.resetCurrentStarterCode()" style="background: transparent; border: none; color: var(--text-light); font-size: 11px; cursor: pointer; text-decoration: underline;">
+                        Reset Starter Skeleton
+                      </button>
+                    </div>
+                    <div class="code-editor-stage">
+                      <pre id="codeEditorHighlight" class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+                      <textarea id="codeEditor" class="code-editor-textarea code-editor-overlay" spellcheck="false"></textarea>
+                    </div>
                   </div>
-                  <textarea id="codeEditor" class="code-editor-textarea" spellcheck="false"></textarea>
-                </div>
 
                 <!-- Console Output (Dual Tabs) -->
                 <div class="console-card">
@@ -2372,7 +2375,8 @@ flowchart LR
     // Safely render Mermaid diagrams inside newly revealed containers
     async function renderMermaidInView(containerEl) {
       if (!containerEl || typeof mermaid === 'undefined') return;
-      const nodes = Array.from(containerEl.querySelectorAll('.mermaid')).filter(el => !el.getAttribute('data-processed'));
+      const nodes = Array.from(containerEl.querySelectorAll('.mermaid'))
+        .filter(el => !el.getAttribute('data-processed') && el.offsetParent !== null);
       if (nodes.length === 0) return;
       try {
         if (typeof mermaid.run === 'function') {
@@ -2385,8 +2389,40 @@ flowchart LR
       }
     }
 
+    const VIEW_TO_HASH = {
+      'view-workspace': '#/workspace',
+      'view-arena': '#/arena',
+      'view-capstone': '#/capstone',
+      'view-courses': '#/curriculum',
+      'view-resources': '#/market-intel',
+      'view-strategy': '#/strategy',
+      'view-salary': '#/market-analyzer'
+    };
+
+    const HASH_TO_VIEW = {
+      'workspace': 'view-workspace',
+      'arena': 'view-arena',
+      'capstone': 'view-capstone',
+      'curriculum': 'view-courses',
+      'market-intel': 'view-resources',
+      'strategy': 'view-strategy',
+      'market-analyzer': 'view-salary'
+    };
+
+    let _isApplyingRoute = false;
+
+    function updateAppHash(newHash) {
+      if (_isApplyingRoute) return;
+      if (window.location.hash !== newHash) {
+        history.pushState(null, '', newHash);
+      }
+    }
+
     // View Switching
-    function switchMainView(viewId) {
+    function switchMainView(viewId, skipHashUpdate = false) {
+      if (window.LMSCore && typeof window.LMSCore.stopSlideSpeech === 'function') {
+        window.LMSCore.stopSlideSpeech();
+      }
       document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(viewId);
       if (target) target.classList.add('active');
@@ -2421,19 +2457,30 @@ flowchart LR
         }
       }
 
+      if (!skipHashUpdate) {
+        if (viewId === 'view-arena' && window.LMSCore && typeof window.LMSCore.getArenaHash === 'function') {
+          updateAppHash(window.LMSCore.getArenaHash());
+        } else if (VIEW_TO_HASH[viewId]) {
+          updateAppHash(VIEW_TO_HASH[viewId]);
+        }
+      }
+
       if (target) {
         requestAnimationFrame(() => renderMermaidInView(target));
       }
     }
 
     // Capstone Tab Switcher
-    function switchCapstoneTab(tabName, btnEl) {
+    function switchCapstoneTab(tabName, btnEl, skipHashUpdate = false) {
       document.querySelectorAll('.capstone-tab-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) {
         btnEl.classList.add('active');
       } else {
         const fallbackBtn = document.getElementById('cap-tab-btn-' + tabName);
         if (fallbackBtn) fallbackBtn.classList.add('active');
+      }
+      if (!skipHashUpdate) {
+        updateAppHash(`#/capstone/${tabName}`);
       }
 
       document.querySelectorAll('.capstone-tab-panel').forEach(p => p.classList.remove('active'));
@@ -3176,18 +3223,40 @@ flowchart LR
         });
       }
 
-      // Check URL routing
-      const hash = window.location.hash || '';
-      if (hash.includes('capstone')) {
-        switchMainView('view-capstone');
-      } else if (hash.includes('workspace')) {
-        switchMainView('view-workspace');
-      } else if (true || window.location.pathname.endsWith('arena.html') || hash.includes('arena')) {
-        switchMainView('view-arena');
-      } else {
-        switchMainView('view-workspace');
-      }
+      // Check URL routing & listen for Back/Forward hash changes
+      applyRouteFromHash();
+      window.addEventListener('hashchange', applyRouteFromHash);
     });
+
+    function applyRouteFromHash() {
+      _isApplyingRoute = true;
+      try {
+        const raw = (window.location.hash || '').replace(/^#\/?/, '');
+        const parts = raw.split('/').filter(Boolean);
+        const page = parts[0] || 'arena';
+
+        if (page === 'capstone') {
+          switchMainView('view-capstone', true);
+          const tab = parts[1];
+          if (tab && ['architecture', 'milestones', 'sdlc'].includes(tab)) {
+            switchCapstoneTab(tab, null, true);
+          }
+        } else if (page !== 'arena' && HASH_TO_VIEW[page]) {
+          switchMainView(HASH_TO_VIEW[page], true);
+        } else {
+          switchMainView('view-arena', true);
+          if (window.LMSCore && typeof window.LMSCore.navigateToArenaRoute === 'function') {
+            const trackId = parts[1] || null;
+            const unit1Based = parts[2] ? parseInt(parts[2], 10) : null;
+            const mode = parts[3] || null;
+            const slide1Based = parts[4] ? parseInt(parts[4], 10) : 1;
+            window.LMSCore.navigateToArenaRoute(trackId, unit1Based, mode, slide1Based);
+          }
+        }
+      } finally {
+        _isApplyingRoute = false;
+      }
+    }
 
     // =========================================================================
     // DARK MODE TOGGLE (Persisted in localStorage)
@@ -3268,6 +3337,21 @@ flowchart LR
         <button class="btn-secondary" onclick="window.LMSCore.closeSolutionModal()">Close</button>
         <button class="btn-primary" onclick="window.LMSCore.copySolutionToEditor(); window.LMSCore.closeSolutionModal();">📋 Copy to Editor &amp; Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Unit Completion Celebration Modal -->
+  <div id="lms-completion-modal" class="lms-modal-backdrop" onclick="if (event.target === this) window.LMSCore.closeCompletionModal()">
+    <div class="lms-modal-content" style="max-width: 520px;">
+      <div class="lms-modal-header" style="background: linear-gradient(135deg, #065F46 0%, #059669 100%); color: #FFFFFF;">
+        <div>
+          <h3 id="completion-modal-heading" style="margin: 0; font-size: 17px; color: #FFFFFF;">🎉 Unit Completed!</h3>
+          <div id="completion-modal-sub" style="font-size: 12px; color: #D1FAE5; margin-top: 2px;">All test cases passed &amp; saved to your profile</div>
+        </div>
+        <button class="lms-modal-close" style="color: #FFFFFF;" onclick="window.LMSCore.closeCompletionModal()" aria-label="Close completion modal">&times;</button>
+      </div>
+      <div class="lms-modal-body" id="completion-modal-body"></div>
+      <div class="lms-modal-footer" id="completion-modal-footer" style="flex-wrap: wrap;"></div>
     </div>
   </div>
 

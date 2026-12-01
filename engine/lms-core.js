@@ -121,9 +121,12 @@
     switchTrack(trackId) {
       this.activeTrackId = trackId;
       localStorage.setItem('lms_active_track_id', trackId);
+      const selectEl = document.getElementById('track-selector');
+      if (selectEl) selectEl.value = trackId;
       this.activeChallengeIndex = 0;
       this.exitCodingMode();
       this.loadTrack(trackId);
+      this.syncArenaHash();
     }
 
     loadTrack(trackId) {
@@ -133,13 +136,18 @@
       if (window.TRACK_DATA[trackId]) {
         this.onTrackLoaded(trackId);
       } else {
+        this._loadingTracks = this._loadingTracks || new Set();
+        if (this._loadingTracks.has(trackId)) return;
+        this._loadingTracks.add(trackId);
         // Dynamic script loading
         const script = document.createElement('script');
         script.src = trackMeta.file;
         script.onload = () => {
+          this._loadingTracks.delete(trackId);
           this.onTrackLoaded(trackId);
         };
         script.onerror = () => {
+          this._loadingTracks.delete(trackId);
           console.error(`Failed to load track data file: ${trackMeta.file}`);
           alert(`Error loading ${trackMeta.name}. Please ensure ${trackMeta.file} is present.`);
         };
@@ -156,7 +164,13 @@
 
       this.renderSyllabus();
       this.updateTrackProgressBadges();
-      this.loadChallenge(0, false);
+      if (this._pendingRoute && this._pendingRoute.trackId === trackId) {
+        const route = this._pendingRoute;
+        this._pendingRoute = null;
+        this.applyArenaRouteState(route.unit1Based, route.mode, route.slide1Based);
+      } else {
+        this.loadChallenge(0, false);
+      }
       if (window.LMSAdmin) {
         window.LMSAdmin.renderUserSwitcherPill('user-switcher-container');
       }
@@ -213,11 +227,76 @@
       listEl.innerHTML = html;
     }
 
+    getArenaHash() {
+      const container = document.querySelector('#view-arena .arena-container');
+      const track = this.activeTrackId || 'track-foundations';
+      if (container && container.classList.contains('arena-mode-coding')) {
+        return `#/arena/${track}/${this.activeChallengeIndex + 1}/practice`;
+      }
+      if (container && container.classList.contains('arena-mode-slides')) {
+        return `#/arena/${track}/${this.activeChallengeIndex + 1}/slide/${this.activeSlideIndex + 1}`;
+      }
+      return `#/arena/${track}`;
+    }
+
+    syncArenaHash() {
+      if (this._suppressHashSync) return;
+      const arenaView = document.getElementById('view-arena');
+      if (arenaView && !arenaView.classList.contains('active')) return;
+      const nextHash = this.getArenaHash();
+      if (window.location.hash !== nextHash) {
+        history.pushState(null, '', nextHash);
+      }
+    }
+
+    navigateToArenaRoute(trackId, unit1Based, mode, slide1Based) {
+      const targetTrack = (trackId && window.TRACKS_REGISTRY[trackId]) ? trackId : this.activeTrackId;
+      this._suppressHashSync = true;
+      try {
+        if (targetTrack !== this.activeTrackId || !window.TRACK_DATA[targetTrack]) {
+          this._pendingRoute = { trackId: targetTrack, unit1Based, mode, slide1Based };
+          this.activeTrackId = targetTrack;
+          localStorage.setItem('lms_active_track_id', targetTrack);
+          const selectEl = document.getElementById('track-selector');
+          if (selectEl) selectEl.value = targetTrack;
+          this.loadTrack(targetTrack);
+        } else {
+          this.applyArenaRouteState(unit1Based, mode, slide1Based);
+        }
+      } finally {
+        this._suppressHashSync = false;
+      }
+    }
+
+    applyArenaRouteState(unit1Based, mode, slide1Based) {
+      this._suppressHashSync = true;
+      try {
+        if (!unit1Based || Number.isNaN(unit1Based)) {
+          this.exitCodingMode();
+          return;
+        }
+        const track = this.getActiveTrack();
+        const maxIdx = track && track.challenges ? track.challenges.length - 1 : 0;
+        const idx = Math.max(0, Math.min(maxIdx, unit1Based - 1));
+        if (mode === 'practice') {
+          this.loadChallenge(idx, true);
+        } else {
+          this.loadChallenge(idx, false);
+          this.activeSlideIndex = Math.max(0, Math.min(2, (slide1Based || 1) - 1));
+          this.enterSlidesMode();
+          this.renderActiveSlide();
+        }
+      } finally {
+        this._suppressHashSync = false;
+      }
+    }
+
     openUnitSlides(index) {
       this.loadChallenge(index, false);
       this.activeSlideIndex = 0;
       this.enterSlidesMode();
       this.renderActiveSlide();
+      this.syncArenaHash();
     }
 
     enterSlidesMode() {
@@ -238,11 +317,13 @@
         container.classList.remove('arena-mode-slides');
         container.classList.remove('arena-mode-coding');
       }
+      this.syncArenaHash();
     }
 
     startHandsOnPractice() {
       this.stopSlideSpeech();
       this.enterCodingMode();
+      this.syncArenaHash();
     }
 
     reviewSlides() {
@@ -250,12 +331,14 @@
       this.activeSlideIndex = 0;
       this.enterSlidesMode();
       this.renderActiveSlide();
+      this.syncArenaHash();
     }
 
     goToSlide(slideIndex) {
       this.stopSlideSpeech();
       this.activeSlideIndex = Math.max(0, Math.min(2, slideIndex));
       this.renderActiveSlide();
+      this.syncArenaHash();
     }
 
     prevSlide() {
@@ -263,6 +346,7 @@
         this.stopSlideSpeech();
         this.activeSlideIndex--;
         this.renderActiveSlide();
+        this.syncArenaHash();
       }
     }
 
@@ -271,6 +355,7 @@
       if (this.activeSlideIndex < 2) {
         this.activeSlideIndex++;
         this.renderActiveSlide();
+        this.syncArenaHash();
       } else {
         this.startHandsOnPractice();
       }
@@ -299,6 +384,26 @@
       }
     }
 
+    clearSpeechHighlight() {
+      document.querySelectorAll('.speech-highlight-active').forEach(el => {
+        el.classList.remove('speech-highlight-active');
+      });
+    }
+
+    highlightSpeechElement(el) {
+      this.clearSpeechHighlight();
+      if (!el || !el.isConnected) return;
+      // Auto-expand collapsed interview accordion if we're reading its body
+      const accBody = el.closest && el.closest('.interview-acc-body');
+      if (accBody && !accBody.classList.contains('active')) {
+        accBody.classList.add('active');
+      }
+      el.classList.add('speech-highlight-active');
+      if (typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
     stopSlideSpeech() {
       this._speechRunId = (this._speechRunId || 0) + 1;
       clearTimeout(this._speechPauseTimer);
@@ -310,6 +415,7 @@
       this._speechChunks = null;
       this._speechChunkIndex = 0;
       this._speechSlideKey = null;
+      this.clearSpeechHighlight();
       this.updateExplainButton('idle');
     }
 
@@ -356,67 +462,87 @@
 
     buildNaturalSpeechChunks() {
       const ch = this.getActiveChallenge();
-      if (!ch) return [];
+      const viewport = document.getElementById('slide-viewport');
+      if (!ch || !viewport) return [];
 
       const chunks = [];
-      const pushClean = (raw) => {
+      const pushClean = (raw, targetEl = null) => {
         const cleaned = this.humanizeForSpeech(raw);
         if (!cleaned) return;
-        // Split long blocks into natural sentence-sized chunks (< 200 chars) so TTS never clips
         const sentences = cleaned.match(/[^.!?]+[.!?]?/g) || [cleaned];
         let buf = '';
         sentences.forEach(s => {
           const part = s.trim();
           if (!part) return;
           if ((buf + ' ' + part).trim().length > 190 && buf) {
-            chunks.push(buf.trim());
+            chunks.push({ text: buf.trim(), targetEl });
             buf = part;
           } else {
             buf = (buf ? buf + ' ' : '') + part;
           }
         });
-        if (buf.trim()) chunks.push(buf.trim());
+        if (buf.trim()) chunks.push({ text: buf.trim(), targetEl });
       };
 
       if (this.activeSlideIndex === 0) {
-        pushClean(`Let's understand ${ch.title}.`);
-        const viewport = document.getElementById('slide-viewport');
-        const proseEl = viewport ? viewport.querySelector('.slide-prose') : null;
+        pushClean(`Let's understand ${ch.title}.`, document.getElementById('slide-unit-title'));
+        const proseEl = viewport.querySelector('.slide-prose');
         if (proseEl) {
-          const clone = proseEl.cloneNode(true);
-          clone.querySelectorAll('pre').forEach(pre => {
-            const cue = document.createElement('p');
-            cue.textContent = 'Take a look at the code snippet shown on screen.';
-            pre.replaceWith(cue);
-          });
-          pushClean(clone.innerText || clone.textContent);
+          const blocks = proseEl.querySelectorAll('h3, h4, p, li, pre');
+          if (blocks.length > 0) {
+            blocks.forEach(block => {
+              if (block.tagName === 'PRE') {
+                pushClean('Take a look at the code snippet shown on screen.', block);
+              } else if (block.tagName === 'P' && block.closest('li')) {
+                return;
+              } else {
+                pushClean(block.innerText || block.textContent, block);
+              }
+            });
+          } else {
+            pushClean(proseEl.innerText || proseEl.textContent, proseEl);
+          }
         }
+
+        const mendixCard = viewport.querySelector('.mendix-col-card.col-mendix');
+        const fullStackCard = viewport.querySelector('.mendix-col-card.col-fullstack');
+        const bridgeBar = viewport.querySelector('.mendix-takeaway-bar');
+
         const mendix = ch.mendixComparison || {};
         const rosetta = ch.mendixRosetta || {};
         const inMendix = mendix.inMendix || rosetta.explanation;
         const inFullStack = mendix.inFullStack;
         const bridge = mendix.mentalBridge || rosetta.title;
-        if (inMendix) pushClean(`How this works in Mendix: ${inMendix}`);
-        if (inFullStack) pushClean(`And in Full-Stack: ${inFullStack}`);
-        if (bridge) pushClean(`Key mental model takeaway: ${bridge}`);
+        if (inMendix) pushClean(`How this works in Mendix: ${inMendix}`, mendixCard);
+        if (inFullStack) pushClean(`And in Full-Stack: ${inFullStack}`, fullStackCard);
+        if (bridge) pushClean(`Key mental model takeaway: ${bridge}`, bridgeBar);
       } else if (this.activeSlideIndex === 1) {
         const rt = ch.realtimeExample || {};
-        pushClean(`Let's look at a real-time production example for ${ch.title}.`);
-        if (rt.title) pushClean(rt.title);
-        if (rt.scenario) pushClean(rt.scenario);
-        pushClean('You can review the production code example on your screen.');
-        if (rt.walkthrough) pushClean(`Here is how the code works: ${rt.walkthrough}`);
+        const bannerEl = viewport.querySelector('.realtime-app-banner');
+        const codePanel = viewport.querySelector('.realtime-code-panel');
+        const walkthroughEl = viewport.querySelector('.slide-prose');
+        pushClean(`Let's look at a real-time production example for ${ch.title}.`, bannerEl);
+        if (rt.title) pushClean(rt.title, bannerEl);
+        if (rt.scenario) pushClean(rt.scenario, bannerEl);
+        pushClean('You can review the production code example on your screen.', codePanel);
+        if (rt.walkthrough) pushClean(`Here is how the code works: ${rt.walkthrough}`, walkthroughEl);
       } else {
         const questions = Array.isArray(ch.interviewQuestions) && ch.interviewQuestions.length > 0
           ? ch.interviewQuestions
           : (ch.interviewQuestion ? [ch.interviewQuestion] : []);
-        pushClean(`Let's review the top interview questions for ${ch.title}.`);
+        const boxes = viewport.querySelectorAll('.interview-question-box');
+        pushClean(`Let's review the top interview questions for ${ch.title}.`, viewport.querySelector('.slide-section-badge'));
         questions.forEach((iq, idx) => {
+          const box = boxes[idx] || null;
+          const qTitle = box ? box.querySelector('.interview-question-title') : null;
+          const expBody = document.getElementById(`slide-iq-exp-${idx}-body`);
+          const trapBody = document.getElementById(`slide-iq-trap-${idx}-body`);
+          const ansBody = document.getElementById(`slide-iq-ans-${idx}-body`);
           const firms = iq.targetFirms ? `commonly asked at ${iq.targetFirms}` : '';
-          pushClean(`Question ${idx + 1}, ${firms}: ${iq.question || ''}`);
-          if (iq.whatInterviewerExpects) pushClean(`What the interviewer expects: ${iq.whatInterviewerExpects}`);
-          if (iq.trapToAvoid) pushClean(`Common trap to avoid: ${iq.trapToAvoid}`);
-          if (iq.modelAnswer) pushClean(`Model answer: ${iq.modelAnswer}`);
+          pushClean(`Question ${idx + 1}, ${firms}: ${iq.question || ''}`, qTitle || box);
+          if (iq.whatInterviewerExpects) pushClean(`What the interviewer expects: ${iq.whatInterviewerExpects}`, expBody || box);
+          if (iq.trapToAvoid) pushClean(`Common trap to avoid: ${iq.trapToAvoid}`, trapBody || box);
+          if (iq.modelAnswer) pushClean(`Model answer: ${iq.modelAnswer}`, ansBody || box);
         });
       }
 
@@ -509,7 +635,11 @@
           return;
         }
 
-        const line = chunks[idx];
+        const item = chunks[idx];
+        const line = typeof item === 'string' ? item : item.text;
+        const targetEl = item && item.targetEl ? item.targetEl : null;
+        this.highlightSpeechElement(targetEl);
+
         const utterance = new SpeechSynthesisUtterance(line);
         const isQuestion = line.trim().endsWith('?');
         utterance.rate = isQuestion ? 0.98 : 0.95;
@@ -627,7 +757,7 @@
               <span>📄 Production Code Example (${ch.functionName || 'implementation'}.js)</span>
               <span>Real-Time Pattern</span>
             </div>
-            <pre><code>${this.escapeHtml(codeSnippet)}</code></pre>
+            <pre><code>${this.highlightJsSyntax(codeSnippet)}</code></pre>
           </div>
           <div class="slide-prose">
             <h4>🔍 Code Walkthrough</h4>
@@ -716,6 +846,7 @@
         container.classList.remove('arena-mode-coding');
         container.classList.remove('arena-mode-slides');
       }
+      this.syncArenaHash();
     }
 
     loadChallenge(index, openWorkspace = true) {
@@ -801,13 +932,14 @@
       const solBox = document.getElementById('arena-solution-box');
       if (solBox) solBox.style.display = 'none';
       const solCode = document.getElementById('arena-solution-code');
-      if (solCode) solCode.innerText = ch.referenceSolution || '// Verified solution available upon request';
+      if (solCode) solCode.innerHTML = this.highlightJsSyntax(ch.referenceSolution || '// Verified solution available upon request');
 
       // Restore User's Saved Code Draft or Clean Starter Skeleton
       const savedCode = currentUser ? window.LMSStorage.getUserCode(currentUser.id, ch.id) : null;
       const editor = document.getElementById('codeEditor');
       if (editor) {
         editor.value = savedCode !== null ? savedCode : (ch.starterCode || '// Write your solution here\n');
+        this.syncEditorHighlight();
       }
 
       // Reset Output Consoles
@@ -818,6 +950,7 @@
     prevChallenge() {
       if (this.activeChallengeIndex > 0) {
         this.loadChallenge(this.activeChallengeIndex - 1);
+        this.syncArenaHash();
       }
     }
 
@@ -825,6 +958,7 @@
       const track = this.getActiveTrack();
       if (track && this.activeChallengeIndex < track.challenges.length - 1) {
         this.loadChallenge(this.activeChallengeIndex + 1);
+        this.syncArenaHash();
       }
     }
 
@@ -836,6 +970,7 @@
       const editor = document.getElementById('codeEditor');
       if (editor) {
         editor.value = ch.starterCode || '// Write your solution here\n';
+        this.syncEditorHighlight();
       }
     }
 
@@ -845,6 +980,7 @@
       const editor = document.getElementById('codeEditor');
       if (editor) {
         editor.value = ch.referenceSolution;
+        this.syncEditorHighlight();
         const user = window.LMSStorage && window.LMSStorage.getCurrentUser();
         if (user) {
           window.LMSStorage.saveUserCode(user.id, ch.id, ch.referenceSolution);
@@ -865,7 +1001,7 @@
         metaEl.textContent = `${ch.id ? ch.id.toUpperCase() : 'TASK'} • ${ch.difficulty || 'Standard'} • Function: ${ch.functionName || 'solution'}()`;
       }
       if (codeEl) {
-        codeEl.textContent = ch.referenceSolution || '// Verified solution available upon request';
+        codeEl.innerHTML = this.highlightJsSyntax(ch.referenceSolution || '// Verified solution available upon request');
       }
       if (modal) {
         modal.style.display = 'flex';
@@ -912,12 +1048,21 @@
       const editor = document.getElementById('codeEditor');
       if (!editor) return;
 
-      // Auto-save on input
+      // Auto-save & live VS Code syntax highlight on input
       editor.addEventListener('input', () => {
+        this.syncEditorHighlight();
         const ch = this.getActiveChallenge();
         if (ch) {
           const currentUser = window.LMSStorage.getCurrentUser();
           if (currentUser) window.LMSStorage.saveUserCode(currentUser.id, ch.id, editor.value);
+        }
+      });
+
+      editor.addEventListener('scroll', () => {
+        const hl = document.getElementById('codeEditorHighlight');
+        if (hl) {
+          hl.scrollTop = editor.scrollTop;
+          hl.scrollLeft = editor.scrollLeft;
         }
       });
 
@@ -929,6 +1074,7 @@
           const end = editor.selectionEnd;
           editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
           editor.selectionStart = editor.selectionEnd = start + 2;
+          this.syncEditorHighlight();
         } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
           e.preventDefault();
           this.executeCodeAndTest(false);
@@ -1055,6 +1201,10 @@
       this.renderTestResults(results, allPassed && runAll);
       this.renderConsoleLogs(logs);
       this.switchConsoleTab('results');
+
+      if (allPassed && runAll) {
+        this.openCompletionModal(results.length);
+      }
     }
 
     renderTestResults(results, allPassed) {
@@ -1270,6 +1420,141 @@
           "'": '&#39;'
         })[m];
       });
+    }
+
+    highlightJsSyntax(code) {
+      const src = String(code || '');
+      const tokenRegex = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|(`(?:\\[\s\S]|[^`\\])*`|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')|\b(function|const|let|var|return|if|else|for|while|switch|case|break|continue|try|catch|finally|throw|new|async|await|import|export|from|default|class|extends|typeof|instanceof|in|of)\b|\b(true|false|null|undefined|NaN|Infinity|this)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_$][\w$]*)(?=\s*\()/g;
+
+      let out = '';
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(src)) !== null) {
+        if (match.index > lastIndex) {
+          out += this.escapeHtml(src.slice(lastIndex, match.index));
+        }
+        const raw = match[0];
+        let cls = '';
+        if (match[1]) cls = 'tok-comment';
+        else if (match[2]) cls = 'tok-string';
+        else if (match[3]) cls = 'tok-keyword';
+        else if (match[4]) cls = 'tok-literal';
+        else if (match[5]) cls = 'tok-number';
+        else if (match[6]) cls = 'tok-function';
+
+        out += `<span class="${cls}">${this.escapeHtml(raw)}</span>`;
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < src.length) {
+        out += this.escapeHtml(src.slice(lastIndex));
+      }
+      return out + '\n';
+    }
+
+    syncEditorHighlight() {
+      const editor = document.getElementById('codeEditor');
+      const hl = document.getElementById('codeEditorHighlight');
+      if (!editor || !hl) return;
+      const codeEl = hl.querySelector('code') || hl;
+      codeEl.innerHTML = this.highlightJsSyntax(editor.value);
+      hl.scrollTop = editor.scrollTop;
+      hl.scrollLeft = editor.scrollLeft;
+    }
+
+    getNextTrackMeta() {
+      const keys = Object.keys(window.TRACKS_REGISTRY || {});
+      const idx = keys.indexOf(this.activeTrackId);
+      if (idx >= 0 && idx < keys.length - 1) {
+        return window.TRACKS_REGISTRY[keys[idx + 1]];
+      }
+      return null;
+    }
+
+    goToNextTrack() {
+      this.closeCompletionModal();
+      const next = this.getNextTrackMeta();
+      if (next) {
+        this.switchTrack(next.id);
+      }
+    }
+
+    goToNextUnitSlides() {
+      this.closeCompletionModal();
+      const track = this.getActiveTrack();
+      if (track && this.activeChallengeIndex < track.challenges.length - 1) {
+        this.openUnitSlides(this.activeChallengeIndex + 1);
+      }
+    }
+
+    openCompletionModal(passedCount) {
+      const modal = document.getElementById('lms-completion-modal');
+      const heading = document.getElementById('completion-modal-heading');
+      const sub = document.getElementById('completion-modal-sub');
+      const body = document.getElementById('completion-modal-body');
+      const footer = document.getElementById('completion-modal-footer');
+      if (!modal || !body || !footer) return;
+
+      const ch = this.getActiveChallenge();
+      const track = this.getActiveTrack();
+      const nextTrack = this.getNextTrackMeta();
+      const currentUser = window.LMSStorage.getCurrentUser();
+      const userProg = currentUser ? window.LMSStorage.getUserProgress(currentUser.id, this.activeTrackId) : { solvedIds: [] };
+      const solvedInTrack = (userProg.solvedIds || []).length;
+      const totalInTrack = track && track.challenges ? track.challenges.length : 50;
+      const hasNextUnit = track && this.activeChallengeIndex < totalInTrack - 1;
+      const isTrackFinished = !hasNextUnit;
+
+      if (heading) {
+        heading.textContent = isTrackFinished ? '🏆 Track Completed!' : '🎉 Unit Mastered!';
+      }
+      if (sub) {
+        sub.textContent = `${passedCount}/${passedCount} Test Cases Passed • Progress Saved`;
+      }
+
+      const eta = currentUser && window.LMSStorage.getUserGoalETA
+        ? window.LMSStorage.getUserGoalETA(currentUser.id, Object.keys(window.TRACKS_REGISTRY || {}).length * 50 || 350)
+        : null;
+
+      body.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size: 15px; font-weight: 800; color: #0F172A;">
+            ${this.escapeHtml(ch ? ch.title : 'Challenge Completed')}
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 12px;">
+              <div style="font-size: 11px; font-weight: 700; color: #059669; text-transform: uppercase;">Track Progress</div>
+              <div style="font-size: 20px; font-weight: 800; color: #065F46; margin-top: 2px;">${solvedInTrack} / ${totalInTrack}</div>
+            </div>
+            <div style="background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 10px; padding: 12px;">
+              <div style="font-size: 11px; font-weight: 700; color: #4F46E5; text-transform: uppercase;">Goal ETA</div>
+              <div style="font-size: 15px; font-weight: 800; color: #1E1B4B; margin-top: 4px;">📅 ${eta ? eta.etaDateStr : 'Updated'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      footer.innerHTML = `
+        <button class="btn-secondary" onclick="window.LMSCore.closeCompletionModal()">Stay Here</button>
+        ${nextTrack ? `
+          <button class="${isTrackFinished ? 'btn-primary' : 'btn-secondary'}" onclick="window.LMSCore.goToNextTrack()">
+            🚀 Go to ${this.escapeHtml(nextTrack.name)} →
+          </button>
+        ` : ''}
+        ${hasNextUnit ? `
+          <button class="btn-primary" onclick="window.LMSCore.goToNextUnitSlides()">
+            Next Unit (Unit ${this.activeChallengeIndex + 2}) →
+          </button>
+        ` : ''}
+      `;
+
+      modal.style.display = 'flex';
+    }
+
+    closeCompletionModal() {
+      const modal = document.getElementById('lms-completion-modal');
+      if (modal) modal.style.display = 'none';
     }
   }
 

@@ -509,6 +509,92 @@
 }
 
 /* =================================================================== */
+/* VS CODE DARK+ SYNTAX HIGHLIGHTING (EDITOR, SOLUTION & SLIDES)       */
+/* =================================================================== */
+
+.code-editor-stage {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  background: #1E1E1E;
+  overflow: hidden;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.code-editor-highlight,
+.code-editor-overlay {
+  margin: 0;
+  padding: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow: auto;
+  border: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+
+.code-editor-highlight {
+  position: relative;
+  display: block;
+  min-height: 300px;
+  pointer-events: none;
+  color: #D4D4D4;
+  background: #1E1E1E;
+  z-index: 1;
+}
+
+.code-editor-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  caret-color: #AEAFAD;
+  resize: none;
+  outline: none;
+}
+
+.code-editor-overlay::selection {
+  background: rgba(38, 79, 120, 0.65);
+  color: transparent;
+}
+
+.solution-modal-code-box,
+.realtime-code-panel {
+  background: #1E1E1E !important;
+  color: #D4D4D4;
+}
+
+/* VS Code Dark+ Token Colors */
+.tok-comment  { color: #6A9955; font-style: italic; }
+.tok-string   { color: #CE9178; }
+.tok-keyword  { color: #C586C0; font-weight: 600; }
+.tok-literal  { color: #569CD6; font-weight: 600; }
+.tok-number   { color: #B5CEA8; }
+.tok-function { color: #DCDCAA; }
+
+/* Active Voice Narration Visual Highlighter */
+.speech-highlight-active {
+  outline: 2px solid #6366F1 !important;
+  outline-offset: 4px;
+  background-color: rgba(99, 102, 241, 0.1) !important;
+  border-radius: 8px;
+  transition: outline-color 0.2s ease, background-color 0.2s ease;
+}
+
+body.dark-mode .speech-highlight-active {
+  outline-color: #818CF8 !important;
+  background-color: rgba(129, 140, 248, 0.16) !important;
+}
+
+/* =================================================================== */
 /* REAL FAANG/GCC INTERVIEW QUESTION CALLOUT BOX IN THEORY PANE        */
 /* =================================================================== */
 .interview-question-box {
@@ -2016,9 +2102,15 @@ body.dark-mode .realtime-app-banner p {
   color: #A7F3D0 !important;
 }
 
-body.dark-mode .code-editor-textarea {
+body.dark-mode .code-editor-textarea:not(.code-editor-overlay) {
   background: #090D16 !important;
   color: #E2E8F0 !important;
+}
+
+body.dark-mode .code-editor-overlay {
+  background: transparent !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
 }
 
 body.dark-mode .console-content {
