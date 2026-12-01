@@ -594,6 +594,115 @@ body.dark-mode .speech-highlight-active {
   background-color: rgba(129, 140, 248, 0.16) !important;
 }
 
+/* Detailed Slide 2 Code Walkthrough & Syntax Glossary */
+.walkthrough-summary-box {
+  background: #F8FAFC;
+  border-left: 4px solid #4F46E5;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.walkthrough-lines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 16px 0;
+}
+
+.walkthrough-line-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+.walkthrough-line-num {
+  background: #EEF2FF;
+  color: #4F46E5;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.walkthrough-line-code {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: #0F172A;
+  background: #E2E8F0;
+  padding: 3px 8px;
+  border-radius: 5px;
+  margin-bottom: 4px;
+  overflow-x: auto;
+}
+
+.walkthrough-line-desc {
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.syntax-glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.syntax-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-top: 3px solid #10B981;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+
+.syntax-card-token {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #065F46;
+  margin-bottom: 4px;
+}
+
+.syntax-card-desc {
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.45;
+}
+
+body.dark-mode .walkthrough-summary-box,
+body.dark-mode .walkthrough-line-item,
+body.dark-mode .syntax-card {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  color: #E2E8F0 !important;
+}
+
+body.dark-mode .walkthrough-line-code {
+  background: #0F172A !important;
+  color: #93C5FD !important;
+}
+
+body.dark-mode .walkthrough-line-desc,
+body.dark-mode .syntax-card-desc {
+  color: #CBD5E1 !important;
+}
+
+body.dark-mode .syntax-card-token {
+  color: #6EE7B7 !important;
+}
+
 /* =================================================================== */
 /* REAL FAANG/GCC INTERVIEW QUESTION CALLOUT BOX IN THEORY PANE        */
 /* =================================================================== */

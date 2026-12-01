@@ -760,10 +760,123 @@
             <pre><code>${this.highlightJsSyntax(codeSnippet)}</code></pre>
           </div>
           <div class="slide-prose">
-            <h4>🔍 Code Walkthrough</h4>
-            <p>${walkthrough}</p>
+            <h4>🔍 Detailed Code Walkthrough &amp; Syntax Breakdown</h4>
+            ${this.buildDetailedWalkthroughHtml(codeSnippet, walkthrough)}
           </div>
         </div>
+      `;
+    }
+
+    explainCodeLine(trimmed) {
+      if (/^\/\*\*?|^\*\s|^\*\//.test(trimmed)) return 'Documentation or explanatory comment describing the purpose or parameters.';
+      if (/^\/\//.test(trimmed)) return `Inline developer comment: ${trimmed.replace(/^\/\/\s*/, '')}.`;
+      if (/^(export\s+)?class\s+([A-Za-z_$][\w$]*)/.test(trimmed)) {
+        const clsName = trimmed.match(/class\s+([A-Za-z_$][\w$]*)/)?.[1] || 'Class';
+        return `Defines a blueprint <code>class ${clsName}</code> to group related state and methods together.`;
+      }
+      if (/^constructor\s*\(/.test(trimmed)) return 'Class constructor: runs automatically when a new instance is created with <code>new</code> to initialize properties.';
+      if (/^this\.[A-Za-z_$][\w$]*\s*=/.test(trimmed)) {
+        const prop = trimmed.match(/^this\.([A-Za-z_$][\w$]*)/)?.[1] || 'property';
+        return `Stores <code>${prop}</code> on the current object instance (<code>this</code>) so all methods on this instance can access it.`;
+      }
+      if (/^(export\s+)?(async\s+)?function\s+([A-Za-z_$][\w$]*)/.test(trimmed)) {
+        const fnName = trimmed.match(/function\s+([A-Za-z_$][\w$]*)/)?.[1] || 'function';
+        const isAsync = /\basync\b/.test(trimmed);
+        return `Declares ${isAsync ? 'an asynchronous ' : 'a reusable '}function named <code>${fnName}</code> accepting input parameters inside parentheses <code>(...)</code>.`;
+      }
+      if (/^(async\s+)?[A-Za-z_$][\w$]*\s*\([^)]*\)\s*\{$/.test(trimmed)) {
+        const methodName = trimmed.match(/([A-Za-z_$][\w$]*)\s*\(/)?.[1] || 'method';
+        return `Defines the method <code>${methodName}(...)</code> on this class/object.`;
+      }
+      if (/^return\b/.test(trimmed)) {
+        if (/\.map\s*\(/.test(trimmed)) return 'Returns a new transformed array produced by <code>.map()</code> without mutating the original array.';
+        return 'Immediately exits the function and sends the computed result back to the caller.';
+      }
+      if (/^const\s+\{[^}]+\}\s*=/.test(trimmed)) return 'Uses <strong>object destructuring</strong> to unpack specific properties into constant variables in one line.';
+      if (/^const\s+\[[^\]]+\]\s*=/.test(trimmed)) return 'Uses <strong>array destructuring</strong> to extract positional items into named constants.';
+      if (/^const\s+([A-Za-z_$][\w$]*)\s*=/.test(trimmed)) {
+        const varName = trimmed.match(/^const\s+([A-Za-z_$][\w$]*)/)?.[1] || 'variable';
+        return `Creates a read-only constant <code>${varName}</code> (cannot be reassigned) and stores the value on the right of <code>=</code>.`;
+      }
+      if (/^let\s+([A-Za-z_$][\w$]*)\s*=/.test(trimmed)) {
+        const varName = trimmed.match(/^let\s+([A-Za-z_$][\w$]*)/)?.[1] || 'variable';
+        return `Declares a block-scoped mutable variable <code>${varName}</code> whose value can be updated later.`;
+      }
+      if (/^if\s*\(/.test(trimmed)) return 'Conditional branch: evaluates the condition inside <code>(...)</code> and runs this block only if it is truthy.';
+      if (/^\}?\s*else\s+if\s*\(/.test(trimmed)) return 'Fallback condition: checked only when the previous <code>if</code> condition was false.';
+      if (/^\}?\s*else\b/.test(trimmed)) return 'Default branch: executes when none of the preceding <code>if</code> conditions matched.';
+      if (/^for\s*\(/.test(trimmed)) return 'Loop construct: repeats the block for each item or index until the loop condition finishes.';
+      if (/^try\s*\{/.test(trimmed)) return 'Starts a guarded <code>try</code> block so any runtime error thrown inside can be caught safely without crashing.';
+      if (/^\}?\s*catch\s*\(/.test(trimmed)) return 'Error handler: catches any exception thrown in the <code>try</code> block and receives the error object.';
+      if (/^throw\s+/.test(trimmed)) return 'Explicitly raises an error to abort invalid execution and notify the caller.';
+      if (/\bawait\b/.test(trimmed)) return 'Pauses execution inside an <code>async</code> function until the Promise settles and unwraps its resolved value.';
+      if (/\.map\s*\(/.test(trimmed)) return 'Transforms every item in the array using the callback function and returns a brand-new array of the same length.';
+      if (/\.filter\s*\(/.test(trimmed)) return 'Creates a new array containing only the elements for which the callback returns <code>true</code>.';
+      if (/\.reduce\s*\(/.test(trimmed)) return 'Accumulates all elements of the array into a single summary value (such as a sum, object, or lookup map).';
+      if (/^\}/.test(trimmed)) return 'Closes the current code block scope <code>{ ... }</code>.';
+      return 'Executes this statement/expression and updates local state or invokes a method.';
+    }
+
+    extractSyntaxGlossary(code) {
+      const rules = [
+        { test: /\bconst\b/, token: 'const', desc: 'Block-scoped variable binding that cannot be reassigned after initialization.' },
+        { test: /\blet\b/, token: 'let', desc: 'Block-scoped variable binding that allows reassignment (e.g., running totals or loop counters).' },
+        { test: /=>/, token: '=> (Arrow Function)', desc: 'Compact function syntax that also inherits <code>this</code> automatically from its enclosing scope.' },
+        { test: /`[^`]*\$\{/, token: '`${...}` Template Literal', desc: 'Backtick string allowing embedded JavaScript expressions inside <code>${...}</code> without manual <code>+</code> concatenation.' },
+        { test: /\.\.\./, token: '... (Spread / Rest)', desc: 'Expands an array or object into a shallow copy, or collects remaining arguments into an array.' },
+        { test: /===|!==/, token: '=== / !==', desc: 'Strict equality / inequality checks both value and data type without implicit type coercion.' },
+        { test: /\.map\s*\(/, token: 'Array.prototype.map()', desc: 'Immutably transforms each element of an array into a new array of equal length.' },
+        { test: /\.filter\s*\(/, token: 'Array.prototype.filter()', desc: 'Returns a new array keeping only elements that pass a boolean test.' },
+        { test: /\.reduce\s*\(/, token: 'Array.prototype.reduce()', desc: 'Folds an array down to a single accumulated value (number, object, or array).' },
+        { test: /\basync\b|\bawait\b/, token: 'async / await', desc: 'Lets you write asynchronous Promise-based code in clean, top-to-bottom synchronous style.' },
+        { test: /\btry\s*\{[\s\S]*\bcatch\b/, token: 'try { ... } catch (err)', desc: 'Safely intercepts runtime exceptions so one failure does not crash the whole application.' },
+        { test: /\?\./, token: '?. (Optional Chaining)', desc: 'Safely reads nested properties and returns <code>undefined</code> instead of throwing if a parent is nullish.' },
+        { test: /\?\?/, token: '?? (Nullish Coalescing)', desc: 'Provides a fallback value only when the left side is <code>null</code> or <code>undefined</code> (preserving <code>0</code> and <code>false</code>).' },
+        { test: /\bnew\s+(Map|Set)\b/, token: 'new Map() / new Set()', desc: 'Built-in O(1) hash structures for unique collections (Set) or arbitrary key-value lookups (Map).' },
+        { test: /\bJSON\.(parse|stringify)\b/, token: 'JSON.parse / stringify', desc: 'Converts between JSON text strings (for HTTP/storage) and live JavaScript objects.' }
+      ];
+      return rules.filter(r => r.test.test(code));
+    }
+
+    buildDetailedWalkthroughHtml(codeSnippet, existingWalkthrough) {
+      const lines = String(codeSnippet || '').split('\n');
+      const explainedLines = [];
+      lines.forEach((rawLine, idx) => {
+        const trimmed = rawLine.trim();
+        if (!trimmed) return;
+        explainedLines.push(`
+          <div class="walkthrough-line-item">
+            <span class="walkthrough-line-num">Line ${idx + 1}</span>
+            <div>
+              <code class="walkthrough-line-code">${this.escapeHtml(trimmed)}</code>
+              <div class="walkthrough-line-desc">${this.explainCodeLine(trimmed)}</div>
+            </div>
+          </div>
+        `);
+      });
+
+      const glossary = this.extractSyntaxGlossary(codeSnippet);
+      const glossaryHtml = glossary.length > 0 ? `
+        <h4 style="margin-top: 14px;">🧩 Syntax Used in This Code</h4>
+        <div class="syntax-glossary-grid">
+          ${glossary.map(g => `
+            <div class="syntax-card">
+              <div class="syntax-card-token">${g.token}</div>
+              <div class="syntax-card-desc">${g.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="walkthrough-summary-box">
+          <strong>Summary:</strong> ${existingWalkthrough}
+        </div>
+        <h4>🪜 Line-by-Line Explanation</h4>
+        <div class="walkthrough-lines-list">
+          ${explainedLines.join('')}
+        </div>
+        ${glossaryHtml}
       `;
     }
 
