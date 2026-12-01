@@ -1394,6 +1394,13 @@
                   <h2 id="slide-unit-title" class="slide-unit-heading">Unit Title</h2>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <select id="voice-accent-select" class="voice-accent-select" onchange="window.LMSCore.setVoicePreference(this.value)" title="Select Narrator Accent & Voice">
+                    <option value="en-IN-female">🇮🇳 Indian (Female)</option>
+                    <option value="en-IN-male">🇮🇳 Indian (Male)</option>
+                    <option value="en-US-female">🇺🇸 US (Female)</option>
+                    <option value="en-GB-female">🇬🇧 UK (Female)</option>
+                    <option value="auto">🌐 Auto (Best)</option>
+                  </select>
                   <button id="btn-explain-slide" class="btn-explain-slide" onclick="window.LMSCore.toggleSlideSpeech()" title="Read this slide aloud">
                     🔊 Explain Me
                   </button>

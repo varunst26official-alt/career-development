@@ -72,8 +72,26 @@
 
     init() {
       this.initTrackSelector();
+      this.initVoiceSelector();
       this.loadTrack(this.activeTrackId);
       this.setupEditorKeybindings();
+    }
+
+    initVoiceSelector() {
+      const sel = document.getElementById('voice-accent-select');
+      const saved = localStorage.getItem('tm_voice_pref') || 'en-IN-female';
+      if (sel) sel.value = saved;
+      if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
+        window.speechSynthesis.getVoices();
+      }
+    }
+
+    setVoicePreference(pref) {
+      localStorage.setItem('tm_voice_pref', pref);
+      if (this._isSpeakingSlide) {
+        this.stopSlideSpeech();
+        this.toggleSlideSpeech();
+      }
     }
 
     reloadActiveUserProfile() {
@@ -365,9 +383,43 @@
     pickNaturalVoice() {
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       if (!voices.length) return null;
+
+      const pref = (document.getElementById('voice-accent-select')?.value)
+        || localStorage.getItem('tm_voice_pref')
+        || 'en-IN-female';
+
+      const femaleHints = /female|neerja|heera|raveena|veena|aditi|lekha|priya|kavya|aria|jenny|michelle|samantha|zira|sonia|libby|hazel|kate|serena|susan|natasha/i;
+      const maleHints = /\bmale\b|prabhat|ravi|hemant|guy|david|mark|george|ryan|daniel/i;
+
+      const matchByLangAndGender = (langRegex, preferFemale) => {
+        const langVoices = voices.filter(v => langRegex.test(v.lang) || langRegex.test(v.name));
+        if (!langVoices.length) return null;
+        const genderRegex = preferFemale ? femaleHints : maleHints;
+        return langVoices.find(v => /natural/i.test(v.name) && genderRegex.test(v.name))
+          || langVoices.find(v => genderRegex.test(v.name))
+          || langVoices.find(v => /natural/i.test(v.name))
+          || langVoices[0];
+      };
+
+      if (pref === 'en-IN-female') {
+        return matchByLangAndGender(/en[-_]IN|india/i, true)
+          || matchByLangAndGender(/en/i, true);
+      }
+      if (pref === 'en-IN-male') {
+        return matchByLangAndGender(/en[-_]IN|india/i, false)
+          || matchByLangAndGender(/en/i, false);
+      }
+      if (pref === 'en-US-female') {
+        return matchByLangAndGender(/en[-_]US/i, true)
+          || matchByLangAndGender(/en/i, true);
+      }
+      if (pref === 'en-GB-female') {
+        return matchByLangAndGender(/en[-_]GB/i, true)
+          || matchByLangAndGender(/en/i, true);
+      }
+
       return voices.find(v => /en/i.test(v.lang) && /natural/i.test(v.name))
-        || voices.find(v => /en/i.test(v.lang) && /google us english|google uk english|aria|jenny|guy|samantha|daniel/i.test(v.name))
-        || voices.find(v => /en-US|en-GB|en-IN/i.test(v.lang))
+        || voices.find(v => /en/i.test(v.lang) && /google us english|google uk english|aria|jenny|neerja|samantha/i.test(v.name))
         || voices.find(v => /en/i.test(v.lang))
         || null;
     }
