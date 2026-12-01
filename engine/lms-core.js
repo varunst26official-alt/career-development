@@ -276,12 +276,27 @@
       }
     }
 
-    // --- Slide Voice Narration ("Explain Me") ---
-    updateExplainButton(isSpeaking) {
+    // --- Slide Voice Narration ("Explain Me" with Pause / Resume) ---
+    getCurrentSpeechKey() {
+      return `${this.activeTrackId}:${this.activeChallengeIndex}:${this.activeSlideIndex}`;
+    }
+
+    updateExplainButton(state) {
       const btn = document.getElementById('btn-explain-slide');
+      const stopBtn = document.getElementById('btn-explain-stop');
       if (!btn) return;
-      btn.classList.toggle('speaking', Boolean(isSpeaking));
-      btn.textContent = isSpeaking ? '⏹️ Stop Explaining' : '🔊 Explain Me';
+      btn.classList.toggle('speaking', state === 'speaking');
+      btn.classList.toggle('paused', state === 'paused');
+      if (state === 'speaking') {
+        btn.textContent = '⏸️ Pause';
+      } else if (state === 'paused') {
+        btn.textContent = '▶️ Resume';
+      } else {
+        btn.textContent = '🔊 Explain Me';
+      }
+      if (stopBtn) {
+        stopBtn.style.display = (state === 'speaking' || state === 'paused') ? 'inline-flex' : 'none';
+      }
     }
 
     stopSlideSpeech() {
@@ -291,7 +306,22 @@
         window.speechSynthesis.cancel();
       }
       this._isSpeakingSlide = false;
-      this.updateExplainButton(false);
+      this._isPausedSlide = false;
+      this._speechChunks = null;
+      this._speechChunkIndex = 0;
+      this._speechSlideKey = null;
+      this.updateExplainButton('idle');
+    }
+
+    pauseSlideSpeech() {
+      this._speechRunId = (this._speechRunId || 0) + 1;
+      clearTimeout(this._speechPauseTimer);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      this._isSpeakingSlide = false;
+      this._isPausedSlide = true;
+      this.updateExplainButton('paused');
     }
 
     humanizeForSpeech(text) {
@@ -430,12 +460,24 @@
         return;
       }
 
-      if (this._isSpeakingSlide || window.speechSynthesis.speaking) {
-        this.stopSlideSpeech();
+      if (this._isSpeakingSlide) {
+        this.pauseSlideSpeech();
         return;
       }
 
-      const chunks = this.buildNaturalSpeechChunks();
+      const key = this.getCurrentSpeechKey();
+      const canResume = this._isPausedSlide
+        && this._speechSlideKey === key
+        && Array.isArray(this._speechChunks)
+        && this._speechChunkIndex < this._speechChunks.length;
+
+      if (!canResume) {
+        this._speechChunks = this.buildNaturalSpeechChunks();
+        this._speechChunkIndex = 0;
+        this._speechSlideKey = key;
+      }
+
+      const chunks = this._speechChunks || [];
       if (!chunks.length) return;
 
       window.speechSynthesis.cancel();
@@ -443,13 +485,14 @@
       const voice = this.pickNaturalVoice();
 
       this._isSpeakingSlide = true;
-      this.updateExplainButton(true);
+      this._isPausedSlide = false;
+      this.updateExplainButton('speaking');
 
       const speakIndex = (idx) => {
         if (this._speechRunId !== runId) return;
+        this._speechChunkIndex = idx;
         if (idx >= chunks.length) {
-          this._isSpeakingSlide = false;
-          this.updateExplainButton(false);
+          this.stopSlideSpeech();
           return;
         }
 
@@ -460,18 +503,19 @@
 
         utterance.onend = () => {
           if (this._speechRunId !== runId) return;
+          this._speechChunkIndex = idx + 1;
           this._speechPauseTimer = setTimeout(() => speakIndex(idx + 1), 130);
         };
         utterance.onerror = () => {
           if (this._speechRunId !== runId) return;
           this._isSpeakingSlide = false;
-          this.updateExplainButton(false);
+          this.updateExplainButton('idle');
         };
 
         window.speechSynthesis.speak(utterance);
       };
 
-      speakIndex(0);
+      speakIndex(this._speechChunkIndex || 0);
     }
 
     renderActiveSlide() {

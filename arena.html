@@ -1410,8 +1410,11 @@
                     <option value="en-GB-female">🇬🇧 UK (Female)</option>
                     <option value="auto">🌐 Auto (Best)</option>
                   </select>
-                  <button id="btn-explain-slide" class="btn-explain-slide" onclick="window.LMSCore.toggleSlideSpeech()" title="Read this slide aloud">
+                  <button id="btn-explain-slide" class="btn-explain-slide" onclick="window.LMSCore.toggleSlideSpeech()" title="Read this slide aloud (Play / Pause / Resume)">
                     🔊 Explain Me
+                  </button>
+                  <button id="btn-explain-stop" class="btn-explain-stop" onclick="window.LMSCore.stopSlideSpeech()" title="Stop &amp; reset narration" style="display: none;">
+                    ⏹️
                   </button>
                   <button id="btn-focus-mode-slides" class="btn-focus-mode" onclick="toggleFocusMode()" title="Toggle Focus Mode (Ctrl+Shift+F)">
                     <span class="focus-mode-icon">🎯</span>
