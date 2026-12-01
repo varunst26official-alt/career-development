@@ -991,14 +991,10 @@ body.focus-mode-active .editor-card {
   margin: 0;
 }
 
-body.focus-mode-active .code-editor-textarea {
+body.focus-mode-active .code-editor-stage {
   flex: 1;
   min-height: 0;
-  height: auto !important;
   border-radius: 0;
-  resize: none;
-  font-size: 13px;
-  line-height: 1.6;
 }
 
 body.focus-mode-active .console-card {
