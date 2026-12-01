@@ -326,7 +326,7 @@
 
     humanizeForSpeech(text) {
       return String(text || '')
-        .replace(/[📘🏛️🔷⚡💡🏭📄🔍🎙️🚀🎯⏹️🔊✓▶○]/g, ' ')
+        .replace(/[📘🏛️🔷⚡💡🏭📄🔍🎙️🚀🎯⏹️🔊⏸️▶️✓▶○]/g, ' ')
         .replace(/===/g, ' strictly equals ')
         .replace(/!==/g, ' is not equal to ')
         .replace(/=>/g, ' arrow ')
@@ -336,6 +336,19 @@
         .replace(/\be\.g\.,?/gi, 'for example,')
         .replace(/\bi\.e\.,?/gi, 'that is,')
         .replace(/\bvs\.?/gi, 'versus')
+        // Split camelCase / PascalCase identifiers so TTS pronounces words naturally
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/_/g, ' ')
+        // Expand common developer terms for natural pronunciation
+        .replace(/\bJWT\b/g, 'J W T')
+        .replace(/\bSQL\b/g, 'sequel')
+        .replace(/\bAPI\b/g, 'A P I')
+        .replace(/\bAPIs\b/g, 'A P Is')
+        .replace(/\bCLI\b/g, 'C L I')
+        .replace(/\bSDK\b/g, 'S D K')
+        .replace(/\bXSS\b/g, 'cross site scripting')
+        .replace(/\bORM\b/g, 'O R M')
+        .replace(/\bRSC\b/g, 'React Server Components')
         .replace(/[{}\[\]();`<>]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
@@ -496,9 +509,11 @@
           return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(chunks[idx]);
-        utterance.rate = 0.96;
-        utterance.pitch = 1.0;
+        const line = chunks[idx];
+        const utterance = new SpeechSynthesisUtterance(line);
+        const isQuestion = line.trim().endsWith('?');
+        utterance.rate = isQuestion ? 0.98 : 0.95;
+        utterance.pitch = isQuestion ? 1.04 : 1.0;
         if (voice) utterance.voice = voice;
 
         utterance.onend = () => {
