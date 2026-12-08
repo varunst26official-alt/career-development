@@ -1157,6 +1157,25 @@
       box.style.display = box.style.display === 'block' ? 'none' : 'block';
     }
 
+    saveActiveEditorDraft(editor) {
+      const ch = this.getActiveChallenge();
+      if (!ch) return;
+      const currentUser = window.LMSStorage.getCurrentUser();
+      if (currentUser) window.LMSStorage.saveUserCode(currentUser.id, ch.id, editor.value);
+    }
+
+    applyEditorMutation(editor, nextValue, selStart, selEnd = selStart) {
+      const scrollTop = editor.scrollTop;
+      const scrollLeft = editor.scrollLeft;
+      editor.value = nextValue;
+      editor.selectionStart = selStart;
+      editor.selectionEnd = selEnd;
+      editor.scrollTop = scrollTop;
+      editor.scrollLeft = scrollLeft;
+      this.syncEditorHighlight();
+      this.saveActiveEditorDraft(editor);
+    }
+
     setupEditorKeybindings() {
       const editor = document.getElementById('codeEditor');
       if (!editor) return;
@@ -1164,11 +1183,7 @@
       // Auto-save & live VS Code syntax highlight on input
       editor.addEventListener('input', () => {
         this.syncEditorHighlight();
-        const ch = this.getActiveChallenge();
-        if (ch) {
-          const currentUser = window.LMSStorage.getCurrentUser();
-          if (currentUser) window.LMSStorage.saveUserCode(currentUser.id, ch.id, editor.value);
-        }
+        this.saveActiveEditorDraft(editor);
       });
 
       editor.addEventListener('scroll', () => {
@@ -1179,18 +1194,182 @@
         }
       });
 
-      // Tab indentation support
+      const PAIRS = {
+        '{': '}',
+        '(': ')',
+        '[': ']',
+        '"': '"',
+        "'": "'",
+        '`': '`'
+      };
+      const CLOSERS = new Set(['}', ')', ']', '"', "'", '`']);
+      const BRACKET_PAIRS = new Set(['{}', '()', '[]']);
+
       editor.addEventListener('keydown', (e) => {
-        if (e.key === 'Tab') {
-          e.preventDefault();
-          const start = editor.selectionStart;
-          const end = editor.selectionEnd;
-          editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
-          editor.selectionStart = editor.selectionEnd = start + 2;
-          this.syncEditorHighlight();
-        } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const value = editor.value;
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+
+        // Run sample tests (Ctrl/Cmd + Enter)
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
           e.preventDefault();
           this.executeCodeAndTest(false);
+          return;
+        }
+
+        // Toggle line comment (Ctrl/Cmd + /)
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === '/') {
+          e.preventDefault();
+          const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+          const rawLineEnd = value.indexOf('\n', end);
+          const lineEnd = rawLineEnd === -1 ? value.length : rawLineEnd;
+          const block = value.slice(lineStart, lineEnd);
+          const lines = block.split('\n');
+          const allCommented = lines.every(l => l.trim() === '' || /^\s*\/\//.test(l));
+
+          let deltaStart = 0;
+          let deltaTotal = 0;
+          const updatedLines = lines.map((line, idx) => {
+            if (allCommented) {
+              const match = line.match(/^(\s*)\/\/\s?/);
+              if (!match) return line;
+              const removed = match[0].length - match[1].length;
+              if (idx === 0) deltaStart = -removed;
+              deltaTotal -= removed;
+              return match[1] + line.slice(match[0].length);
+            } else {
+              if (line.trim() === '') return line;
+              if (idx === 0) deltaStart = 3;
+              deltaTotal += 3;
+              return line.replace(/^(\s*)/, '$1// ');
+            }
+          });
+
+          const nextValue = value.slice(0, lineStart) + updatedLines.join('\n') + value.slice(lineEnd);
+          const nextStart = Math.max(lineStart, start + deltaStart);
+          const nextEnd = Math.max(nextStart, end + deltaTotal);
+          this.applyEditorMutation(editor, nextValue, nextStart, nextEnd);
+          return;
+        }
+
+        // Skip further custom handling when modifier shortcuts are pressed
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        // Tab / Shift+Tab indentation (single cursor or multi-line selection)
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const selected = value.slice(start, end);
+          if (start === end && !e.shiftKey) {
+            const nextValue = value.slice(0, start) + '  ' + value.slice(end);
+            this.applyEditorMutation(editor, nextValue, start + 2);
+            return;
+          }
+
+          const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+          const rawLineEnd = value.indexOf('\n', end);
+          const lineEnd = rawLineEnd === -1 ? value.length : rawLineEnd;
+          const block = value.slice(lineStart, lineEnd);
+          const lines = block.split('\n');
+
+          let deltaFirst = 0;
+          let deltaTotal = 0;
+          const updatedLines = lines.map((line, idx) => {
+            if (e.shiftKey) {
+              const m = line.match(/^ {1,2}|\t/);
+              if (!m) return line;
+              const removed = m[0].length;
+              if (idx === 0) deltaFirst = -removed;
+              deltaTotal -= removed;
+              return line.slice(removed);
+            } else {
+              if (idx === 0) deltaFirst = 2;
+              deltaTotal += 2;
+              return '  ' + line;
+            }
+          });
+
+          const nextValue = value.slice(0, lineStart) + updatedLines.join('\n') + value.slice(lineEnd);
+          const nextStart = Math.max(lineStart, start + deltaFirst);
+          const nextEnd = selected.includes('\n') || e.shiftKey
+            ? Math.max(nextStart, end + deltaTotal)
+            : nextStart;
+          this.applyEditorMutation(editor, nextValue, nextStart, nextEnd);
+          return;
+        }
+
+        // Smart Enter: auto-expand pairs ({}|) and preserve/increase indentation
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+          const currentLineBefore = value.slice(lineStart, start);
+          const indentMatch = currentLineBefore.match(/^[ \t]*/);
+          const baseIndent = indentMatch ? indentMatch[0] : '';
+          const prevChar = start > 0 ? value[start - 1] : '';
+          const nextChar = end < value.length ? value[end] : '';
+
+          if (start === end && BRACKET_PAIRS.has(prevChar + nextChar)) {
+            const innerIndent = baseIndent + '  ';
+            const insert = '\n' + innerIndent + '\n' + baseIndent;
+            const nextValue = value.slice(0, start) + insert + value.slice(end);
+            const cursorPos = start + 1 + innerIndent.length;
+            this.applyEditorMutation(editor, nextValue, cursorPos);
+            return;
+          }
+
+          const trimmedBefore = currentLineBefore.trimEnd();
+          const lastNonSpace = trimmedBefore ? trimmedBefore[trimmedBefore.length - 1] : '';
+          const nextIndent = (lastNonSpace === '{' || lastNonSpace === '(' || lastNonSpace === '[')
+            ? baseIndent + '  '
+            : baseIndent;
+          const nextValue = value.slice(0, start) + '\n' + nextIndent + value.slice(end);
+          this.applyEditorMutation(editor, nextValue, start + 1 + nextIndent.length);
+          return;
+        }
+
+        // Backspace: delete matching empty pair ({}| -> |)
+        if (e.key === 'Backspace' && start === end && start > 0) {
+          const prevChar = value[start - 1];
+          const nextChar = value[start];
+          if (PAIRS[prevChar] && PAIRS[prevChar] === nextChar) {
+            e.preventDefault();
+            const nextValue = value.slice(0, start - 1) + value.slice(start + 1);
+            this.applyEditorMutation(editor, nextValue, start - 1);
+            return;
+          }
+        }
+
+        // Skip over closing bracket/quote if already right after cursor
+        if (start === end && CLOSERS.has(e.key) && value[start] === e.key) {
+          e.preventDefault();
+          editor.selectionStart = editor.selectionEnd = start + 1;
+          return;
+        }
+
+        // Auto-close pairs ({}, (), [], "", '', ``), or wrap selected text
+        if (PAIRS[e.key]) {
+          const openChar = e.key;
+          const closeChar = PAIRS[openChar];
+          const nextChar = value[end] || '';
+          const prevChar = start > 0 ? value[start - 1] : '';
+
+          // Avoid auto-closing quotes immediately after an identifier character (e.g. don't)
+          if ((openChar === "'" || openChar === '"' || openChar === '`') && start === end && /[A-Za-z0-9_$]/.test(prevChar)) {
+            return;
+          }
+
+          // Only auto-close on empty selection if next char is whitespace, empty, or a closer/delimiter
+          if (start === end && nextChar && !/[\s)\]},;:]/.test(nextChar)) {
+            return;
+          }
+
+          e.preventDefault();
+          const selected = value.slice(start, end);
+          const nextValue = value.slice(0, start) + openChar + selected + closeChar + value.slice(end);
+          if (start === end) {
+            this.applyEditorMutation(editor, nextValue, start + 1);
+          } else {
+            this.applyEditorMutation(editor, nextValue, start + 1, end + 1);
+          }
         }
       });
     }
