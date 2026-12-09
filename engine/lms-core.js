@@ -767,54 +767,305 @@
       `;
     }
 
-    explainCodeLine(trimmed) {
-      if (/^\/\*\*?|^\*\s|^\*\//.test(trimmed)) return 'Documentation or explanatory comment describing the purpose or parameters.';
-      if (/^\/\//.test(trimmed)) return `Inline developer comment: ${trimmed.replace(/^\/\/\s*/, '')}.`;
+    explainCodeLine(trimmed, ctx = {}) {
+      const stripTrail = (s) => s.replace(/[;,]+$/, '').trim();
+      const esc = (s) => this.escapeHtml(s);
+
+      // 1. Comments
+      if (/^\/\*\*?|^\*\s|^\*\/$/.test(trimmed)) {
+        const text = trimmed.replace(/^\/\*+\s*|\s*\*+\/$|^\*\s?/g, '').trim();
+        return text
+          ? `Documentation comment: <em>${esc(text)}</em> — documents intent, parameters, or invariants for future maintainers.`
+          : 'Opens or closes a multi-line JSDoc / block comment explaining the code below.';
+      }
+      if (/^\/\//.test(trimmed)) {
+        return `Inline developer comment: <em>${esc(trimmed.replace(/^\/\/\s*/, ''))}</em> — clarifies why this step exists without affecting runtime execution.`;
+      }
+      if (/^--/.test(trimmed)) {
+        return `SQL comment: <em>${esc(trimmed.replace(/^--\s*/, ''))}</em> — annotates the query for readability.`;
+      }
+
+      // 2. Imports & Exports
+      if (/^import\s+/.test(trimmed)) {
+        const fromMatch = trimmed.match(/from\s+['"]([^'"]+)['"]/);
+        const mod = fromMatch ? fromMatch[1] : 'an external module';
+        const namedMatch = trimmed.match(/^import\s+\{([^}]+)\}/);
+        if (namedMatch) {
+          return `Imports <code>${esc(namedMatch[1].trim())}</code> from <code>${esc(mod)}</code> so this file can reuse those utilities without reimplementing them.`;
+        }
+        const defMatch = trimmed.match(/^import\s+([A-Za-z_$][\w$]*)/);
+        if (defMatch) {
+          return `Imports <code>${esc(defMatch[1])}</code> from <code>${esc(mod)}</code> to bring that dependency into scope.`;
+        }
+        return `Loads module dependencies from <code>${esc(mod)}</code> into the current file scope.`;
+      }
+      if (/^export\s+default\b/.test(trimmed)) {
+        return `Exports <code>${esc(stripTrail(trimmed.replace(/^export\s+default\s+/, '')))}</code> as the module's default export so other files can import it directly.`;
+      }
+
+      // 3. Classes, Constructors, Interfaces, Types
       if (/^(export\s+)?class\s+([A-Za-z_$][\w$]*)/.test(trimmed)) {
         const clsName = trimmed.match(/class\s+([A-Za-z_$][\w$]*)/)?.[1] || 'Class';
-        return `Defines a blueprint <code>class ${clsName}</code> to group related state and methods together.`;
+        return `Defines <code>class ${esc(clsName)}</code> as a reusable blueprint that encapsulates related state and behavior together.`;
       }
-      if (/^constructor\s*\(/.test(trimmed)) return 'Class constructor: runs automatically when a new instance is created with <code>new</code> to initialize properties.';
+      if (/^(export\s+)?interface\s+([A-Za-z_$][\w$]*)/.test(trimmed)) {
+        const name = trimmed.match(/interface\s+([A-Za-z_$][\w$]*)/)?.[1] || 'Interface';
+        return `Declares TypeScript interface <code>${esc(name)}</code> to enforce a strict compile-time shape contract on objects.`;
+      }
+      if (/^(export\s+)?type\s+([A-Za-z_$][\w$]*)\s*=/.test(trimmed)) {
+        const name = trimmed.match(/type\s+([A-Za-z_$][\w$]*)/)?.[1] || 'Type';
+        return `Defines TypeScript type alias <code>${esc(name)}</code> so callers and implementations share exact type checking.`;
+      }
+      if (/^constructor\s*\(/.test(trimmed)) {
+        return 'Class constructor: runs automatically on <code>new</code> to initialize instance state before any methods are called.';
+      }
       if (/^this\.[A-Za-z_$][\w$]*\s*=/.test(trimmed)) {
         const prop = trimmed.match(/^this\.([A-Za-z_$][\w$]*)/)?.[1] || 'property';
-        return `Stores <code>${prop}</code> on the current object instance (<code>this</code>) so all methods on this instance can access it.`;
+        return `Stores <code>${esc(prop)}</code> on the current instance (<code>this</code>) so every method on the object shares that state.`;
       }
+
+      // 4. Functions & Methods
       if (/^(export\s+)?(async\s+)?function\s+([A-Za-z_$][\w$]*)/.test(trimmed)) {
         const fnName = trimmed.match(/function\s+([A-Za-z_$][\w$]*)/)?.[1] || 'function';
         const isAsync = /\basync\b/.test(trimmed);
-        return `Declares ${isAsync ? 'an asynchronous ' : 'a reusable '}function named <code>${fnName}</code> accepting input parameters inside parentheses <code>(...)</code>.`;
+        return `Declares ${isAsync ? 'an asynchronous ' : 'a reusable '}function <code>${esc(fnName)}</code> with its input parameters so logic can be tested and reused cleanly.`;
       }
-      if (/^(async\s+)?[A-Za-z_$][\w$]*\s*\([^)]*\)\s*\{$/.test(trimmed)) {
+      if (/^(async\s+)?[A-Za-z_$][\w$]*\s*\([^)]*\)\s*\{$/.test(trimmed) && !/^(if|for|while|switch|catch)\b/.test(trimmed)) {
         const methodName = trimmed.match(/([A-Za-z_$][\w$]*)\s*\(/)?.[1] || 'method';
-        return `Defines the method <code>${methodName}(...)</code> on this class/object.`;
+        return `Defines method <code>${esc(methodName)}(...)</code> on the class or object to encapsulate this operation.`;
       }
+
+      // 5. Return & Throw
       if (/^return\b/.test(trimmed)) {
-        if (/\.map\s*\(/.test(trimmed)) return 'Returns a new transformed array produced by <code>.map()</code> without mutating the original array.';
-        return 'Immediately exits the function and sends the computed result back to the caller.';
+        if (trimmed === 'return {' || /^return\s+\{$/.test(trimmed)) {
+          return 'Returns a newly constructed object literal from the function, keeping the original inputs untouched (immutable update).';
+        }
+        if (trimmed === 'return [' || /^return\s+\[$/.test(trimmed)) {
+          return 'Returns a newly constructed array literal containing the computed items.';
+        }
+        if (/\.map\s*\(/.test(trimmed)) {
+          return 'Returns a new transformed array produced by <code>.map()</code> without mutating the original array.';
+        }
+        const expr = stripTrail(trimmed.replace(/^return\s*/, ''));
+        return expr
+          ? `Exits the function immediately and returns <code>${esc(expr)}</code> to the caller.`
+          : 'Exits the function immediately without returning a value.';
       }
-      if (/^const\s+\{[^}]+\}\s*=/.test(trimmed)) return 'Uses <strong>object destructuring</strong> to unpack specific properties into constant variables in one line.';
-      if (/^const\s+\[[^\]]+\]\s*=/.test(trimmed)) return 'Uses <strong>array destructuring</strong> to extract positional items into named constants.';
-      if (/^const\s+([A-Za-z_$][\w$]*)\s*=/.test(trimmed)) {
-        const varName = trimmed.match(/^const\s+([A-Za-z_$][\w$]*)/)?.[1] || 'variable';
-        return `Creates a read-only constant <code>${varName}</code> (cannot be reassigned) and stores the value on the right of <code>=</code>.`;
+      if (/^throw\s+/.test(trimmed)) {
+        const errExpr = stripTrail(trimmed.replace(/^throw\s+/, ''));
+        return `Raises <code>${esc(errExpr)}</code> to fail fast on invalid state so upstream error handlers can catch it.`;
       }
-      if (/^let\s+([A-Za-z_$][\w$]*)\s*=/.test(trimmed)) {
+
+      // 6. Destructuring & Variable Declarations (supports optional TypeScript `: Type`)
+      if (/^(export\s+)?const\s+\{[^}]+\}\s*=/.test(trimmed)) {
+        const keys = trimmed.match(/\{([^}]+)\}/)?.[1]?.trim() || 'properties';
+        return `Unpacks <code>${esc(keys)}</code> via <strong>object destructuring</strong> into local constants for concise, readable access.`;
+      }
+      if (/^(export\s+)?const\s+\[[^\]]+\]\s*=/.test(trimmed)) {
+        const items = trimmed.match(/\[([^\]]+)\]/)?.[1]?.trim() || 'items';
+        return `Extracts positional elements <code>${esc(items)}</code> via <strong>array destructuring</strong> into named constants.`;
+      }
+      if (/^(export\s+)?const\s+([A-Za-z_$][\w$]*)(?:\s*:[^=]+)?\s*=/.test(trimmed)) {
+        const varName = trimmed.match(/const\s+([A-Za-z_$][\w$]*)/)?.[1] || 'variable';
+        const rhs = stripTrail(trimmed.split('=').slice(1).join('=').trim());
+        if (rhs === '{') {
+          return `Creates constant object <code>${esc(varName)}</code> to group related configuration or structured fields together.`;
+        }
+        if (rhs === '[') {
+          return `Creates constant array <code>${esc(varName)}</code> to hold an ordered list of items.`;
+        }
+        if (/\bawait\b/.test(rhs)) {
+          return `Waits for the async operation <code>${esc(rhs.replace(/^await\s+/, ''))}</code> to resolve and binds the result to <code>${esc(varName)}</code>.`;
+        }
+        return `Binds read-only constant <code>${esc(varName)}</code> to <code>${esc(rhs || 'the computed value')}</code> so it cannot be accidentally reassigned.`;
+      }
+      if (/^let\s+([A-Za-z_$][\w$]*)(?:\s*:[^=]+)?\s*=/.test(trimmed)) {
         const varName = trimmed.match(/^let\s+([A-Za-z_$][\w$]*)/)?.[1] || 'variable';
-        return `Declares a block-scoped mutable variable <code>${varName}</code> whose value can be updated later.`;
+        const rhs = stripTrail(trimmed.split('=').slice(1).join('=').trim());
+        return `Declares mutable variable <code>${esc(varName)}</code> initialized to <code>${esc(rhs || 'undefined')}</code> because its value will be updated later in this scope.`;
       }
-      if (/^if\s*\(/.test(trimmed)) return 'Conditional branch: evaluates the condition inside <code>(...)</code> and runs this block only if it is truthy.';
-      if (/^\}?\s*else\s+if\s*\(/.test(trimmed)) return 'Fallback condition: checked only when the previous <code>if</code> condition was false.';
-      if (/^\}?\s*else\b/.test(trimmed)) return 'Default branch: executes when none of the preceding <code>if</code> conditions matched.';
-      if (/^for\s*\(/.test(trimmed)) return 'Loop construct: repeats the block for each item or index until the loop condition finishes.';
-      if (/^try\s*\{/.test(trimmed)) return 'Starts a guarded <code>try</code> block so any runtime error thrown inside can be caught safely without crashing.';
-      if (/^\}?\s*catch\s*\(/.test(trimmed)) return 'Error handler: catches any exception thrown in the <code>try</code> block and receives the error object.';
-      if (/^throw\s+/.test(trimmed)) return 'Explicitly raises an error to abort invalid execution and notify the caller.';
-      if (/\bawait\b/.test(trimmed)) return 'Pauses execution inside an <code>async</code> function until the Promise settles and unwraps its resolved value.';
-      if (/\.map\s*\(/.test(trimmed)) return 'Transforms every item in the array using the callback function and returns a brand-new array of the same length.';
-      if (/\.filter\s*\(/.test(trimmed)) return 'Creates a new array containing only the elements for which the callback returns <code>true</code>.';
-      if (/\.reduce\s*\(/.test(trimmed)) return 'Accumulates all elements of the array into a single summary value (such as a sum, object, or lookup map).';
-      if (/^\}/.test(trimmed)) return 'Closes the current code block scope <code>{ ... }</code>.';
-      return 'Executes this statement/expression and updates local state or invokes a method.';
+
+      // 7. Control Flow & Error Handling
+      if (/^if\s*\(/.test(trimmed)) {
+        const cond = trimmed.match(/^if\s*\((.+)\)\s*\{?/)?.[1] || 'condition';
+        return `Guard/branch check: evaluates <code>${esc(cond)}</code> and runs this block only when truthy.`;
+      }
+      if (/^\}?\s*else\s+if\s*\(/.test(trimmed)) {
+        const cond = trimmed.match(/else\s+if\s*\((.+)\)/)?.[1] || 'condition';
+        return `Fallback branch: checks <code>${esc(cond)}</code> only if the preceding <code>if</code> condition evaluated to false.`;
+      }
+      if (/^\}?\s*else\b/.test(trimmed)) {
+        return 'Default fallback branch: runs when none of the preceding <code>if</code> / <code>else if</code> conditions matched.';
+      }
+      if (/^for\s*\(/.test(trimmed)) {
+        return `Loop: iterates over <code>${esc(trimmed.match(/^for\s*\((.+)\)/)?.[1] || 'each item')}</code> to process elements sequentially.`;
+      }
+      if (/^while\s*\(/.test(trimmed)) {
+        const cond = trimmed.match(/^while\s*\((.+)\)/)?.[1] || 'condition';
+        return `Loops repeatedly while <code>${esc(cond)}</code> remains truthy.`;
+      }
+      if (/^switch\s*\(/.test(trimmed)) {
+        const target = trimmed.match(/^switch\s*\((.+)\)/)?.[1] || 'value';
+        return `Dispatches execution based on the value of <code>${esc(target)}</code> across matching <code>case</code> branches.`;
+      }
+      if (/^case\s+/.test(trimmed)) {
+        return `Handles the <code>${esc(trimmed.replace(/^case\s+|:\s*$/g, ''))}</code> branch inside the <code>switch</code> statement.`;
+      }
+      if (/^default\s*:/.test(trimmed)) {
+        return 'Fallback <code>switch</code> branch executed when no explicit <code>case</code> matched.';
+      }
+      if (/^break\b/.test(trimmed)) return 'Exits the enclosing loop or <code>switch</code> branch immediately to prevent fall-through.';
+      if (/^continue\b/.test(trimmed)) return 'Skips the remainder of this loop iteration and advances to the next item.';
+      if (/^try\s*\{/.test(trimmed)) return 'Starts a guarded <code>try</code> block so runtime exceptions can be handled gracefully instead of crashing.';
+      if (/^\}?\s*catch\s*\(/.test(trimmed)) return 'Catches any error thrown inside the <code>try</code> block so the function can recover or return a safe error.';
+      if (/^\}?\s*finally\s*\{/.test(trimmed)) return 'Cleanup block: always executes after <code>try</code>/<code>catch</code> regardless of success or failure.';
+
+      // 8. Spread Syntax (...expr) — context-aware!
+      if (/^\.\.\.[A-Za-z_$][\w$.[\]()]*,?$/.test(trimmed)) {
+        const target = stripTrail(trimmed.slice(3));
+        if (ctx.container === 'array') {
+          return `Spreads all elements of <code>${esc(target)}</code> into this new array so existing items are preserved without mutating <code>${esc(target)}</code>.`;
+        }
+        return `Shallow-copies every enumerable property from <code>${esc(target)}</code> into this new object so earlier defaults are preserved and later keys can override them without mutating <code>${esc(target)}</code>.`;
+      }
+
+      // 9. Object Literal Properties (key: value, 'Header': value, key: {, key: [)
+      const propMatch = trimmed.match(/^(['"][^'"]+['"]|[A-Za-z_$][\w$]*)\s*:\s*(.+)$/);
+      if (propMatch && !/^https?:/.test(trimmed)) {
+        const rawKey = propMatch[1];
+        const val = stripTrail(propMatch[2]);
+        if (val === '{') {
+          return `Defines nested object property <code>${esc(rawKey)}</code> so related sub-fields stay grouped and can be updated independently.`;
+        }
+        if (val === '[') {
+          return `Defines array property <code>${esc(rawKey)}</code> to store a list of values or rules.`;
+        }
+        if (ctx.container === 'ts-type' || /^(string|number|boolean|unknown|any|void|null)\b/.test(val) || /\|/.test(val)) {
+          return `Declares property <code>${esc(rawKey)}</code> with type <code>${esc(val)}</code> so TypeScript catches invalid values at compile time.`;
+        }
+        return `Sets property <code>${esc(rawKey)}</code> to <code>${esc(val)}</code> on the enclosing object.`;
+      }
+
+      // 10. Shorthand Object Property (e.g., `traceId,` or `status,` inside `{ ... }`)
+      if (ctx.container === 'object' && /^[A-Za-z_$][\w$]*,?$/.test(trimmed)) {
+        const key = stripTrail(trimmed);
+        return `Uses <strong>ES6 property shorthand</strong> to include <code>${esc(key)}: ${esc(key)}</code> in the object, avoiding repetitive key/value typing.`;
+      }
+
+      // 11. Async / Array Higher-Order Methods
+      if (/\bawait\b/.test(trimmed)) {
+        return `Awaits <code>${esc(stripTrail(trimmed.replace(/^await\s+/, '')))}</code> inside the <code>async</code> function before continuing to the next line.`;
+      }
+      if (/\.map\s*\(/.test(trimmed)) return 'Transforms every item via <code>.map()</code> and returns a new array of equal length without mutating the source.';
+      if (/\.filter\s*\(/.test(trimmed)) return 'Filters items with <code>.filter()</code>, returning a new array with only elements that pass the predicate.';
+      if (/\.reduce\s*\(/.test(trimmed)) return 'Aggregates all items into a single value (sum, object, or lookup map) via <code>.reduce()</code>.';
+
+      // 12. SQL Clauses (inside template literals or standalone)
+      if (/^(SELECT|FROM|WHERE|JOIN|LEFT JOIN|INNER JOIN|GROUP BY|HAVING|ORDER BY|LIMIT|INSERT INTO|UPDATE|DELETE FROM|CREATE TABLE|VALUES|SET)\b/i.test(trimmed)) {
+        const kw = trimmed.match(/^[A-Z]+(?:\s+[A-Z]+)?/i)?.[0].toUpperCase();
+        const sqlHints = {
+          SELECT: 'Specifies the exact columns to project from the database so no unnecessary fields are fetched.',
+          FROM: 'Identifies the source table to query rows from.',
+          WHERE: 'Filters rows on the database using indexed predicates before returning data to the application.',
+          JOIN: 'Combines related rows from another table using a matching key.',
+          'LEFT JOIN': 'Includes all rows from the left table and matching rows from the right table (or NULL if absent).',
+          'INNER JOIN': 'Returns only rows that have matching keys in both tables.',
+          'GROUP BY': 'Groups matching rows together so aggregate functions (COUNT, SUM, AVG) run per group.',
+          HAVING: 'Filters aggregated groups after <code>GROUP BY</code> has been computed.',
+          'ORDER BY': 'Sorts the result set deterministically (e.g., for cursor pagination or rankings).',
+          LIMIT: 'Caps the maximum number of rows returned to protect memory and query latency.',
+          'INSERT INTO': 'Inserts a new record into the target table.',
+          UPDATE: 'Modifies existing rows in the target table.',
+          'DELETE FROM': 'Removes matching rows from the target table.',
+          'CREATE TABLE': 'Defines a new relational table schema with columns and constraints.',
+          VALUES: 'Supplies the parameterized values to insert into the table.',
+          SET: 'Specifies which columns and new values to apply during an update.'
+        };
+        return `SQL <code>${esc(kw)}</code> clause: ${sqlHints[kw] || 'Executes this relational query step.'}`;
+      }
+
+      // 13. Variable Reassignment (e.g. `cTime = Number(rawTs);`)
+      if (/^[A-Za-z_$][\w$.]*\s*([+\-*/]?=)\s*/.test(trimmed) && !/===|!==|=>/.test(trimmed)) {
+        const m = trimmed.match(/^([A-Za-z_$][\w$.]*)\s*([+\-*/]?=)\s*(.+)$/);
+        if (m) {
+          return `Updates <code>${esc(m[1])}</code> using <code>${esc(m[2])}</code> with <code>${esc(stripTrail(m[3]))}</code> so subsequent logic uses the new value.`;
+        }
+      }
+
+      // 14. Method / Function Calls & Chained Calls (`.set(...)`, `.respond(...)`, `console.error(...)`, etc.)
+      if (/^\.[A-Za-z_$][\w$]*\s*\(/.test(trimmed) || /^[A-Za-z_$][\w$.]*\s*\(/.test(trimmed)) {
+        const callName = trimmed.match(/^(\.?[A-Za-z_$][\w$.]*)\s*\(/)?.[1] || 'call';
+        if (/^console\.(log|warn|error|info)/.test(callName)) {
+          return `Logs structured output via <code>${esc(callName)}</code> for runtime observability and debugging.`;
+        }
+        if (/^logger\./.test(callName)) {
+          return `Emits a structured log event via <code>${esc(callName)}</code> so production monitoring can trace this request.`;
+        }
+        if (/\.set$/.test(callName)) {
+          const firstArg = trimmed.match(/\(\s*(['"][^'"]+['"])/)?.[1];
+          return firstArg
+            ? `Sets <code>${esc(firstArg)}</code> via <code>${esc(callName)}()</code> to configure the header/key on this response or collection.`
+            : `Calls <code>${esc(callName)}()</code> to store or update the specified key-value entry.`;
+        }
+        if (/\.(respond|json|send|end)$/.test(callName)) {
+          return `Sends the HTTP response/payload via <code>${esc(callName)}()</code> back to the client.`;
+        }
+        if (/^(\.on|\.addEventListener)$/.test(callName) || /\.(on|addEventListener)$/.test(callName)) {
+          const ev = trimmed.match(/\(\s*(['"][^'"]+['"])/)?.[1];
+          return `Registers an event listener${ev ? ` for <code>${esc(ev)}</code>` : ''} so this handler runs automatically whenever that event fires.`;
+        }
+        return `Invokes <code>${esc(callName)}(...)</code> to perform this step using the supplied arguments.`;
+      }
+
+      // 15. Closing Braces / Brackets / Parens — context-aware!
+      if (/^`[^`]*$/.test(trimmed) && !trimmed.startsWith('``')) {
+        return `Closes the template literal (and passes <code>${esc(stripTrail(trimmed.slice(1)) || 'the built string')}</code> as arguments).`;
+      }
+      if (/^\}\s*[,;]?$/.test(trimmed)) {
+        if (ctx.container === 'object') {
+          return 'Closes this object literal so the completed key-value structure can be passed or returned.';
+        }
+        return 'Closes the current code block scope <code>{ ... }</code>.';
+      }
+      if (/^\]\.join\(/.test(trimmed)) {
+        const sep = trimmed.match(/\.join\(([^)]+)\)/)?.[1] || "''";
+        return `Closes the array of lines and joins them with <code>${esc(sep)}</code> into a single multi-line script/string.`;
+      }
+      if (/^\]\s*[);,]*$/.test(trimmed)) {
+        return 'Closes the array literal (and enclosing call if present) after listing all elements.';
+      }
+      if (/^\)\s*\{$/.test(trimmed)) {
+        return 'Closes the parameter/argument list and opens the function or block body <code>{</code>.';
+      }
+      if (/^\)\s*[;,]*$/.test(trimmed)) {
+        return 'Closes the enclosing function call or grouped expression.';
+      }
+      if (/^\}\)\s*[;,]*$/.test(trimmed)) {
+        return 'Closes the options/configuration object and finishes the enclosing function call.';
+      }
+
+      // 16. String / Quoted Line Entries (e.g., allowlist URLs or embedded Lua/SQL lines)
+      if (/^['"`].*['"`],?$/.test(trimmed)) {
+        const inner = stripTrail(trimmed).slice(1, -1);
+        if (/^https?:\/\//.test(inner)) {
+          return `Includes trusted origin <code>${esc(inner)}</code> in the configuration list.`;
+        }
+        if (ctx.container === 'array') {
+          return `Appends line/entry <code>${esc(inner)}</code> to the enclosing array.`;
+        }
+        return `Evaluates string literal <code>${esc(trimmed)}</code>.`;
+      }
+
+      // 17. JSX / HTML Tags
+      if (/^<\/?[A-Za-z][\w.-]*/.test(trimmed)) {
+        const tag = trimmed.match(/^<\/?([A-Za-z][\w.-]*)/)?.[1] || 'element';
+        return trimmed.startsWith('</')
+          ? `Closes the <code>&lt;${esc(tag)}&gt;</code> UI element.`
+          : `Renders the <code>&lt;${esc(tag)}&gt;</code> UI element/component with its props or attributes.`;
+      }
+
+      // 18. Specific token-aware fallback (never generic!)
+      return `Evaluates expression <code>${esc(stripTrail(trimmed))}</code> in the current scope to produce or pass its value.`;
     }
 
     extractSyntaxGlossary(code) {
@@ -841,15 +1092,45 @@
     buildDetailedWalkthroughHtml(codeSnippet, existingWalkthrough) {
       const lines = String(codeSnippet || '').split('\n');
       const explainedLines = [];
+      const containerStack = [];
+
       lines.forEach((rawLine, idx) => {
         const trimmed = rawLine.trim();
         if (!trimmed) return;
+
+        // Pop container before explaining closing line if it starts with } or ]
+        const startsClosingBrace = /^\}/.test(trimmed);
+        const startsClosingBracket = /^\]/.test(trimmed);
+        let activeContainer = containerStack[containerStack.length - 1] || 'block';
+        if (startsClosingBrace || startsClosingBracket) {
+          activeContainer = containerStack.pop() || activeContainer;
+        }
+
+        const desc = this.explainCodeLine(trimmed, { container: activeContainer });
+
+        // Push new container if this line opens an unclosed {, [, or TS interface/type block
+        const openBraces = (trimmed.match(/\{/g) || []).length;
+        const closeBraces = (trimmed.match(/\}/g) || []).length;
+        const netBraces = openBraces - (startsClosingBrace ? Math.max(0, closeBraces - 1) : closeBraces);
+        if (netBraces > 0) {
+          const isTsType = /^(export\s+)?(interface|type)\b/.test(trimmed);
+          const isObjLiteral = /(return|=|:|,|\()\s*\{$/.test(trimmed) || /^\{$/.test(trimmed);
+          containerStack.push(isTsType ? 'ts-type' : (isObjLiteral ? 'object' : 'block'));
+        }
+
+        const openBrackets = (trimmed.match(/\[/g) || []).length;
+        const closeBrackets = (trimmed.match(/\]/g) || []).length;
+        const netBrackets = openBrackets - (startsClosingBracket ? Math.max(0, closeBrackets - 1) : closeBrackets);
+        if (netBrackets > 0 && /[\(=:,]\s*\[$/.test(trimmed)) {
+          containerStack.push('array');
+        }
+
         explainedLines.push(`
           <div class="walkthrough-line-item">
             <span class="walkthrough-line-num">Line ${idx + 1}</span>
             <div>
               <code class="walkthrough-line-code">${this.escapeHtml(trimmed)}</code>
-              <div class="walkthrough-line-desc">${this.explainCodeLine(trimmed)}</div>
+              <div class="walkthrough-line-desc">${desc}</div>
             </div>
           </div>
         `);
