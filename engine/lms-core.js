@@ -1672,17 +1672,31 @@
       const results = [];
       let allPassed = true;
 
-      // Intercept console.log
+      // Intercept console methods
       const originalConsoleLog = console.log;
+      const originalConsoleInfo = console.info;
+      const originalConsoleWarn = console.warn;
       const originalConsoleError = console.error;
       const logs = [];
+      const formatArg = (a) => {
+        if (typeof a === 'string') return a;
+        try { return JSON.stringify(a); } catch (_) { return String(a); }
+      };
 
       console.log = (...args) => {
-        logs.push({ type: 'log', message: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') });
+        logs.push({ type: 'log', message: args.map(formatArg).join(' ') });
         originalConsoleLog.apply(console, args);
       };
+      console.info = (...args) => {
+        logs.push({ type: 'log', message: args.map(formatArg).join(' ') });
+        originalConsoleInfo.apply(console, args);
+      };
+      console.warn = (...args) => {
+        logs.push({ type: 'warn', message: args.map(formatArg).join(' ') });
+        originalConsoleWarn.apply(console, args);
+      };
       console.error = (...args) => {
-        logs.push({ type: 'error', message: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') });
+        logs.push({ type: 'error', message: args.map(formatArg).join(' ') });
         originalConsoleError.apply(console, args);
       };
 
@@ -1722,6 +1736,12 @@
           const durationMs = (performance.now() - startTime).toFixed(2);
           if (!passed) allPassed = false;
 
+          if (error) {
+            logs.push({ type: 'error', message: `[Test #${index + 1}] ${ch.functionName}() threw: ${error}` });
+          } else {
+            logs.push({ type: 'log', message: `[Test #${index + 1}] ${ch.functionName}(...) => ${formatArg(actual)} (${durationMs}ms)` });
+          }
+
           results.push({
             description: t.description || `Test Case #${index + 1}`,
             passed,
@@ -1734,6 +1754,7 @@
 
       } catch (compileErr) {
         allPassed = false;
+        logs.push({ type: 'error', message: `[Compile/Runtime Error] ${compileErr.message}` });
         results.push({
           description: 'Code Evaluation / Syntax Error',
           passed: false,
@@ -1744,6 +1765,8 @@
         });
       } finally {
         console.log = originalConsoleLog;
+        console.info = originalConsoleInfo;
+        console.warn = originalConsoleWarn;
         console.error = originalConsoleError;
       }
 
@@ -1771,7 +1794,7 @@
         this.renderSyllabus();
       }
 
-      this.renderTestResults(results, allPassed && runAll);
+      this.renderTestResults(results, allPassed, !runAll);
       this.renderConsoleLogs(logs);
       this.switchConsoleTab('results');
 
@@ -1780,7 +1803,7 @@
       }
     }
 
-    renderTestResults(results, allPassed) {
+    renderTestResults(results, allPassed, isSampleRun = false) {
       const container = document.getElementById('console-results');
       const badge = document.getElementById('tests-passed-badge');
       if (!container || !badge) return;
@@ -1788,13 +1811,20 @@
       const passedCount = results.filter(r => r.passed).length;
       badge.innerText = `${passedCount}/${results.length}`;
 
+      const summaryTitle = allPassed
+        ? (isSampleRun ? '✅ Sample Test Passed!' : '🎉 All Test Cases Passed Successfully!')
+        : `⚠️ ${results.length - passedCount} of ${results.length} Test Cases Failed`;
+      const summarySubtitle = allPassed
+        ? (isSampleRun ? 'Click "Submit & Test All" to run the full test suite and complete this unit.' : 'Unit Mastered · Progress Saved · Ready for next unit.')
+        : 'Review assertion failures below and refine your logic.';
+
       container.innerHTML = `
         <div class="test-results-summary ${allPassed ? 'summary-passed' : 'summary-failed'}">
           <div style="font-weight: 800; font-size: 13px;">
-            ${allPassed ? '🎉 All Test Cases Passed Successfully!' : `⚠️ ${results.length - passedCount} of ${results.length} Test Cases Failed`}
+            ${summaryTitle}
           </div>
           <div style="font-size: 11.5px; opacity: 0.9; margin-top: 2px;">
-            ${allPassed ? 'Unit Mastered · Progress Saved · Ready for next unit.' : 'Review assertion failures below and refine your logic.'}
+            ${summarySubtitle}
           </div>
         </div>
         <div class="test-cards-list">
