@@ -1140,6 +1140,10 @@
             <div class="lms-badge-pill lms-badge-solved" title="Active Track Progress">
               🎯 <span id="track-solved-display">0/50</span>
             </div>
+            <button id="btn-recap-tab" class="btn-recap-tab" onclick="switchMainView('view-recap')" title="Quick Recap of Completed Units">
+              <span>📝 Recap</span>
+              <span id="recap-count-badge" class="recap-count-badge">0</span>
+            </button>
             <button id="btn-theme-toggle" class="btn-theme-toggle" onclick="toggleTheme()" title="Toggle Dark / Light Mode">
               🌙 Dark
             </button>
@@ -2305,6 +2309,24 @@ flowchart LR
           </div>
         </section>
 
+        <!-- View: Completed Units Quick Recap -->
+        <section id="view-recap" class="view-container">
+          <div class="recap-hero-card">
+            <div>
+              <h2 style="margin: 0; font-size: 20px; font-weight: 800;">📝 Completed Units Quick Recap</h2>
+              <p id="recap-hero-subtitle" style="margin: 4px 0 0 0; font-size: 13px; color: #64748B;">
+                Review core concepts, interview takeaways, and your verified solutions across all completed units.
+              </p>
+            </div>
+            <div class="recap-search-wrap">
+              <input id="recap-search-input" type="search" class="recap-search-input" placeholder="Search completed units, functions, or concepts..." oninput="window.LMSCore && window.LMSCore.setRecapSearch(this.value)" />
+            </div>
+          </div>
+
+          <div id="recap-track-filters" class="recap-toolbar"></div>
+          <div id="recap-cards-grid" class="recap-cards-grid"></div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -2396,7 +2418,8 @@ flowchart LR
       'view-courses': '#/curriculum',
       'view-resources': '#/market-intel',
       'view-strategy': '#/strategy',
-      'view-salary': '#/market-analyzer'
+      'view-salary': '#/market-analyzer',
+      'view-recap': '#/recap'
     };
 
     const HASH_TO_VIEW = {
@@ -2406,7 +2429,8 @@ flowchart LR
       'curriculum': 'view-courses',
       'market-intel': 'view-resources',
       'strategy': 'view-strategy',
-      'market-analyzer': 'view-salary'
+      'market-analyzer': 'view-salary',
+      'recap': 'view-recap'
     };
 
     let _isApplyingRoute = false;
@@ -2426,6 +2450,9 @@ flowchart LR
       document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(viewId);
       if (target) target.classList.add('active');
+
+      const recapBtn = document.getElementById('btn-recap-tab');
+      if (recapBtn) recapBtn.classList.toggle('active', viewId === 'view-recap');
 
       const pill = document.getElementById('nav-workspace-pill');
       if (viewId === 'view-workspace') {
@@ -2454,6 +2481,11 @@ flowchart LR
         } else if (viewId === 'view-salary') {
           document.getElementById('nav-salary-link').classList.add('active-sub');
           document.getElementById('page-header-title').textContent = 'Market Analyzer';
+        } else if (viewId === 'view-recap') {
+          document.getElementById('page-header-title').textContent = 'Completed Units Quick Recap';
+          if (window.LMSCore && typeof window.LMSCore.renderCompletedRecap === 'function') {
+            window.LMSCore.renderCompletedRecap();
+          }
         }
       }
 

@@ -2256,3 +2256,274 @@ body.dark-mode .btn-secondary {
   color: #E2E8F0 !important;
   border-color: #334155 !important;
 }
+
+
+/* =========================================================
+   Top Recap Tab & Completed Units Quick Recap View
+   ========================================================= */
+.btn-recap-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #1E293B;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-recap-tab:hover {
+  border-color: #4F46E5;
+  color: #4F46E5;
+  background: #EEF2FF;
+}
+
+.btn-recap-tab.active {
+  background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+.recap-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #EEF2FF;
+  color: #4338CA;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.btn-recap-tab.active .recap-count-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.recap-hero-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.recap-search-wrap {
+  flex: 1;
+  min-width: 240px;
+  max-width: 360px;
+}
+
+.recap-search-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 13px;
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+.recap-search-input:focus {
+  outline: none;
+  border-color: #4F46E5;
+  background: #FFFFFF;
+}
+
+.recap-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.recap-filter-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recap-filter-pill.active {
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #FFFFFF;
+}
+
+.recap-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.recap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.recap-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recap-track-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4F46E5;
+  background: #EEF2FF;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.recap-diff-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #047857;
+  background: #D1FAE5;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.recap-card-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.recap-fn-sig code {
+  font-size: 12px;
+  color: #0369A1;
+  background: #E0F2FE;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.recap-card-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.recap-callout {
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border-left: 3px solid #6366F1;
+  color: #334155;
+}
+
+.recap-code-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4F46E5;
+  user-select: none;
+}
+
+.recap-code-details pre {
+  margin: 8px 0 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #0F172A;
+  color: #E2E8F0;
+  font-size: 12px;
+  overflow-x: auto;
+  max-height: 220px;
+}
+
+.recap-card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 6px;
+}
+
+.recap-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 14px;
+  padding: 36px 20px;
+}
+
+body.dark-mode .btn-recap-tab {
+  background: #1E293B;
+  border-color: #334155;
+  color: #E2E8F0;
+}
+
+body.dark-mode .btn-recap-tab:hover {
+  border-color: #818CF8;
+  color: #A5B4FC;
+  background: #312E81;
+}
+
+body.dark-mode .recap-count-badge {
+  background: #312E81;
+  color: #C7D2FE;
+}
+
+body.dark-mode .recap-hero-card,
+body.dark-mode .recap-card,
+body.dark-mode .recap-empty-state {
+  background: #0F172A;
+  border-color: #1E293B;
+  color: #E2E8F0;
+}
+
+body.dark-mode .recap-card-title {
+  color: #F8FAFC;
+}
+
+body.dark-mode .recap-card-summary,
+body.dark-mode .recap-callout {
+  color: #CBD5E1;
+}
+
+body.dark-mode .recap-callout {
+  background: #1E293B;
+}
+
+body.dark-mode .recap-search-input,
+body.dark-mode .recap-filter-pill {
+  background: #1E293B;
+  border-color: #334155;
+  color: #E2E8F0;
+}
+
+body.dark-mode .recap-filter-pill.active {
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #FFFFFF;
+}

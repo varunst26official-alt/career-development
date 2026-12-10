@@ -1914,6 +1914,16 @@
       const solvedEl = document.getElementById('track-solved-display');
       if (solvedEl) solvedEl.innerText = `${solvedCount}/${totalChallenges}`;
 
+      const recapBadgeEl = document.getElementById('recap-count-badge');
+      if (recapBadgeEl) {
+        const trackEntriesForCount = Object.values(window.TRACKS_REGISTRY || {});
+        const allSolvedTotal = trackEntriesForCount.reduce((sum, t) => {
+          const p = window.LMSStorage.getUserProgress(currentUser.id, t.id);
+          return sum + ((p && Array.isArray(p.solvedIds)) ? p.solvedIds.length : 0);
+        }, 0);
+        recapBadgeEl.innerText = `${allSolvedTotal}`;
+      }
+
       const etaEl = document.getElementById('user-eta-display');
       const etaGoalEl = document.getElementById('user-eta-goal-label');
       const etaPaceValEl = document.getElementById('user-eta-pace-value');
@@ -2158,6 +2168,159 @@
     closeCompletionModal() {
       const modal = document.getElementById('lms-completion-modal');
       if (modal) modal.style.display = 'none';
+    }
+
+    // --- Completed Units Quick Recap ---
+    setRecapTrackFilter(trackId) {
+      this.recapTrackFilter = trackId || 'all';
+      this.renderCompletedRecap();
+    }
+
+    setRecapSearch(query) {
+      this.recapSearchQuery = String(query || '').trim().toLowerCase();
+      this.renderCompletedRecap();
+    }
+
+    openUnitFromRecap(trackId, unit1Based, mode = 'practice') {
+      if (typeof window.switchMainView === 'function') {
+        window.switchMainView('view-arena', true);
+      }
+      if (this.activeTrackId === trackId) {
+        this.loadChallenge(unit1Based - 1, false);
+        if (mode === 'practice') this.enterCodingMode();
+        else this.exitCodingMode();
+        this.syncArenaHash();
+      } else {
+        this._pendingRoute = { trackId, unit1Based, mode, slide1Based: 1 };
+        this.switchTrack(trackId);
+      }
+    }
+
+    stripHtmlToSummary(html, maxLen = 190) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(html || '');
+      const text = (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+      if (!text) return '';
+      return text.length > maxLen ? text.slice(0, maxLen).trim() + '…' : text;
+    }
+
+    renderCompletedRecap() {
+      const filtersEl = document.getElementById('recap-track-filters');
+      const gridEl = document.getElementById('recap-cards-grid');
+      const subtitleEl = document.getElementById('recap-hero-subtitle');
+      if (!gridEl) return;
+
+      const currentUser = window.LMSStorage.getCurrentUser();
+      const tracks = Object.values(window.TRACKS_REGISTRY || {});
+      const allCompleted = [];
+      const trackCounts = {};
+
+      tracks.forEach((tMeta) => {
+        const trackData = (window.TRACK_DATA && window.TRACK_DATA[tMeta.id]) || null;
+        const progress = currentUser ? window.LMSStorage.getUserProgress(currentUser.id, tMeta.id) : { solvedIds: [] };
+        const solvedSet = new Set((progress && Array.isArray(progress.solvedIds)) ? progress.solvedIds : []);
+        trackCounts[tMeta.id] = 0;
+
+        if (!trackData || !Array.isArray(trackData.challenges)) return;
+        trackData.challenges.forEach((ch, idx) => {
+          if (!solvedSet.has(ch.id)) return;
+          trackCounts[tMeta.id]++;
+          const savedCode = currentUser ? window.LMSStorage.getUserCode(currentUser.id, ch.id) : null;
+          allCompleted.push({
+            trackId: tMeta.id,
+            trackName: tMeta.name,
+            trackIcon: tMeta.icon || '📘',
+            unitNumber: idx + 1,
+            ch,
+            codeSnippet: savedCode || ch.referenceSolution || ch.starterCode || ''
+          });
+        });
+      });
+
+      const badgeEl = document.getElementById('recap-count-badge');
+      if (badgeEl) badgeEl.innerText = `${allCompleted.length}`;
+
+      if (subtitleEl) {
+        subtitleEl.textContent = allCompleted.length > 0
+          ? `${allCompleted.length} completed unit${allCompleted.length === 1 ? '' : 's'} ready for fast revision before coding or interviews.`
+          : 'Complete any unit in Code Arena to build your personal quick-recap sheet.';
+      }
+
+      const activeFilter = this.recapTrackFilter || 'all';
+      if (filtersEl) {
+        filtersEl.innerHTML = [
+          `<button class="recap-filter-pill ${activeFilter === 'all' ? 'active' : ''}" onclick="window.LMSCore.setRecapTrackFilter('all')">All Completed (${allCompleted.length})</button>`,
+          ...tracks.map(t => {
+            const count = trackCounts[t.id] || 0;
+            return `<button class="recap-filter-pill ${activeFilter === t.id ? 'active' : ''}" onclick="window.LMSCore.setRecapTrackFilter('${t.id}')">${t.icon || '📘'} ${this.escapeHtml(t.name)} (${count})</button>`;
+          })
+        ].join('');
+      }
+
+      const q = this.recapSearchQuery || '';
+      const filtered = allCompleted.filter((item) => {
+        if (activeFilter !== 'all' && item.trackId !== activeFilter) return false;
+        if (!q) return true;
+        const hay = `${item.ch.title || ''} ${item.ch.functionName || ''} ${item.ch.id || ''} ${item.trackName || ''} ${this.stripHtmlToSummary(item.ch.conceptExplanation, 400)}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (allCompleted.length === 0) {
+        gridEl.innerHTML = `
+          <div class="recap-empty-state">
+            <div style="font-size: 36px; margin-bottom: 8px;">📝</div>
+            <h3 style="margin: 0 0 6px 0;">No Completed Units Yet</h3>
+            <p style="margin: 0 0 14px 0; color: #64748B; font-size: 13px;">
+              Solve your first unit in the Code Arena using <strong>Submit &amp; Test All</strong> and it will appear here automatically with a concise concept recap, interview takeaway, and your code.
+            </p>
+            <button class="btn-primary" onclick="switchMainView('view-arena')">Open Code Arena →</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="recap-empty-state">
+            <h3 style="margin: 0 0 6px 0;">No Matching Completed Units</h3>
+            <p style="margin: 0; color: #64748B; font-size: 13px;">Try clearing your search or switching the track filter above.</p>
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map((item) => {
+        const ch = item.ch;
+        const conceptSummary = this.stripHtmlToSummary(ch.conceptExplanation || ch.problemStatement, 210)
+          || 'Core enterprise engineering pattern mastered in this unit.';
+        const iq = (Array.isArray(ch.interviewQuestions) && ch.interviewQuestions[0]) || ch.interviewQuestion || null;
+        const interviewTakeaway = iq ? this.stripHtmlToSummary(iq.modelAnswer || iq.question, 170) : '';
+        const mendixBridge = ch.mendixRosetta && ch.mendixRosetta.mentalBridge
+          ? this.stripHtmlToSummary(ch.mendixRosetta.mentalBridge, 150)
+          : '';
+
+        return `
+          <article class="recap-card">
+            <div class="recap-card-top">
+              <span class="recap-track-tag">${item.trackIcon} ${this.escapeHtml(item.trackName)} · Unit ${item.unitNumber}</span>
+              <span class="recap-diff-tag">${this.escapeHtml(ch.difficulty || 'Completed')}</span>
+            </div>
+            <h3 class="recap-card-title">${this.escapeHtml(ch.title || ch.id)}</h3>
+            ${ch.functionName ? `<div class="recap-fn-sig"><code>${this.escapeHtml(ch.functionName)}()</code></div>` : ''}
+            <p class="recap-card-summary">${this.escapeHtml(conceptSummary)}</p>
+            ${mendixBridge ? `<div class="recap-callout"><strong>🔷 Mendix Bridge:</strong> ${this.escapeHtml(mendixBridge)}</div>` : ''}
+            ${interviewTakeaway ? `<div class="recap-callout"><strong>🎙️ Interview Key:</strong> ${this.escapeHtml(interviewTakeaway)}</div>` : ''}
+            <details class="recap-code-details">
+              <summary>View Saved / Reference Code</summary>
+              <pre><code>${this.highlightJsSyntax(item.codeSnippet)}</code></pre>
+            </details>
+            <div class="recap-card-actions">
+              <button class="btn-secondary" onclick="window.LMSCore.openUnitFromRecap('${item.trackId}', ${item.unitNumber}, 'concept')">Review Slides</button>
+              <button class="btn-primary" onclick="window.LMSCore.openUnitFromRecap('${item.trackId}', ${item.unitNumber}, 'practice')">Open in Editor →</button>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
   }
 
